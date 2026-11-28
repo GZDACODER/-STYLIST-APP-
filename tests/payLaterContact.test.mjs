@@ -79,3 +79,12 @@ test("logo and brand colour: saved per pro, and a new cover photo never deletes 
   assert.match(sql, /'logo_url', v_stylist\.logo_url/);
   assert.match(sql, /'accent_color', v_stylist\.accent_color/);
 });
+
+test("a test-mode Stripe notice sent to the live site doesn't trigger an alert email", async () => {
+  const { isTestModeNotice } = await import("../lib/stripeNotice.js");
+  assert.equal(isTestModeNotice('{"livemode":false,"type":"checkout.session.expired"}', "sk_live_x"), true);
+  assert.equal(isTestModeNotice('{"livemode":true}', "sk_live_x"), false);
+  assert.equal(isTestModeNotice('{"livemode":false}', "sk_test_x"), false);
+  assert.equal(isTestModeNotice("not json", "sk_live_x"), false);
+  assert.match(read("app/api/stripe/webhook/route.js"), /if \(signature && !isTestModeNotice\(body\)\) await reportError/);
+});
