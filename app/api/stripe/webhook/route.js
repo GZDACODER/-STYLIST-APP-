@@ -10,6 +10,7 @@ import { finalizeCheckoutSession, getStripe, releaseCheckoutSession } from "@/li
 import { syncSubscription } from "@/lib/billing";
 import { handleDispute } from "@/lib/disputes";
 import { reportError } from "@/lib/errorAlerts";
+import { isTestModeNotice } from "@/lib/stripeNotice";
 
 const SUBSCRIPTION_EVENTS = [
   "customer.subscription.created",
@@ -43,9 +44,11 @@ export async function POST(request) {
       bodyLength: body.length,
       testKey: String(process.env.STRIPE_SECRET_KEY || "").trim().startsWith("sk_test_"),
     });
-    // Only alert when it looks like Stripe (it sent a signature): then the
-    // secret in Vercel is probably wrong and payments aren't being recorded.
-    if (signature) await reportError("Stripe webhook signature", error);
+    // Only alert when it looks like Stripe (it sent a signature) and it's a
+    // live notice: then the secret in Vercel is probably wrong and payments
+    // aren't being recorded. A test-mode (sandbox) notice sent here is
+    // signed with the test secret, so it fails too, but nothing is missed.
+    if (signature && !isTestModeNotice(body)) await reportError("Stripe webhook signature", error);
     return new Response("Invalid signature", { status: 400 });
   }
 
