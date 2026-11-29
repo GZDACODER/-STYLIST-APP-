@@ -8,18 +8,18 @@
    ========================================================================== */
 
 .db {
-  --bg: #f3eee5;
-  --surface: #fbf8f2;
-  --surface-2: #f7f2e9;
-  --input: #fffdf8;
-  --border: #ddd4c3;
-  --border-strong: #c3b8a3;
-  --divider: #e4dccd;
-  --hair: #ddd4c3;
-  --ink: #12100d;
-  --gold: #a8874d;
-  --gold-bright: #cfae6c;
-  --gold-soft: rgba(168, 135, 77, 0.12);
+  --bg: #ebe9e4;
+  --surface: #f6f5f1;
+  --surface-2: #f1f0ec;
+  --input: #fbfaf8;
+  --border: #d6d2cb;
+  --border-strong: #bdb7af;
+  --divider: #dedad3;
+  --hair: #d6d2cb;
+  --ink: #1b1718;
+  --gold: #6e2431;
+  --gold-bright: #e7d3cf;
+  --gold-soft: rgba(110, 36, 49, 0.12);
   --r: 2px;
   background: var(--bg);
   min-height: 100vh;
@@ -27,8 +27,8 @@
 
 /* ---------- Sidebar ---------- */
 .db-side {
-  background: #0f0e0c;
-  box-shadow: inset -1px 0 0 rgba(207, 174, 108, 0.18);
+  background: #1b1718;
+  box-shadow: inset -1px 0 0 rgba(176, 123, 128, 0.18);
 }
 
 .db-nav {
@@ -44,12 +44,12 @@
 }
 
 .db .db-nav-item:hover {
-  background: rgba(245, 241, 234, 0.04);
+  background: rgba(236, 235, 230, 0.04);
 }
 
 .db .db-nav-item.active {
-  background: rgba(207, 174, 108, 0.08);
-  color: #fbf6ea;
+  background: rgba(176, 123, 128, 0.08);
+  color: #f3f1ec;
 }
 
 .db-nav-item.active::before {
@@ -151,7 +151,7 @@
 .db .button.secondary:hover:not(:disabled) {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fbf6ea;
+  color: #f3f1ec;
   box-shadow: none;
 }
 
@@ -228,7 +228,7 @@
 .db .home-card:hover {
   border-color: var(--border-strong);
   border-top-color: var(--gold);
-  background: #fffdf8;
+  background: #fbfaf8;
 }
 
 .db .home-card-value {
@@ -249,7 +249,7 @@
 
 .db .mc-cell.today .mc-num {
   background: var(--ink);
-  color: #fbf6ea;
+  color: #f3f1ec;
   border-radius: 0;
 }
 
@@ -284,13 +284,13 @@
 /* ---------- Phones: solid top bar and tab bar ---------- */
 @media (max-width: 899px) {
   .db-topbar {
-    background: #0f0e0c;
-    box-shadow: 0 1px 0 rgba(207, 174, 108, 0.25);
+    background: #1b1718;
+    box-shadow: 0 1px 0 rgba(176, 123, 128, 0.25);
   }
 
   .db-side {
-    background: #0f0e0c;
-    box-shadow: 0 -1px 0 rgba(207, 174, 108, 0.25);
+    background: #1b1718;
+    box-shadow: 0 -1px 0 rgba(176, 123, 128, 0.25);
   }
 
   .db-nav {
@@ -346,9 +346,9 @@
   margin-bottom: 24px;
   border: 0;
   border-radius: var(--r);
-  color: #f5f1ea;
+  color: #ecebe6;
   background: var(--ink);
-  outline: 1px solid rgba(207, 174, 108, 0.55);
+  outline: 1px solid rgba(176, 123, 128, 0.55);
   outline-offset: -10px;
 }
 
@@ -357,7 +357,7 @@
 }
 
 .db .db-pagehead.is-hero h1 {
-  color: #fbf6ea;
+  color: #f3f1ec;
 }
 
 .db .db-pagehead.is-hero .db-date {
@@ -369,7 +369,7 @@
 }
 
 .db .db-pagehead.is-hero .db-pagehead-sub {
-  color: rgba(245, 241, 234, 0.65);
+  color: rgba(236, 235, 230, 0.65);
 }
 
 .db .db-pagehead.is-hero .gd-help {
@@ -390,14 +390,14 @@
 
 .db .db-pagehead.is-hero .button.secondary {
   background: transparent;
-  border-color: rgba(245, 241, 234, 0.4);
-  color: #f5f1ea;
+  border-color: rgba(236, 235, 230, 0.4);
+  color: #ecebe6;
 }
 
 .db .db-pagehead.is-hero .button.secondary:hover:not(:disabled) {
-  background: #f5f1ea;
+  background: #ecebe6;
   color: var(--ink);
-  border-color: #f5f1ea;
+  border-color: #ecebe6;
 }
 
 @media (max-width: 899px) {
@@ -431,7 +431,7 @@
 .db .db-pagehead-mark {
   margin: 0;
   padding-right: 28px;
-  border-right: 1px solid rgba(207, 174, 108, 0.45);
+  border-right: 1px solid rgba(176, 123, 128, 0.45);
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
   font-size: clamp(4.6rem, 10vw, 6.6rem);
@@ -899,8 +899,8 @@
   margin: 0 0 24px;
   padding: 16px 20px;
   background: var(--ink);
-  color: #f5f1ea;
-  outline: 1px solid rgba(207, 174, 108, 0.5);
+  color: #ecebe6;
+  outline: 1px solid rgba(176, 123, 128, 0.5);
   outline-offset: -5px;
 }
 
@@ -973,7 +973,7 @@
 .db .type-card.selected {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fbf6ea;
+  color: #f3f1ec;
   box-shadow: inset 0 -3px 0 var(--gold-bright);
 }
 
@@ -990,7 +990,7 @@
 }
 
 .db .type-card.selected .type-card-blurb {
-  color: rgba(245, 241, 234, 0.7);
+  color: rgba(236, 235, 230, 0.7);
 }
 
 .db .type-card-now {
@@ -1408,7 +1408,7 @@
   place-items: center;
   height: 38px;
   font-size: 0.8rem;
-  background: rgba(14, 13, 11, var(--a, 0.08));
+  background: rgba(42, 10, 16, var(--a, 0.08));
 }
 
 .db .in-cell.off {
@@ -1542,7 +1542,7 @@
 .db .db-pagehead-actions .button:not(.secondary):not(.ghost) {
   background: var(--gold);
   border-color: var(--gold);
-  color: #14110a;
+  color: #f6f5f1;
 }
 
 .db .db-pagehead-actions .button:not(.secondary):not(.ghost):hover:not(:disabled) {

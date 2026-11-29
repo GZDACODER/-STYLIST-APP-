@@ -15,7 +15,7 @@ const ruleFor = (css, selector) => {
 test("the dashboard card rule outweighs .db .card (stylesheets can load in either order)", () => {
   const rule = ruleFor(shared, ".db .card.hf-card");
   assert.ok(rule, "expected a .db .card.hf-card rule");
-  assert.match(rule, /inset 0 0 0 1px rgba\(168, 135, 77, 0\.25\)/);
+  assert.match(rule, /inset 0 0 0 1px rgba\(110, 36, 49, 0\.25\)/);
   assert.match(rule, /margin: 0/);
 });
 

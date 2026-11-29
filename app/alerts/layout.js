@@ -1,17 +1,12 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "../book/book.css";
 
 // Opening alert pages (/alerts): the booking pages' look.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#F5F1EA" };
+export const viewport = { themeColor: "#ECEBE6" };
 export const metadata = { title: `Opening alerts · ${BRAND_NAME}`, robots: { index: false, follow: false } };
 
 export default function AlertsLayout({ children }) {

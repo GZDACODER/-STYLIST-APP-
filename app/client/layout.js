@@ -1,4 +1,4 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import GuideProvider from "@/components/guide/GuideProvider";
@@ -6,14 +6,9 @@ import "../book/book.css";
 
 // Client sign-in and the client home: the booking pages' look (warm black on
 // off-white paper, champagne gold), iPhone first.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#F5F1EA" };
+export const viewport = { themeColor: "#ECEBE6" };
 export const metadata = { title: `Your visits · ${BRAND_NAME}`, robots: { index: false } };
 
 export default function ClientLayout({ children }) {

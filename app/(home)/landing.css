@@ -80,7 +80,7 @@ body:has(.ln),
 .ln h2,
 .ln h3 {
   margin: 0;
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -296,7 +296,9 @@ body:has(.ln),
 }
 
 .ln-logo {
-  font-family: var(--font-script), "Great Vibes", cursive;
+  font-family: var(--font-script), "Bodoni Moda", Didot, serif;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
   font-size: 1.9rem;
   line-height: 1;
   color: var(--ink);

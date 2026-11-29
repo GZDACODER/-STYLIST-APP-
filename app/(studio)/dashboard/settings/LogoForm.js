@@ -20,7 +20,7 @@ export default function LogoForm({ logoUrl, accent }) {
   const [busy, setBusy] = useState(false);
   const [pending, startTransition] = useTransition();
   const [colorState, colorAction] = useActionState(saveAccentColor, null);
-  const [color, setColor] = useState(accent || "#a8874d");
+  const [color, setColor] = useState(accent || "#6e2431");
 
   async function upload(event) {
     const file = event.target.files?.[0];

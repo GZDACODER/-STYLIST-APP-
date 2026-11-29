@@ -46,7 +46,7 @@ export async function saveParentNote(prev, formData) {
       html: emailLayout(`${escapeHtml(student)}'s ${escapeHtml(W.visit)} notes`, [
         `<p>Hi ${escapeHtml(String(b.client?.guardian_name || "").split(" ")[0] || "there")},</p>`,
         `<p>Here's how ${escapeHtml(student)}'s ${escapeHtml(b.service_name)} went on ${escapeHtml(when)}:</p>`,
-        `<p style="margin:18px 0;padding:14px 16px;background:#f3eee5;border-left:3px solid #a8874d;white-space:pre-line;">${escapeHtml(note)}</p>`,
+        `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(note)}</p>`,
         `<p>Questions? Just reply to this email.</p>`,
         `<p>${escapeHtml(s?.business_name || "")}</p>`,
       ]),

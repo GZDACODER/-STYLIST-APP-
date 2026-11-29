@@ -1,4 +1,4 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "./book.css";
@@ -6,14 +6,9 @@ import "./book.css";
 // The public booking pages have their own editorial look: warm black ink on
 // off-white paper, thin rules instead of boxes, Cormorant Garamond headings,
 // Inter text (from the main layout), and champagne gold used sparingly.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#F5F1EA" };
+export const viewport = { themeColor: "#ECEBE6" };
 
 export default function BookLayout({ children }) {
   return (

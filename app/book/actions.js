@@ -408,7 +408,7 @@ async function emailNewRequest(r) {
       subject: `New request from ${r.name}: ${r.serviceName}`,
       html: emailLayout("New booking request", [
         `<p><strong>${escapeHtml(r.name)}</strong> sent a request for <strong>${escapeHtml(r.serviceName)}</strong>.</p>`,
-        `<p style="margin:18px 0;padding:14px 16px;background:#f3eee5;border-left:3px solid #a8874d;white-space:pre-line;">${escapeHtml(r.idea)}${
+        `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(r.idea)}${
           r.placement ? `\n\nPlacement: ${escapeHtml(r.placement)}` : ""
         }${r.size ? `\nSize: ${escapeHtml(r.size)}` : ""}</p>`,
         `<p>${emailButton(`${site}/dashboard/requests`, "Review the request")}</p>`,

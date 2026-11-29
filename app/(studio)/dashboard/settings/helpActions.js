@@ -55,7 +55,7 @@ export async function startHelp() {
         subject: `${name} asked for help`,
         html: emailLayout(`${escapeHtml(name)} asked for help`, [
           `<p>${escapeHtml(me?.first_name || name)} turned on help mode. You can open their account until ${escapeHtml(timeIn(expires, "America/Chicago"))} (Central).</p>`,
-          `<p><a href="${link}" style="color:#7d6232;">Open Help requests</a></p>`,
+          `<p><a href="${link}" style="color:#6e2431;">Open Help requests</a></p>`,
         ]),
         text: `${name} turned on help mode. Open their account until ${timeIn(expires, "America/Chicago")} (Central): ${link}`,
       },

@@ -47,7 +47,7 @@ export async function approveRequest(prev, formData) {
         html: emailLayout("Your request was approved", [
           `<p>Hi ${escapeHtml(rq.client_name.split(" ")[0])},</p>`,
           `<p>Good news: ${escapeHtml(s.business_name)} approved your ${escapeHtml(rq.service_name)} request. Book your <strong>${escapeHtml(svc.name)}</strong> with the button below; this link is just for you.</p>`,
-          note ? `<p style="margin:18px 0;padding:14px 16px;background:#f3eee5;border-left:3px solid #a8874d;white-space:pre-line;">${escapeHtml(note)}</p>` : "",
+          note ? `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(note)}</p>` : "",
           `<p>${emailButton(link, `Book your ${svc.name}`)}</p>`,
         ]),
         text: `${s.business_name} approved your ${rq.service_name} request.${note ? `\n\n${note}` : ""}\n\nBook your ${svc.name}: ${link}`,
@@ -77,7 +77,7 @@ export async function declineRequest(prev, formData) {
         html: emailLayout("About your request", [
           `<p>Hi ${escapeHtml(rq.client_name.split(" ")[0])},</p>`,
           `<p>Thanks for your ${escapeHtml(rq.service_name)} request. ${escapeHtml(s.business_name)} isn't able to take it on right now.</p>`,
-          note ? `<p style="margin:18px 0;padding:14px 16px;background:#f3eee5;border-left:3px solid #a8874d;white-space:pre-line;">${escapeHtml(note)}</p>` : "",
+          note ? `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(note)}</p>` : "",
         ]),
         text: `Thanks for your ${rq.service_name} request. ${s.business_name} isn't able to take it on right now.${note ? `\n\n${note}` : ""}`,
       },

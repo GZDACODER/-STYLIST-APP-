@@ -1,14 +1,10 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import Logo from "@/components/Logo";
 import "./auth.css";
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#12100D" };
+export const viewport = { themeColor: "#1B1718" };
 
 // Log in, sign up and password pages: a black name plate framed in gold
 // beside a sheet of paper with the form, like the dashboard they lead to.

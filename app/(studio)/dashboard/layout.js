@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/supabase/user";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
 import PlanBanner from "./PlanBanner";
@@ -27,14 +27,9 @@ import "./atelier.css";
 import "./shell/shell.css";
 
 // The same serif as the public booking page.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#0E0E0E" };
+export const viewport = { themeColor: "#2A0A10" };
 
 // The dashboard's frame: a slim black sidebar (a bottom tab bar on phones
 // and iPad portrait) and the page on warm ivory.
