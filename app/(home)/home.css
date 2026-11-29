@@ -5,15 +5,15 @@
    ========================================================= */
 
 .hm {
-  --bg: #f4efe6;
-  --bg-2: rgba(255, 252, 246, 0.72);
-  --text: #12100d;
-  --text-soft: #5f584d;
-  --text-faint: #6b6357;
-  --hair: rgba(14, 13, 11, 0.09);
-  --hair-strong: rgba(14, 13, 11, 0.22);
-  --gold: #a8874d;
-  --gold-light: #7d6232; /* text gold: 5:1 on the cream */
+  --bg: #ecebe6;
+  --bg-2: rgba(246, 245, 241, 0.72);
+  --text: #1b1718;
+  --text-soft: #635c59;
+  --text-faint: #6b6461;
+  --hair: rgba(42, 10, 16, 0.09);
+  --hair-strong: rgba(42, 10, 16, 0.22);
+  --gold: #6e2431;
+  --gold-light: #6e2431; /* text gold: 5:1 on the cream */
   --gutter: 16px;
   --max: 1200px;
 
@@ -43,8 +43,8 @@ html:has(.hm) {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(90vmax 65vmax at 88% -8%, rgba(207, 174, 108, 0.26), transparent 62%),
-    radial-gradient(75vmax 60vmax at -12% 75%, rgba(207, 174, 108, 0.14), transparent 60%);
+    radial-gradient(90vmax 65vmax at 88% -8%, rgba(176, 123, 128, 0.26), transparent 62%),
+    radial-gradient(75vmax 60vmax at -12% 75%, rgba(176, 123, 128, 0.14), transparent 60%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -54,7 +54,7 @@ html:has(.hm) {
 }
 
 body:has(.hm) {
-  background: #f4efe6;
+  background: #ecebe6;
 }
 
 .hm a {
@@ -64,7 +64,7 @@ body:has(.hm) {
 .hm h1,
 .hm h2,
 .hm h3 {
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-weight: 500;
   color: var(--text);
   letter-spacing: -0.015em;
@@ -97,7 +97,7 @@ body:has(.hm) {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(250, 246, 239, 0.72);
+  background: rgba(246, 245, 241, 0.72);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(12px);
@@ -115,7 +115,9 @@ body:has(.hm) {
 }
 
 .hm-logo {
-  font-family: var(--font-script), cursive;
+  font-family: var(--font-script), Didot, serif;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
   font-size: 1.9rem;
   line-height: 1.1;
   color: var(--gold-light);
@@ -169,7 +171,7 @@ body:has(.hm) {
   padding: 0 26px;
   border-radius: 2px;
   background: var(--gold);
-  color: #14110a !important;
+  color: #f6f5f1 !important;
   font-weight: 600;
   font-size: 0.95rem;
   text-decoration: none;
@@ -196,7 +198,7 @@ body:has(.hm) {
 }
 
 .hm-button-ghost:hover {
-  background: rgba(14, 13, 11, 0.05);
+  background: rgba(42, 10, 16, 0.05);
   border-color: var(--text-soft);
 }
 
@@ -547,9 +549,9 @@ body:has(.hm) {
   width: min(100%, 340px);
   border-radius: 34px;
   padding: 10px;
-  background: linear-gradient(160deg, #2b2822, #0f0e0c);
+  background: linear-gradient(160deg, #2b2822, #1b1718);
   border: 1px solid var(--hair-strong);
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 80px -20px rgba(184, 151, 90, 0.25);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 80px -20px rgba(140, 58, 70, 0.25);
 }
 
 .hm-phone-cover {
@@ -588,7 +590,9 @@ body:has(.hm) {
 }
 
 .hm-phone-name {
-  font-family: var(--font-script), cursive;
+  font-family: var(--font-script), Didot, serif;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
   font-size: 2.5rem;
   line-height: 1.1;
   color: #fff;
@@ -610,8 +614,8 @@ body:has(.hm) {
 
 .hm-phone-body {
   border-radius: 0 0 26px 26px;
-  background: #f5f1ea;
-  color: #0e0d0b;
+  background: #ecebe6;
+  color: #2a0a10;
   padding: 22px 20px 24px;
 }
 
@@ -619,12 +623,12 @@ body:has(.hm) {
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #6b655b;
+  color: #6e6764;
 }
 
 .hm-phone-day {
   margin-top: 14px !important;
-  color: #0e0d0b;
+  color: #2a0a10;
 }
 
 .hm-phone-times {
@@ -649,17 +653,17 @@ body:has(.hm) {
 }
 
 .hm-phone-times .is-picked {
-  background: #0e0d0b;
-  border-color: #0e0d0b;
-  color: #f5f1ea;
+  background: #2a0a10;
+  border-color: #2a0a10;
+  color: #ecebe6;
 }
 
 .hm-phone-button {
   display: block;
   text-align: center;
   padding: 13px 0;
-  background: #0e0d0b;
-  color: #f5f1ea;
+  background: #2a0a10;
+  color: #ecebe6;
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -693,7 +697,7 @@ body:has(.hm) {
 
 .hm-tiers li.is-featured {
   border-color: var(--gold);
-  background: linear-gradient(180deg, rgba(184, 151, 90, 0.14), var(--bg-2) 70%);
+  background: linear-gradient(180deg, rgba(140, 58, 70, 0.14), var(--bg-2) 70%);
 }
 
 .hm-tiers h3 {
@@ -706,7 +710,7 @@ body:has(.hm) {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #14110a;
+  color: #f6f5f1;
   background: var(--gold);
   border-radius: 999px;
   padding: 3px 10px;
@@ -765,7 +769,7 @@ body:has(.hm) {
   padding: 100px var(--gutter) 110px;
   border-top: 1px solid var(--hair);
   text-align: center;
-  background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(184, 151, 90, 0.16), transparent 70%);
+  background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(140, 58, 70, 0.16), transparent 70%);
 }
 
 .hm-final h2 {
@@ -958,11 +962,11 @@ body:has(.hm) {
 
 .hm-compare td.is-us {
   color: var(--gold-light);
-  background: rgba(184, 151, 90, 0.06);
+  background: rgba(140, 58, 70, 0.06);
 }
 
 .hm-compare thead th.is-us {
-  background: rgba(184, 151, 90, 0.06);
+  background: rgba(140, 58, 70, 0.06);
 }
 
 /* Phones: each row becomes a small card. */
@@ -1035,7 +1039,7 @@ body:has(.hm) {
   padding: 36px 28px;
   border: 1px solid var(--gold);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(184, 151, 90, 0.1), transparent 80%);
+  background: linear-gradient(180deg, rgba(140, 58, 70, 0.1), transparent 80%);
   display: grid;
   gap: 32px;
   grid-template-columns: minmax(0, 1fr);
@@ -1150,7 +1154,7 @@ body:has(.hm) {
   border: 1px solid var(--hair-strong);
   border-radius: 18px;
   background: linear-gradient(180deg, #17150f, var(--bg));
-  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9), 0 0 70px -30px rgba(184, 151, 90, 0.35);
+  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9), 0 0 70px -30px rgba(140, 58, 70, 0.35);
 }
 
 .hm-ledger-head {
@@ -1202,7 +1206,7 @@ body:has(.hm) {
   text-transform: uppercase;
   color: var(--gold-light);
   border: 1px solid var(--gold);
-  background: rgba(184, 151, 90, 0.12);
+  background: rgba(140, 58, 70, 0.12);
   padding: 3px 8px;
 }
 
@@ -1347,7 +1351,7 @@ body:has(.hm) {
   padding: 32px 28px;
   border: 1px solid var(--gold);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(184, 151, 90, 0.14), var(--bg-2) 70%);
+  background: linear-gradient(180deg, rgba(140, 58, 70, 0.14), var(--bg-2) 70%);
 }
 
 .hm-plan .hm-tier-badge {
@@ -1457,7 +1461,7 @@ body:has(.hm) {
   max-width: var(--max);
   margin: 0 auto;
   padding: 64px var(--gutter) 80px;
-  background: radial-gradient(ellipse 60% 70% at 20% 30%, rgba(184, 151, 90, 0.12), transparent 70%);
+  background: radial-gradient(ellipse 60% 70% at 20% 30%, rgba(140, 58, 70, 0.12), transparent 70%);
 }
 
 .hm-sw-hero h1 {
@@ -1584,7 +1588,7 @@ body:has(.hm) {
   padding: 28px 26px;
   border: 1px solid var(--gold);
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(184, 151, 90, 0.1), transparent 85%);
+  background: linear-gradient(180deg, rgba(140, 58, 70, 0.1), transparent 85%);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1703,7 +1707,7 @@ body:has(.hm) {
 .hm-fx-tab.active {
   background: var(--gold);
   border-color: var(--gold);
-  color: #0b0a09;
+  color: #1b1718;
 }
 
 .hm-fx-panel {
@@ -1762,7 +1766,7 @@ body:has(.hm) {
   max-width: 340px;
   padding: 20px;
   border: 1px solid var(--hair-strong);
-  background: #0b0a09;
+  background: #1b1718;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   animation: hm-float 6s ease-in-out infinite;
 }
@@ -1831,7 +1835,7 @@ body:has(.hm) {
 .hm-fx-times .is-picked {
   background: var(--gold);
   border-color: var(--gold);
-  color: #0b0a09;
+  color: #1b1718;
 }
 
 .hm-fx-times .is-gone {
@@ -1877,7 +1881,7 @@ body:has(.hm) {
   margin-top: 14px;
   padding: 9px 16px;
   background: var(--gold);
-  color: #0b0a09;
+  color: #1b1718;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1911,7 +1915,7 @@ body:has(.hm) {
 .hm-fx-bubble.you {
   margin-left: auto;
   background: var(--gold);
-  color: #0b0a09;
+  color: #1b1718;
 }
 
 .hm-fx-bubble.bot {
@@ -1926,7 +1930,7 @@ body:has(.hm) {
   height: 120px;
   margin: -20px -20px 14px;
   padding: 16px;
-  background: linear-gradient(160deg, #3a2e1d, #0b0a09 70%);
+  background: linear-gradient(160deg, #3a2e1d, #1b1718 70%);
 }
 
 .hm-fx-cover span {
@@ -2012,7 +2016,7 @@ body:has(.hm) {
 
 .hm-toggle button.active {
   background: var(--gold);
-  color: #0b0a09;
+  color: #1b1718;
 }
 
 .hm-toggle-save {
@@ -2243,7 +2247,7 @@ body:has(.hm) {
   padding: 10px;
   border-radius: 38px;
   background: #050504;
-  border: 1px solid rgba(184, 151, 90, 0.45);
+  border: 1px solid rgba(140, 58, 70, 0.45);
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
 }
 
@@ -2253,7 +2257,7 @@ body:has(.hm) {
   height: auto;
   aspect-ratio: 620 / 1056;
   border-radius: 28px;
-  background: #f5f1ea;
+  background: #ecebe6;
 }
 
 /* The hero's phone: a little larger, gently tilted on wide screens. */

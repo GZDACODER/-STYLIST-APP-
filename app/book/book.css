@@ -8,13 +8,13 @@
    ========================================================= */
 
 .bk {
-  --paper: #f5f1ea;
-  --ink: #0e0d0b;
-  --ink-soft: #57534b;
-  --ink-faint: #8f8a80;
-  --hair: rgba(14, 13, 11, 0.15);
+  --paper: #ecebe6;
+  --ink: #2a0a10;
+  --ink-soft: #5c5653;
+  --ink-faint: #8a8380;
+  --hair: rgba(42, 10, 16, 0.15);
   /* The accent: champagne gold, unless the stylist has their own colour. */
-  --accent: #c8a96a;
+  --accent: #b07b80;
   --red: #8f2a1f;
   --gutter: 20px;
 
@@ -31,7 +31,7 @@
 
 /* The page behind (and when scrolling past the ends) matches the paper. */
 body:has(.bk) {
-  background: #f5f1ea;
+  background: #ecebe6;
 }
 
 .bk ::selection {
@@ -127,7 +127,9 @@ body:has(.bk) {
 }
 
 .bk-signature {
-  font-family: var(--font-script), cursive;
+  font-family: var(--font-script), Didot, serif;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
   font-size: 1.7rem;
   line-height: 1;
   color: var(--ink);
@@ -145,7 +147,7 @@ body:has(.bk) {
 .bk h1,
 .bk h2,
 .bk h3 {
-  font-family: var(--font-display), "Cormorant Garamond", Garamond, Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-weight: 400;
   color: var(--ink);
   letter-spacing: 0;
@@ -203,7 +205,7 @@ body:has(.bk) {
 
 /* The stylist's tagline, in the serif heading style (moderate size). */
 .bk .bk-headline {
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-weight: 500;
   font-size: clamp(1.7rem, 7vw, 2.4rem);
   line-height: 1.12;
@@ -294,7 +296,9 @@ body:has(.bk) {
 }
 
 .bk-plate-name {
-  font-family: var(--font-script), cursive;
+  font-family: var(--font-script), Didot, serif;
+  text-transform: lowercase;
+  letter-spacing: -0.02em;
   font-weight: 400;
   font-size: clamp(2.2rem, 10.5vw, 4.2rem);
   line-height: 1.1;
@@ -1132,7 +1136,7 @@ body:has(.bk) {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-faint, #8f8a80);
+  color: var(--ink-faint, #8a8380);
   text-decoration: none;
 }
 
@@ -1167,7 +1171,7 @@ body:has(.bk) {
   align-items: baseline;
   gap: 6px 12px;
   padding: 14px 16px;
-  background: rgba(200, 169, 106, 0.12);
+  background: rgba(176, 123, 128, 0.12);
   border-left: 2px solid var(--accent);
 }
 
@@ -1218,7 +1222,7 @@ body:has(.bk) {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  background: rgba(14, 13, 11, 0.06);
+  background: rgba(42, 10, 16, 0.06);
 }
 
 .bk .pf-strip button:focus-visible {
@@ -1234,12 +1238,12 @@ body:has(.bk) {
   margin: 0;
   padding: 0;
   border: 0;
-  background: #0e0d0b;
-  color: #f5f1ea;
+  background: #2a0a10;
+  color: #ecebe6;
 }
 
 .bk .pf-viewer::backdrop {
-  background: #0e0d0b;
+  background: #2a0a10;
 }
 
 .bk .pf-viewer figure {
@@ -1270,7 +1274,7 @@ body:has(.bk) {
 }
 
 .bk .pf-count {
-  color: rgba(245, 241, 234, 0.6);
+  color: rgba(236, 235, 230, 0.6);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1290,9 +1294,9 @@ body:has(.bk) {
 .bk .pf-viewer-bar button {
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid rgba(245, 241, 234, 0.4);
+  border: 1px solid rgba(236, 235, 230, 0.4);
   background: none;
-  color: #f5f1ea;
+  color: #ecebe6;
   font: inherit;
   font-size: 1.4rem;
   cursor: pointer;
@@ -1641,7 +1645,7 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .cl-regular.is-regular .cl-perks {
-  color: rgba(245, 241, 234, 0.85);
+  color: rgba(236, 235, 230, 0.85);
 }
 
 .bk .cl-badge {
@@ -1737,7 +1741,7 @@ body:has(dialog.pf-viewer[open]) {
   margin: 0;
   padding: 12px 14px;
   border-left: 2px solid var(--accent);
-  background: rgba(200, 169, 106, 0.08);
+  background: rgba(176, 123, 128, 0.08);
 }
 
 .bk .cl-bday {
@@ -1780,8 +1784,8 @@ body:has(dialog.pf-viewer[open]) {
 
 /* The name plate: black card stock with a gold frame. */
 .bk-plate:not(.bk-plate-photo) {
-  background: #12100d;
-  outline: 1px solid rgba(207, 174, 108, 0.5);
+  background: #1b1718;
+  outline: 1px solid rgba(176, 123, 128, 0.5);
   outline-offset: -10px;
 }
 
@@ -1794,7 +1798,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .choice {
   padding: 18px 16px;
   border: 0;
-  border-bottom: 1px solid rgba(18, 16, 13, 0.14);
+  border-bottom: 1px solid rgba(27, 23, 24, 0.14);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -1802,22 +1806,22 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .choice:hover {
-  background: rgba(168, 135, 77, 0.08);
+  background: rgba(110, 36, 49, 0.08);
 }
 
 .bk .choice.selected {
   padding-left: 16px;
-  background: #12100d;
-  box-shadow: inset 3px 0 0 #cfae6c;
+  background: #1b1718;
+  box-shadow: inset 3px 0 0 #e7d3cf;
 }
 
 .bk .choice.selected .service-name,
 .bk .choice.selected .choice-price {
-  color: #fbf6ea;
+  color: #f3f1ec;
 }
 
 .bk .choice.selected .choice-meta {
-  color: rgba(245, 241, 234, 0.7);
+  color: rgba(236, 235, 230, 0.7);
 }
 
 /* Dates: squared tiles. */
@@ -1828,7 +1832,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .date-choice {
   min-width: 64px;
   padding: 10px 8px 12px;
-  border: 1px solid rgba(18, 16, 13, 0.18);
+  border: 1px solid rgba(27, 23, 24, 0.18);
   border-radius: var(--r);
   background: transparent;
   box-shadow: none;
@@ -1836,15 +1840,15 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .date-choice.selected,
 .bk .date-choice.selected:hover {
-  background: #12100d;
-  border-color: #12100d;
-  color: #fbf6ea;
+  background: #1b1718;
+  border-color: #1b1718;
+  color: #f3f1ec;
 }
 
 .bk .date-choice.selected .date-day,
 .bk .date-choice.selected .date-weekday,
 .bk .date-choice.selected .date-month {
-  color: #fbf6ea;
+  color: #f3f1ec;
 }
 
 /* Times, buttons, inputs, chips: squared. */
@@ -1863,7 +1867,7 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .button:not(.secondary):hover:not(:disabled) {
-  box-shadow: inset 0 -2px 0 #cfae6c;
+  box-shadow: inset 0 -2px 0 #e7d3cf;
 }
 
 /* The client sign-in and home: numbered sections divided by rules. */
@@ -1873,7 +1877,7 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .cl-main .card {
   border: 0;
-  border-top: 1px solid #12100d;
+  border-top: 1px solid #1b1718;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -1891,28 +1895,28 @@ body:has(dialog.pf-viewer[open]) {
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #a8874d;
+  color: #6e2431;
 }
 
 .bk .cl-main .card.cl-regular {
-  border-top: 1px solid #12100d;
+  border-top: 1px solid #1b1718;
 }
 
 /* Regulars: black card stock with the same gold frame as the plate. */
 .bk .cl-main .card.cl-regular.is-regular {
   padding: 30px 28px;
   margin: 0 0 26px;
-  background: #12100d;
+  background: #1b1718;
   border: 0;
   border-radius: var(--r);
-  outline: 1px solid rgba(207, 174, 108, 0.5);
+  outline: 1px solid rgba(176, 123, 128, 0.5);
   outline-offset: -8px;
 }
 
 /* The demo salon's booking page note (lib/demo.js) */
 .bk .bk-demo-note {
   margin: 0 0 22px;
-  border-left: 3px solid #a8874d;
+  border-left: 3px solid #6e2431;
 }
 
 /* ---------- Manage my appointment (/v/<code>) ---------- */
@@ -1932,7 +1936,7 @@ body:has(dialog.pf-viewer[open]) {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(18, 16, 13, 0.12);
+  border-bottom: 1px solid rgba(27, 23, 24, 0.12);
 }
 
 .bk .mv-details dt {
@@ -1940,7 +1944,7 @@ body:has(dialog.pf-viewer[open]) {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6b655b;
+  color: #6e6764;
 }
 
 .bk .mv-details dd {
@@ -1967,7 +1971,7 @@ body:has(dialog.pf-viewer[open]) {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #a8874d;
+  color: #6e2431;
 }
 
 .bk .mv-late {
@@ -2004,15 +2008,15 @@ body:has(dialog.pf-viewer[open]) {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6b655b;
+  color: #6e6764;
 }
 
 .bk .sig-canvas {
   width: 100%;
   height: 150px;
   touch-action: none;
-  background: #fffdf8;
-  border: 1px solid #12100d;
+  background: #fbfaf8;
+  border: 1px solid #1b1718;
   border-radius: 2px;
   cursor: crosshair;
 }
@@ -2020,7 +2024,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .sig-hint {
   margin: 0;
   font-size: 0.8rem;
-  color: #6b655b;
+  color: #6e6764;
 }
 
 .bk .intake-guardian {
@@ -2028,8 +2032,8 @@ body:has(dialog.pf-viewer[open]) {
   flex-direction: column;
   gap: 12px;
   padding: 12px 14px;
-  border-left: 3px solid #a8874d;
-  background: rgba(168, 135, 77, 0.08);
+  border-left: 3px solid #6e2431;
+  background: rgba(110, 36, 49, 0.08);
 }
 
 /* ---------- Photos at booking and requests ---------- */
@@ -2039,7 +2043,7 @@ body:has(dialog.pf-viewer[open]) {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #6b655b;
+  color: #6e6764;
 }
 
 .bk .photos-pick-row {
@@ -2059,7 +2063,7 @@ body:has(dialog.pf-viewer[open]) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 1px solid rgba(18, 16, 13, 0.2);
+  border: 1px solid rgba(27, 23, 24, 0.2);
 }
 
 .bk .photos-pick-thumb button {
@@ -2070,8 +2074,8 @@ body:has(dialog.pf-viewer[open]) {
   height: 26px;
   border-radius: 50%;
   border: 0;
-  background: #12100d;
-  color: #fbf6ea;
+  background: #1b1718;
+  color: #f3f1ec;
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -2083,7 +2087,7 @@ body:has(dialog.pf-viewer[open]) {
   justify-content: center;
   width: 84px;
   height: 84px;
-  border: 1px dashed #12100d;
+  border: 1px dashed #1b1718;
   font-size: 0.8rem;
   cursor: pointer;
   text-transform: none;
@@ -2206,7 +2210,7 @@ body:has(dialog.pf-viewer[open]) {
   border: 1px solid var(--line, #d8ccb4);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.7);
-  color: var(--ink, #12100d);
+  color: var(--ink, #1b1718);
   font: inherit;
   font-size: 0.88rem;
   font-weight: 600;
@@ -2214,11 +2218,11 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .bk-share-btn:hover {
-  border-color: var(--accent, #a8874d);
+  border-color: var(--accent, #6e2431);
 }
 
 .bk .bk-share-btn:focus-visible {
-  outline: 2px solid var(--accent, #a8874d);
+  outline: 2px solid var(--accent, #6e2431);
   outline-offset: 2px;
 }
 
@@ -2242,7 +2246,7 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .choice.selected .choice-desc {
-  color: rgba(245, 241, 234, 0.78);
+  color: rgba(236, 235, 230, 0.78);
 }
 
 /* A payment link's page (/pay/<token>, 0080 SQL). */
@@ -2255,7 +2259,7 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .pl-amount {
   margin: 12px 0 4px;
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-size: clamp(2.6rem, 11vw, 3.6rem);
   line-height: 1;
   color: var(--ink);
@@ -2289,7 +2293,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .bk-contact {
   margin: 36px 0 8px;
   padding-top: 22px;
-  border-top: 1px solid var(--rule, rgba(14, 13, 11, 0.12));
+  border-top: 1px solid var(--rule, rgba(42, 10, 16, 0.12));
 }
 .bk .bk-contact h2 {
   margin: 0 0 12px;
@@ -2318,7 +2322,7 @@ body:has(dialog.pf-viewer[open]) {
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
-  border: 1px solid rgba(14, 13, 11, 0.22);
+  border: 1px solid rgba(42, 10, 16, 0.22);
   border-radius: 999px;
   background: transparent;
   color: inherit;
@@ -2341,7 +2345,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .bk-contact-details span {
   display: inline-block;
   min-width: 56px;
-  color: var(--text-soft, #5f584d);
+  color: var(--text-soft, #635c59);
   font-size: 13px;
 }
 .bk .bk-contact-where p {
@@ -2355,5 +2359,5 @@ body:has(dialog.pf-viewer[open]) {
   border: 0;
   border-radius: 10px;
   margin-bottom: 8px;
-  background: #ece6dc;
+  background: #e6e3dd;
 }

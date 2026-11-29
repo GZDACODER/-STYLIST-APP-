@@ -12,7 +12,7 @@ import { loadProsAdmin } from "../pros/data";
 import { siteBase } from "../launch/data";
 
 const html = (p) =>
-  `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#7d6232;">$1</a>').replace(/\n/g, "<br>")}</p>`;
+  `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>').replace(/\n/g, "<br>")}</p>`;
 
 function message(to, subject, body, firstName) {
   const hello = firstName ? `Hi ${firstName},` : "Hi,";

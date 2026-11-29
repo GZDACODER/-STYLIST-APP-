@@ -22,7 +22,7 @@ export default function SignaturePad({ name = "signature", label = "Sign here", 
     ctx.lineWidth = 2.2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#12100d";
+    ctx.strokeStyle = "#1b1718";
   }, []);
 
   const point = (e) => {

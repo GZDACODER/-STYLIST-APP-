@@ -96,7 +96,7 @@ export async function emailPro(prev, formData) {
     {
       to,
       subject,
-      html: emailLayout(subject, paras.map((p) => `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#7d6232;">$1</a>').replace(/\n/g, "<br>")}</p>`)),
+      html: emailLayout(subject, paras.map((p) => `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>').replace(/\n/g, "<br>")}</p>`)),
       text: paras.join("\n\n"),
       replyTo,
     },

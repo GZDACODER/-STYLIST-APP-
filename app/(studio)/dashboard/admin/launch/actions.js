@@ -13,7 +13,7 @@ import { loadPros } from "./data";
 
 const linkify = (text) =>
   escapeHtml(text)
-    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#7d6232;">$1</a>')
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>')
     .replace(/\n/g, "<br>");
 
 export async function sendNudge(prevState, formData) {

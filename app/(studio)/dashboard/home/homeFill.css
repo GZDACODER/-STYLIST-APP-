@@ -25,7 +25,7 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(168, 135, 77, 0.25);
+  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(110, 36, 49, 0.25);
 }
 
 .hf-card-head {
@@ -43,7 +43,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .db .hf-figure,
@@ -53,17 +53,17 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   margin: 2px 0 0;
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-size: clamp(2.6rem, 6vw, 3.6rem);
   line-height: 1;
-  color: var(--ink, #12100d);
+  color: var(--ink, #1b1718);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .hf-figure-unit {
   font-family: var(--font-sans), sans-serif;
   font-size: 0.95rem;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .hf-chip {
@@ -73,20 +73,20 @@
   font-family: var(--font-sans), sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--ink, #12100d);
+  color: var(--ink, #1b1718);
 }
 
 .hf-chip.is-up {
-  border-color: rgba(168, 135, 77, 0.45);
-  background: rgba(168, 135, 77, 0.12);
-  color: #7d6232;
+  border-color: rgba(110, 36, 49, 0.45);
+  background: rgba(110, 36, 49, 0.12);
+  color: #6e2431;
 }
 
 .db .hf-sub,
 .ln .hf-sub {
   margin: 0;
   font-size: 0.92rem;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .db .hf-sub-tight,
@@ -99,7 +99,7 @@
   min-height: 1.4em;
   margin: 0;
   font-size: 0.85rem;
-  color: #7d6232;
+  color: #6e2431;
 }
 
 /* This week: seven bars, like a page of an appointment book. */
@@ -131,7 +131,7 @@
   position: relative;
   flex: 1;
   border-radius: 8px;
-  background: rgba(14, 13, 11, 0.05);
+  background: rgba(42, 10, 16, 0.05);
   overflow: hidden;
 }
 
@@ -142,12 +142,12 @@
   bottom: 0;
   height: var(--h);
   border-radius: 8px;
-  background: linear-gradient(180deg, #cfae6c, #a8874d);
+  background: linear-gradient(180deg, #e7d3cf, #6e2431);
   transform-origin: bottom;
 }
 
 .hf-bar.is-empty .hf-bar-track {
-  background: repeating-linear-gradient(90deg, rgba(14, 13, 11, 0.16) 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat;
+  background: repeating-linear-gradient(90deg, rgba(42, 10, 16, 0.16) 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat;
 }
 
 .hf-bar.is-past .hf-bar-fill {
@@ -155,7 +155,7 @@
 }
 
 .hf-bar.is-today .hf-bar-track {
-  box-shadow: inset 0 0 0 1.5px #a8874d;
+  box-shadow: inset 0 0 0 1.5px #6e2431;
 }
 
 /* "Now": a thin gold hairline across today's bar. */
@@ -166,13 +166,13 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: #7d6232;
+  background: #6e2431;
 }
 
 .hf-bar.is-tip .hf-bar-track,
 .db .hf-bar:focus-visible .hf-bar-track,
 .ln .hf-bar:focus-visible .hf-bar-track {
-  box-shadow: inset 0 0 0 2px #7d6232;
+  box-shadow: inset 0 0 0 2px #6e2431;
 }
 
 .db .hf-bar:focus-visible,
@@ -186,11 +186,11 @@
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .hf-bar.is-today .hf-bar-label {
-  color: #7d6232;
+  color: #6e2431;
 }
 
 /* This month: the curve. */
@@ -203,7 +203,7 @@
 
 .hf-curve-this {
   fill: none;
-  stroke: #a8874d;
+  stroke: #6e2431;
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -211,7 +211,7 @@
 
 .hf-curve-last {
   fill: none;
-  stroke: rgba(14, 13, 11, 0.35);
+  stroke: rgba(42, 10, 16, 0.35);
   stroke-width: 1.5;
   stroke-dasharray: 2 4;
   stroke-linecap: round;
@@ -226,8 +226,8 @@
 }
 
 .hf-dot.is-tip {
-  fill: #7d6232;
-  stroke: rgba(168, 135, 77, 0.25);
+  fill: #6e2431;
+  stroke: rgba(110, 36, 49, 0.25);
   stroke-width: 8;
 }
 
@@ -277,7 +277,7 @@
   .db .hf-move:hover,
   .ln .hf-move:hover {
     transform: translateY(-2px);
-    box-shadow: var(--glass-shadow), 0 14px 30px -18px rgba(60, 45, 20, 0.35);
+    box-shadow: var(--glass-shadow), 0 14px 30px -18px rgba(60, 16, 24, 0.35);
   }
 }
 
@@ -292,14 +292,14 @@
   font-family: var(--font-display), Georgia, serif;
   font-size: 1.3rem;
   line-height: 1.2;
-  color: var(--ink, #12100d);
+  color: var(--ink, #1b1718);
 }
 
 .db .hf-move-text,
 .ln .hf-move-text {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .hf-move-actions {
@@ -316,7 +316,7 @@
   margin: auto 0 0;
   padding-top: 8px;
   font-weight: 600;
-  color: #7d6232;
+  color: #6e2431;
 }
 
 /* Entrance, once a day (useEntrance), only when motion is welcome. */
@@ -330,7 +330,7 @@
     animation: hf-draw 0.8s ease-out both;
   }
   .hf-week.is-play.is-full .hf-figure {
-    background: linear-gradient(100deg, var(--ink, #12100d) 40%, #cfae6c 50%, var(--ink, #12100d) 60%) 0 0 / 300% 100%;
+    background: linear-gradient(100deg, var(--ink, #1b1718) 40%, #e7d3cf 50%, var(--ink, #1b1718) 60%) 0 0 / 300% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -375,9 +375,9 @@
 /* The landing page has no .card styles: its live Home cards carry .hf-solo. */
 .hf-solo {
   padding: 26px 28px;
-  border: 1px solid var(--glass-line, rgba(14, 13, 11, 0.09));
+  border: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
   border-radius: 14px;
-  background: var(--glass, rgba(255, 252, 246, 0.72));
+  background: var(--glass, rgba(246, 245, 241, 0.72));
 }
 
 @media (max-width: 599px) {

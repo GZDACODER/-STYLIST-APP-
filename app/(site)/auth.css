@@ -10,7 +10,7 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(340px, 42%) 1fr;
-  background: #f3eee5;
+  background: #ebe9e4;
 }
 
 /* ---------- The plate ---------- */
@@ -20,8 +20,8 @@
   height: 100vh;
   height: 100dvh;
   padding: 18px;
-  background: #12100d;
-  color: #f5f1ea;
+  background: #3c1018;
+  color: #ecebe6;
 }
 
 .au-frame {
@@ -30,15 +30,15 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 36px 34px;
-  border: 1px solid rgba(207, 174, 108, 0.5);
+  border: 1px solid rgba(176, 123, 128, 0.5);
 }
 
 .au .logo {
   align-self: flex-start;
   font-size: 2.6rem;
   background: none;
-  color: #cfae6c;
-  -webkit-text-fill-color: #cfae6c;
+  color: #e7d3cf;
+  -webkit-text-fill-color: #e7d3cf;
 }
 
 .au-tag {
@@ -48,45 +48,45 @@
   font-size: clamp(2rem, 3.4vw, 2.9rem);
   line-height: 1.08;
   letter-spacing: -0.01em;
-  color: #fbf6ea;
+  color: #f3f1ec;
 }
 
 .au-list {
   list-style: none;
   margin: 0;
   padding: 18px 0 0;
-  border-top: 1px solid rgba(207, 174, 108, 0.35);
+  border-top: 1px solid rgba(176, 123, 128, 0.35);
   display: grid;
   gap: 10px;
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(245, 241, 234, 0.72);
+  color: rgba(236, 235, 230, 0.72);
 }
 
 .au-list span {
   display: inline-block;
   width: 3em;
-  color: #cfae6c;
+  color: #e7d3cf;
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- The paper side ---------- */
 .au-main {
   /* Light theme for everything inside: the globals read these. */
-  --text: #12100d;
-  --muted: #6b655b;
-  --faint: #a39c90;
+  --text: #1b1718;
+  --muted: #6e6764;
+  --faint: #a09995;
   --input: transparent;
-  --surface: #fbf8f2;
-  --surface-2: #fbf8f2;
-  --border: #c3b8a3;
-  --border-strong: #12100d;
-  --divider: #e4dccd;
-  --gold: #a8874d;
-  --gold-light: #12100d;
-  --gold-soft: rgba(168, 135, 77, 0.12);
+  --surface: #f6f5f1;
+  --surface-2: #f6f5f1;
+  --border: #bdb7af;
+  --border-strong: #1b1718;
+  --divider: #dedad3;
+  --gold: #6e2431;
+  --gold-light: #1b1718;
+  --gold-soft: rgba(110, 36, 49, 0.12);
   --success: #3d6b49;
   --success-soft: rgba(61, 107, 73, 0.08);
   --error: #9b3426;
@@ -197,15 +197,15 @@
 
 .au-main .button {
   border-radius: 2px;
-  background: var(--text);
-  color: #fbf6ea;
-  border-color: var(--text);
+  background: #3c1018;
+  color: #f3f1ec;
+  border-color: #3c1018;
   box-shadow: none;
   margin-top: 6px;
 }
 
 .au-main .button:hover:not(:disabled) {
-  box-shadow: inset 0 -2px 0 #cfae6c;
+  box-shadow: inset 0 -2px 0 #e7d3cf;
 }
 
 .au-main .button:active {
@@ -292,7 +292,7 @@
   min-height: 112px;
   padding: 16px 14px;
   border: 1px solid var(--border);
-  background: #fbf8f2;
+  background: #f6f5f1;
   cursor: pointer;
   text-transform: none;
   letter-spacing: normal;
@@ -312,10 +312,10 @@
 }
 
 .au-main .type-card.selected {
-  background: #12100d;
-  border-color: #12100d;
-  color: #fbf6ea;
-  box-shadow: inset 0 -3px 0 #cfae6c;
+  background: #3c1018;
+  border-color: #3c1018;
+  color: #f3f1ec;
+  box-shadow: inset 0 -3px 0 #e7d3cf;
 }
 
 .type-card-name {
@@ -331,11 +331,11 @@
 }
 
 .type-card.selected .type-card-blurb {
-  color: rgba(245, 241, 234, 0.7);
+  color: rgba(236, 235, 230, 0.7);
 }
 
 .type-card:has(input:focus-visible) {
-  outline: 2px solid #a8874d;
+  outline: 2px solid #6e2431;
   outline-offset: 2px;
 }
 
@@ -418,7 +418,7 @@
   margin-top: 1px;
   padding: 0;
   border: 1px solid var(--text);
-  accent-color: #12100d;
+  accent-color: #1b1718;
 }
 
 /* Signature pad (also used by client waivers) */
@@ -436,15 +436,15 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }
 
 .sig-canvas {
   width: 100%;
   height: 150px;
   touch-action: none;
-  background: #fffdf8;
-  border: 1px solid #12100d;
+  background: #fbfaf8;
+  border: 1px solid #1b1718;
   border-radius: 2px;
   cursor: crosshair;
 }
@@ -452,5 +452,5 @@
 .sig-hint {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--muted, #6b655b);
+  color: var(--muted, #6e6764);
 }

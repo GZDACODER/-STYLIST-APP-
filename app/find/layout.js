@@ -1,4 +1,4 @@
-import { Cormorant_Garamond } from "next/font/google";
+import { displayFont } from "@/lib/fonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "../book/book.css";
@@ -6,14 +6,9 @@ import "../p/profile.css";
 import "./find.css";
 
 // Find a pro (/find): the booking pages' editorial look.
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
+const display = displayFont;
 
-export const viewport = { themeColor: "#F5F1EA" };
+export const viewport = { themeColor: "#ECEBE6" };
 
 export default function FindLayout({ children }) {
   return (

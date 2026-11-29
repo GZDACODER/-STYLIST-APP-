@@ -44,7 +44,7 @@
 
 .bk .pp-name {
   margin: 0;
-  font-family: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-weight: 500;
   font-size: clamp(2rem, 8vw, 2.8rem);
   line-height: 1.05;

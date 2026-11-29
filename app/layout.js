@@ -1,12 +1,14 @@
-import { Great_Vibes, Inter, Playfair_Display } from "next/font/google";
+import { Playfair_Display } from "next/font/google";
+import { markFont, textFont } from "@/lib/fonts";
 import "./globals.css";
 import { BRAND_NAME } from "@/lib/brand";
 
 // Fonts are downloaded at build time and served with the site.
-const script = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-script" });
+// The wordmark (Bodoni Moda, lib/fonts.js).
+const script = markFont;
 // Not preloaded: few pages use it, and preloading it slowed the homepage.
 const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif", preload: false });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const sans = textFont;
 
 // The site's public address, so shared links and preview images use
 // www.clientelesuite.com (NEXT_PUBLIC_SITE_URL in Vercel).
