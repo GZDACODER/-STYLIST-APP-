@@ -291,14 +291,13 @@ body:has(.bk) {
   /* A third shorter than 16:9. It still grows if a long name needs room. */
   aspect-ratio: 8 / 3;
   padding: 18px var(--gutter);
-  background: var(--ink);
+  background: #3c1018;
   color: var(--paper);
 }
 
 .bk-plate-name {
   font-family: var(--font-script), Didot, serif;
-  text-transform: lowercase;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   font-weight: 400;
   font-size: clamp(2.2rem, 10.5vw, 4.2rem);
   line-height: 1.1;
@@ -1784,7 +1783,7 @@ body:has(dialog.pf-viewer[open]) {
 
 /* The name plate: black card stock with a gold frame. */
 .bk-plate:not(.bk-plate-photo) {
-  background: #1b1718;
+  background: #3c1018;
   outline: 1px solid rgba(176, 123, 128, 0.5);
   outline-offset: -10px;
 }
@@ -1811,7 +1810,7 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .choice.selected {
   padding-left: 16px;
-  background: #1b1718;
+  background: #3c1018;
   box-shadow: inset 3px 0 0 #e7d3cf;
 }
 
@@ -1840,7 +1839,7 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .date-choice.selected,
 .bk .date-choice.selected:hover {
-  background: #1b1718;
+  background: #3c1018;
   border-color: #1b1718;
   color: #f3f1ec;
 }
@@ -1906,7 +1905,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .cl-main .card.cl-regular.is-regular {
   padding: 30px 28px;
   margin: 0 0 26px;
-  background: #1b1718;
+  background: #3c1018;
   border: 0;
   border-radius: var(--r);
   outline: 1px solid rgba(176, 123, 128, 0.5);
@@ -2074,7 +2073,7 @@ body:has(dialog.pf-viewer[open]) {
   height: 26px;
   border-radius: 50%;
   border: 0;
-  background: #1b1718;
+  background: #3c1018;
   color: #f3f1ec;
   font-size: 16px;
   line-height: 1;
