@@ -104,11 +104,117 @@
 
 /* This week: seven bars, like a page of an appointment book. */
 .hf-bars {
+  --hf-gap: 8px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(32px, 1fr));
-  gap: 8px;
+  gap: var(--hf-gap);
   height: 150px;
-  margin-top: 10px;
+  margin: 10px 0 8px;
+}
+
+/* A day is picked: the other days step back. */
+.hf-bars.has-tip .hf-bar:not(.is-tip) {
+  opacity: 0.5;
+}
+
+/* The marker under the picked day. It sits in the first column and is moved
+   by whole columns (its own width plus the gap), so it glides between days. */
+.hf-bars-mark {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: calc((100% - 6 * var(--hf-gap)) / 7);
+  height: 2px;
+  transform: translateX(calc(var(--at, 0) * (100% + var(--hf-gap))));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hf-bars-mark::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: #6e2431;
+}
+
+.hf-bars.has-tip .hf-bars-mark {
+  opacity: 1;
+}
+
+/* Under each chart: its usual line at rest, and what's behind a day while
+   one is picked. Both sit in the same place (room is kept for the taller),
+   so nothing below moves. */
+.hf-read {
+  display: grid;
+  align-content: start;
+  min-height: 2.6rem;
+}
+
+.db .hf-read .hf-tip,
+.ln .hf-read .hf-tip,
+.db .hf-read-more,
+.ln .hf-read-more {
+  line-height: 1.45;
+}
+
+.hf-read > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.hf-read-pick {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hf-read.is-on .hf-read-rest {
+  opacity: 0;
+}
+
+.hf-read.is-on .hf-read-pick {
+  opacity: 1;
+}
+
+.db .hf-read-more,
+.ln .hf-read-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted, #6e6764);
+}
+
+.hf-visit {
+  white-space: nowrap;
+}
+
+.hf-visit b {
+  font-weight: 600;
+  color: var(--ink, #1b1718);
+}
+
+.hf-visit-narrow {
+  display: none;
+}
+
+/* Phones: one fewer name, and room for the day's line to wrap. */
+@media (max-width: 599px) {
+  .hf-week .hf-read {
+    min-height: 3.8rem;
+  }
+
+  .hf-visit-wide {
+    display: none;
+  }
+
+  .hf-visit-narrow {
+    display: inline;
+  }
 }
 
 .db .hf-bar,
@@ -217,18 +323,73 @@
   stroke-linecap: round;
 }
 
-.hf-dot {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 14;
-  cursor: pointer;
+/* The line can be slid along: sideways with a finger (up and down still
+   scrolls the page), by moving a mouse, or with the arrow keys. */
+.hf-curve.is-live {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.db .hf-curve:focus,
+.ln .hf-curve:focus {
   outline: none;
 }
 
-.hf-dot.is-tip {
+.db .hf-curve:focus-visible,
+.ln .hf-curve:focus-visible {
+  outline: 2px solid #6e2431;
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+/* The marker: a dot resting on today, a hairline and last month's dot while
+   a day is picked. Each is moved with transform only. */
+.hf-mark {
+  pointer-events: none;
+}
+
+.hf-mark-line {
+  stroke: rgba(110, 36, 49, 0.4);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.hf-mark-dot {
   fill: #6e2431;
-  stroke: rgba(110, 36, 49, 0.25);
-  stroke-width: 8;
+  stroke: #f6f5f1;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hf-mark-ring {
+  fill: rgba(110, 36, 49, 0.18);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hf-mark-last circle {
+  fill: #f6f5f1;
+  stroke: rgba(42, 10, 16, 0.5);
+  stroke-width: 1.5;
+}
+
+.hf-mark-last {
+  opacity: 0;
+}
+
+.hf-curve.is-on .hf-mark-line,
+.hf-curve.is-on .hf-mark-ring,
+.hf-curve.is-on .hf-mark-last {
+  opacity: 1;
+}
+
+/* One sentence of the month's rest line: the line breaks between
+   sentences, and inside one only when it can't fit on a line by itself. */
+.hf-sentence {
+  display: inline-block;
+  text-wrap: balance;
 }
 
 .hf-deposits {
@@ -319,15 +480,53 @@
   color: #6e2431;
 }
 
-/* Entrance, once a day (useEntrance), only when motion is welcome. */
+/* Touch and hover detail, only when motion is welcome: the marker and the
+   readouts glide (transform and opacity only). Without motion they just
+   change places. */
+@media (prefers-reduced-motion: no-preference) {
+  .db .hf-bar,
+  .ln .hf-bar {
+    transition: opacity 0.4s ease;
+  }
+  .hf-bars-mark {
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+  .hf-read-rest {
+    transition: opacity 0.35s ease;
+  }
+  .hf-read-pick {
+    transform: translateY(4px);
+    transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hf-read.is-on .hf-read-pick {
+    transform: none;
+  }
+  .hf-mark-at,
+  .hf-mark-line {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+  .hf-mark-ring {
+    transition: opacity 0.3s ease;
+  }
+}
+
+/* Entrance, once a day (useEntrance), only when motion is welcome: the bars
+   rise Monday to Sunday, the line draws itself, and the dot lands on today
+   with one soft ring. Unhurried on purpose. */
 @media (prefers-reduced-motion: no-preference) {
   .hf-week.is-play .hf-bar-fill {
-    animation: hf-grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i) * 60ms);
+    animation: hf-grow 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 80ms);
   }
   .hf-month.is-play .hf-curve-this {
     stroke-dasharray: 1;
-    animation: hf-draw 0.8s ease-out both;
+    animation: hf-draw 1.5s cubic-bezier(0.45, 0, 0.15, 1) 0.15s both;
+  }
+  .hf-month.is-play .hf-mark-dot {
+    animation: hf-land 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.5s backwards;
+  }
+  .hf-month.is-play .hf-mark-ring {
+    animation: hf-ring 1.6s ease-out 1.6s backwards;
   }
   .hf-week.is-play.is-full .hf-figure {
     background: linear-gradient(100deg, var(--ink, #1b1718) 40%, #e7d3cf 50%, var(--ink, #1b1718) 60%) 0 0 / 300% 100%;
@@ -356,6 +555,31 @@
   }
 }
 
+@keyframes hf-land {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hf-ring {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
 @keyframes hf-shimmer {
   from {
     background-position: 100% 0;
@@ -367,8 +591,100 @@
 
 @media (max-width: 599px) {
   .hf-bars {
-    gap: 5px;
+    --hf-gap: 5px;
     height: 130px;
+  }
+}
+
+/* What Clientele did this month: one quiet line under the hero. */
+.hf-did {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
+  margin: 0 0 24px;
+  padding: 14px 4px;
+  border-top: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
+  border-bottom: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
+}
+
+.db .hf-did h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted, #6e6764);
+}
+
+.hf-did ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  color: var(--muted, #6e6764);
+}
+
+.hf-did strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  color: var(--ink, #1b1718);
+}
+
+/* Up next and Needs attention: rows answer a touch. The chevron leans the
+   way the row goes, the dot wakes, and a pressed row gives a little. */
+.db .home-rows .client-row:active .home-attention-action,
+.db .home-rows .client-row:focus-visible .home-attention-action {
+  color: var(--ink, #1b1718);
+}
+
+.db .home-rows .client-row:active .client-row-chevron {
+  color: #6e2431;
+}
+
+@media (hover: hover) {
+  .db .home-rows .client-row:hover .home-attention-action {
+    color: var(--ink, #1b1718);
+  }
+  .db .home-rows .client-row:hover .client-row-chevron {
+    color: #6e2431;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db .home-rows .client-row {
+    transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .db .home-rows .home-attention-action {
+    transition: color 0.2s ease;
+  }
+  .db .home-rows .client-row-chevron,
+  .db .home-rows .home-attention-dot {
+    transition: color 0.2s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .db .home-rows .client-row:active {
+    transform: scale(0.985);
+  }
+  .db .home-rows .client-row:active .client-row-chevron,
+  .db .home-rows .client-row:focus-visible .client-row-chevron {
+    transform: translateX(3px);
+  }
+  .db .home-rows .client-row:active .home-attention-dot {
+    transform: scale(1.35);
+  }
+  @media (hover: hover) {
+    .db .home-rows .client-row:hover .client-row-chevron {
+      transform: translateX(3px);
+    }
+    .db .home-rows .client-row:hover .home-attention-dot {
+      transform: scale(1.35);
+    }
   }
 }
 

@@ -70,6 +70,10 @@ and hosted on **Vercel**.
   days and times they'd like. When a time opens up, they're emailed a one-tap
   "Claim this time" link, Regulars first. First to claim gets it, deposits still
   apply. Text messages can be switched on later. See **[WAITLIST_SETUP.md](./WAITLIST_SETUP.md)**.
+  Home's "Clientele this month" waitlist numbers and the Monday summary read a
+  lasting record (`waitlist_log`) that the waitlist's tidying never deletes. Run
+  `supabase/migrations/0084_waitlist_log.sql` (safe to run more than once;
+  before it's run, Home counts the old way).
 - **Regulars only mode**: one switch hides every time and the waitlist from new
   clients. Cancelled Regulars bookings stay Regulars-only. Private one-time
   **invite links** let a specific new client book anyway, and they show as

@@ -1,6 +1,6 @@
 // The homepage. One idea carries it: a pro's book for the day, set like a
-// fashion index (Bodoni numerals on oxblood), with a cancelled slot that
-// fills itself from the waitlist. Below it, the two sides of an appointment,
+// fashion index (Bodoni numerals on oxblood), where a cancelled slot fills
+// itself from the waitlist (tap any appointment to see it again). Below it, the two sides of an appointment,
 // the features as a salon menu, the trades, the price list and the FAQ.
 // Styles: ./house.css (everything is inside .cx).
 import Link from "next/link";
@@ -11,6 +11,9 @@ import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from 
 import { formatPrice } from "@/lib/money";
 import { payLaterAvailable } from "@/lib/payLaterServer";
 import { PAY_LATER_FEE_FIXED_CENTS, PAY_LATER_FEE_PERCENT, payLaterNames } from "@/lib/payLater";
+import DayBook from "./DayBook";
+import TwoSides from "./TwoSides";
+import CountUp from "./CountUp";
 import "./house.css";
 
 const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--cx-display" });
@@ -33,14 +36,15 @@ const price = (cents) => formatPrice(cents).replace(/\.00$/, "");
 
 const DEMO_PAGE = "/book/maison-demo-1f355e";
 
-// The hero's day. One slot was cancelled this morning and fills from the
-// waitlist as the page settles.
+// The hero's day: a full book. One appointment cancels as the page settles
+// and a regular on the waitlist takes it (DayBook.js); the visitor can
+// cancel any other. "deposit" is the dollars the new client pays.
 const DAY = [
-  { time: "10:00", client: "Maya J.", service: "Silk press", note: "Deposit paid" },
-  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Regular, every 2 weeks" },
-  { time: "1:00", client: "Rosa L.", service: "Fine-line, forearm", note: "Reference photos sent" },
-  { time: "3:30", client: "Leah K.", service: "Knotless braids", note: "Filled from the waitlist", fills: true },
-  { time: "6:00", client: "Jordan P.", service: "Trim and style", note: "Rebooked from her phone" },
+  { time: "10:00", client: "Maya J.", service: "Silk press", note: "Deposit paid", deposit: 30 },
+  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Regular, every 2 weeks", deposit: 15 },
+  { time: "1:00", client: "Rosa L.", service: "Fine-line, forearm", note: "Reference photos sent", deposit: 80 },
+  { time: "3:30", client: "Tasha B.", service: "Knotless braids", note: "Booked three weeks ago", deposit: 50 },
+  { time: "6:00", client: "Jordan P.", service: "Trim and style", note: "Rebooked from her phone", deposit: 20 },
 ];
 
 // The features, set like a service menu: what it is, and what it costs you.
@@ -177,57 +181,17 @@ export default async function HomePage() {
               <p className="cx-small">No card. We move your menu over for you.</p>
             </div>
 
-            <figure className="cx-day" aria-label="A Saturday in Clientele: five appointments, one filled from the waitlist">
-              <figcaption>
-                <span>Saturday</span>
-                <span>5 booked, 0 gaps</span>
-              </figcaption>
-              <ol>
-                {DAY.map((r, i) => (
-                  <li key={r.time} className={r.fills ? "is-fill" : ""} style={{ "--i": i }}>
-                    <span className="cx-time">{r.time}</span>
-                    <span className="cx-who">
-                      {r.fills ? (
-                        <>
-                          <span className="cx-gone">Cancelled at 8:12 am</span>
-                          <span className="cx-came">{r.client}</span>
-                        </>
-                      ) : (
-                        r.client
-                      )}
-                      <small>{r.service}</small>
-                    </span>
-                    <span className="cx-note">{r.note}</span>
-                  </li>
-                ))}
-              </ol>
-            </figure>
+            <DayBook
+              day={DAY}
+              label="A Saturday in Clientele: five appointments. Cancel one and a regular on the waitlist fills it."
+            />
           </div>
         </section>
 
         {/* ---------- Both sides of an appointment ---------- */}
         <section className="cx-sides cx-frame" aria-labelledby="sides-title">
           <h2 id="sides-title">One appointment, two sides.</h2>
-          <div className="cx-sides-grid">
-            <figure className="cx-phone-fig">
-              <div className="cx-phone">
-                <img src="/home/booking.webp" alt="A Clientele booking page on a phone: a day picked and its open times" width="620" height="1056" loading="lazy" />
-              </div>
-              <figcaption>
-                <strong>What your client sees.</strong> Your page, your prices, open times and a deposit in one tap. No app to
-                download.
-              </figcaption>
-            </figure>
-            <figure className="cx-desk-fig">
-              <div className="cx-desk">
-                <img src="/home/dash-today.webp" alt="Today in Clientele: appointments with regular badges, deposits paid and open times" loading="lazy" />
-              </div>
-              <figcaption>
-                <strong>What you see.</strong> Today at a glance: who&apos;s coming, who&apos;s a regular, what&apos;s paid and
-                what&apos;s still open.
-              </figcaption>
-            </figure>
-          </div>
+          <TwoSides />
         </section>
 
         {/* ---------- The menu ---------- */}
@@ -289,11 +253,15 @@ export default async function HomePage() {
               <tbody>
                 <tr>
                   <th scope="row">Your chair, everything included</th>
-                  <td>{price(allin.monthlyCents)} a month</td>
+                  <td>
+                    <CountUp text={`${price(allin.monthlyCents)} a month`} />
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row">Each extra chair in your shop</th>
-                  <td>{price(chair.monthlyCents)} a month</td>
+                  <td>
+                    <CountUp text={`${price(chair.monthlyCents)} a month`} />
+                  </td>
                 </tr>
                 <tr>
                   <th scope="row">Deposits and payments online</th>

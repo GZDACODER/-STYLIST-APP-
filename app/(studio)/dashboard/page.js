@@ -29,7 +29,7 @@ import { isDemo } from "@/lib/demo";
 import { getMyTemplate } from "@/lib/templates/server";
 import { earnings, moneyPeriod, owedOn } from "@/lib/moneyTab";
 import { insights } from "@/lib/insights";
-import { monthCurve, pickMoves, weekFill } from "@/lib/homeFill";
+import { dayStartIso, monthCurve, pickMoves, weekFill } from "@/lib/homeFill";
 
 export const metadata = { title: `Home · ${BRAND_NAME}` };
 
@@ -111,6 +111,8 @@ export default async function HomePage() {
   const thisMonth = moneyPeriod("month", today);
   const lastMonth = moneyPeriod("month", thisMonth.prev);
   const nowLocal = `${today}T${nowTime}`;
+  // The first moment of this month on the pro's own clock.
+  const monthStartIso = dayStartIso(thisMonth.from, tz);
 
   const [
     todays,
@@ -137,6 +139,8 @@ export default async function HomePage() {
     yearVisits,
     clientEmails,
     late,
+    waitlistOffered,
+    waitlistFilled,
   ] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "confirmed").eq("booking_date", today),
     supabase.from("clients").select("created_at").gte("created_at", new Date(Date.now() - 32 * 24 * 60 * 60 * 1000).toISOString()),
@@ -175,7 +179,8 @@ export default async function HomePage() {
     supabase.from("openings").select("opening_date, start_time, end_time").gte("opening_date", week.start).lte("opening_date", nextWeekEnd).limit(2000),
     supabase
       .from("bookings")
-      .select("booking_date, start_time, end_time, status")
+      // Names too, so a day on the week meter can say who's in.
+      .select("booking_date, start_time, end_time, status, client_name")
       .in("status", ["confirmed", "pending_payment"])
       .gte("booking_date", week.start)
       .lte("booking_date", week.end),
@@ -204,7 +209,41 @@ export default async function HomePage() {
     supabase.from("clients").select("id, email, invited_back_at"),
     // Clients running late (step 46 SQL).
     recentLateNotices(supabase),
+    // What the waitlist did this month (read only; counted by the database,
+    // so a busy month is never cut short). Read from the lasting record
+    // (waitlist_log, 0084 SQL), which keeps its rows when the waitlist tidies
+    // away offers for times that have passed or been taken. One row is one
+    // open time offered to one waitlist client; several can go out in a
+    // single message, so these are offers, not messages.
+    supabase.from("waitlist_log").select("id", { count: "exact", head: true }).gte("sent_at", monthStartIso),
+    // Waitlist bookings that became confirmed this month and are confirmed
+    // today: a hold still waiting for its deposit, one that ran out, or a
+    // booking cancelled since doesn't count.
+    supabase
+      .from("waitlist_log")
+      .select("id, booking:bookings!inner(status)", { count: "exact", head: true })
+      .gte("confirmed_at", monthStartIso)
+      .eq("booking.status", "confirmed"),
   ]);
+
+  // Before the 0084 SQL is run there's no lasting record (or if reading it
+  // fails): count the offers the waitlist still holds, as Home did before.
+  // Those can come up short once offers for past times are tidied away.
+  let waitlistDid = { offered: waitlistOffered.count || 0, filled: waitlistFilled.count || 0 };
+  // A count-only read of a table that isn't there comes back with no error
+  // and no count, so check for a real number, not just an error.
+  const logMissing = (r) => Boolean(r.error) || typeof r.count !== "number";
+  if (logMissing(waitlistOffered) || logMissing(waitlistFilled)) {
+    const [offered, filled] = await Promise.all([
+      supabase.from("waitlist_offers").select("id", { count: "exact", head: true }).gte("notified_at", monthStartIso),
+      supabase
+        .from("waitlist_offers")
+        .select("id, booking:bookings!inner(status)", { count: "exact", head: true })
+        .gte("claimed_at", monthStartIso)
+        .eq("booking.status", "confirmed"),
+    ]);
+    waitlistDid = { offered: offered.count || 0, filled: filled.count || 0 };
+  }
 
   // Upcoming bookings of services that need an intake form, without one on file.
   let formsMissing = 0;
@@ -337,6 +376,22 @@ export default async function HomePage() {
   const newCount = exampleStats ? exampleStats.newClients : newThisMonth;
   const waitCount = exampleStats ? exampleStats.waiting : waitingCount;
 
+  // "Clientele this month": what the app did on its own, from rows that are
+  // already there (open times offered to waitlist clients, waitlist claims
+  // that became a confirmed booking, deposits paid online). Only lines with something to say; the
+  // strip is hidden when there are none. A new pro with examples on sees
+  // example numbers, tagged, and never mixed with real ones.
+  const waitlistOn = tpl.modules.waitlist !== false;
+  const didExample = Boolean(exampleStats);
+  const didTold = didExample ? exampleStats.waitlistTold : waitlistDid.offered;
+  const didFilled = didExample ? exampleStats.waitlistFilled : waitlistDid.filled;
+  const didDeposits = monthData.examples === didExample ? monthData.depositsCents : 0;
+  const did = [
+    waitlistOn && didTold > 0 && { figure: didTold, text: `${didTold === 1 ? "offer of an open time" : "offers of open times"} sent to your waitlist` },
+    waitlistOn && didFilled > 0 && { figure: didFilled, text: `${didFilled === 1 ? "booking" : "bookings"} confirmed from your waitlist` },
+    didDeposits > 0 && { figure: money(didDeposits), text: "collected in deposits online" },
+  ].filter(Boolean);
+
   // Needs attention: only what's actually there.
   const exampleStatsOn = showExamples && (anyBooking.count || 0) === 0;
   const attention = [];
@@ -455,6 +510,24 @@ export default async function HomePage() {
         <MoneyCurve month={monthData} today={today} />
       </section>
 
+      {did.length > 0 && (
+        <section className="hf-did" aria-labelledby="clientele-this-month">
+          <h2 id="clientele-this-month">{BRAND_NAME} this month</h2>
+          <ul>
+            {did.map((d) => (
+              <li key={d.text}>
+                <strong>{d.figure}</strong> {d.text}
+              </li>
+            ))}
+            {didExample && (
+              <li>
+                <ExampleTag />
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+
       <section className="hf-moves-wrap" aria-labelledby="fill-your-book">
         <h2 id="fill-your-book">Fill your book</h2>
         <FillMoves moves={movesData} bookingUrl={bookingLink} businessName={stylist.business_name} />
@@ -487,7 +560,7 @@ export default async function HomePage() {
               </Link>
             </div>
           ) : (
-            <ul className="client-rows">
+            <ul className="client-rows home-rows">
               {upNext.map((b) => (
                 <li key={b.id}>
                   <Link href="/dashboard/bookings" className="client-row booking-row">
@@ -523,7 +596,7 @@ export default async function HomePage() {
               <p>All clear.</p>
             </div>
           ) : (
-            <ul className="client-rows">
+            <ul className="client-rows home-rows">
               {attention.map((a) => (
                 <li key={a.text}>
                   <Link href={a.href} className="client-row home-attention">
