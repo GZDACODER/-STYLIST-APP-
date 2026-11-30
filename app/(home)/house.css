@@ -982,6 +982,15 @@ body:has(.cx) {
 .cx-countup-real {
   opacity: 0;
 }
+/* The counting digits come from the data-live attribute, so they can't be
+   selected or copied: only the real price is text. */
+.cx-countup-live {
+  user-select: none;
+  pointer-events: none;
+}
+.cx-countup-live::after {
+  content: attr(data-live);
+}
 @media print {
   .cx-countup-real {
     opacity: 1;

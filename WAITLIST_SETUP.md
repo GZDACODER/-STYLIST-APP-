@@ -35,6 +35,15 @@ Do everything below in Safari on your iPad.
    You should see "Success. No rows returned".
 3. Do the same with `supabase/migrations/0009_waitlist_retry.sql` (it makes
    failed emails try again every 15 minutes).
+4. Do the same with `supabase/migrations/0084_waitlist_log.sql`. It adds a
+   lasting record of what the waitlist did (offers sent, and waitlist bookings
+   that became confirmed), so **Home → Clientele this month** and the Monday
+   summary keep counting them after the waitlist tidies away offers for times
+   that have passed. It changes nothing about how the waitlist works, and it's
+   safe to run once or twice. Until it's run, Home still shows the two waitlist
+   numbers, counted the old way (they can come up short later in the month).
+   Offers the waitlist had already tidied away before you run it can't be
+   brought back, so the numbers are complete from the day you run it.
 
 ## Part 2: Email (Resend)
 

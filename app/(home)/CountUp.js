@@ -4,8 +4,9 @@
 // The server renders the finished text ("$25 a month") and it stays the
 // text of the page: until the price is in view nothing is touched, and
 // while the digits count, the real price is still there underneath (for
-// screen readers, find-in-page and print) and holds the width. Nothing
-// moves with reduced motion.
+// screen readers, find-in-page, copying and print) and holds the width; the
+// counting digits are drawn over it by CSS and are never part of the text.
+// Nothing moves with reduced motion.
 import { useEffect, useRef, useState } from "react";
 import { useSeen } from "./motion";
 
@@ -42,11 +43,9 @@ export default function CountUp({ text }) {
   return (
     <span ref={el} className="cx-countup">
       <span className="cx-countup-real">{text}</span>
-      <span className="cx-countup-live" aria-hidden="true">
-        {match[1]}
-        {shown}
-        {match[3] || ""}
-      </span>
+      {/* Drawn by CSS from the attribute, so the counting digits are never
+          page text: selecting, copying or reading the price gives the real one. */}
+      <span className="cx-countup-live" aria-hidden="true" data-live={`${match[1]}${shown}${match[3] || ""}`} />
     </span>
   );
 }

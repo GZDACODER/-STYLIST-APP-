@@ -160,15 +160,24 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
       </svg>
       {/* The month's line at rest; a day's numbers while one is picked. */}
       <div className={`hf-read${live && pick !== null ? " is-on" : ""}`}>
+        {/* Each sentence keeps to itself, so a narrow card breaks between
+            them ("... vs October." / "$55 paid online as deposits."). */}
         <p className="hf-sub hf-read-rest">
-          {month.passedLastMonth
-            ? `Best month yet vs ${month.lastLabel}.`
-            : month.ahead && month.changePct !== null
-              ? `Ahead of ${month.lastLabel}.`
-              : month.changePct !== null
-                ? `${month.lastLabel} by now: ${money(month.lastSameDays)}.`
-                : " "}
-          {month.depositsCents > 0 && <span className="hf-deposits"> {money(month.depositsCents)} paid online as deposits.</span>}
+          <span className="hf-sentence">
+            {month.passedLastMonth
+              ? `Best month yet vs ${month.lastLabel}.`
+              : month.ahead && month.changePct !== null
+                ? `Ahead of ${month.lastLabel}.`
+                : month.changePct !== null
+                  ? `${month.lastLabel} by now: ${money(month.lastSameDays)}.`
+                  : " "}
+          </span>
+          {month.depositsCents > 0 && (
+            <>
+              {" "}
+              <span className="hf-sentence hf-deposits">{money(month.depositsCents)} paid online as deposits.</span>
+            </>
+          )}
         </p>
         {live && (
           <div className="hf-read-pick" aria-hidden="true">

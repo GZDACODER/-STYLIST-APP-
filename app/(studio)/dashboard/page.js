@@ -210,19 +210,37 @@ export default async function HomePage() {
     // Clients running late (step 46 SQL).
     recentLateNotices(supabase),
     // What the waitlist did this month (read only; counted by the database,
-    // so a busy month is never cut short; nothing before the waitlist SQL is
-    // run). One row is one open time offered to one waitlist client; several
-    // can go out in a single message, so these are offers, not messages.
-    supabase.from("waitlist_offers").select("id", { count: "exact", head: true }).gte("notified_at", monthStartIso),
-    // Offers a client took whose booking is confirmed today: a hold still
-    // waiting for its deposit, one that ran out, or a cancelled booking
-    // doesn't count.
+    // so a busy month is never cut short). Read from the lasting record
+    // (waitlist_log, 0084 SQL), which keeps its rows when the waitlist tidies
+    // away offers for times that have passed or been taken. One row is one
+    // open time offered to one waitlist client; several can go out in a
+    // single message, so these are offers, not messages.
+    supabase.from("waitlist_log").select("id", { count: "exact", head: true }).gte("sent_at", monthStartIso),
+    // Waitlist bookings that became confirmed this month and are confirmed
+    // today: a hold still waiting for its deposit, one that ran out, or a
+    // booking cancelled since doesn't count.
     supabase
-      .from("waitlist_offers")
+      .from("waitlist_log")
       .select("id, booking:bookings!inner(status)", { count: "exact", head: true })
-      .gte("claimed_at", monthStartIso)
+      .gte("confirmed_at", monthStartIso)
       .eq("booking.status", "confirmed"),
   ]);
+
+  // Before the 0084 SQL is run there's no lasting record (or if reading it
+  // fails): count the offers the waitlist still holds, as Home did before.
+  // Those can come up short once offers for past times are tidied away.
+  let waitlistDid = { offered: waitlistOffered.count || 0, filled: waitlistFilled.count || 0 };
+  if (waitlistOffered.error || waitlistFilled.error) {
+    const [offered, filled] = await Promise.all([
+      supabase.from("waitlist_offers").select("id", { count: "exact", head: true }).gte("notified_at", monthStartIso),
+      supabase
+        .from("waitlist_offers")
+        .select("id, booking:bookings!inner(status)", { count: "exact", head: true })
+        .gte("claimed_at", monthStartIso)
+        .eq("booking.status", "confirmed"),
+    ]);
+    waitlistDid = { offered: offered.count || 0, filled: filled.count || 0 };
+  }
 
   // Upcoming bookings of services that need an intake form, without one on file.
   let formsMissing = 0;
@@ -356,14 +374,14 @@ export default async function HomePage() {
   const waitCount = exampleStats ? exampleStats.waiting : waitingCount;
 
   // "Clientele this month": what the app did on its own, from rows that are
-  // already there (open times offered to waitlist clients, offers that
-  // became a confirmed booking, deposits paid online). Only lines with something to say; the
+  // already there (open times offered to waitlist clients, waitlist claims
+  // that became a confirmed booking, deposits paid online). Only lines with something to say; the
   // strip is hidden when there are none. A new pro with examples on sees
   // example numbers, tagged, and never mixed with real ones.
   const waitlistOn = tpl.modules.waitlist !== false;
   const didExample = Boolean(exampleStats);
-  const didTold = didExample ? exampleStats.waitlistTold : waitlistOffered.count || 0;
-  const didFilled = didExample ? exampleStats.waitlistFilled : waitlistFilled.count || 0;
+  const didTold = didExample ? exampleStats.waitlistTold : waitlistDid.offered;
+  const didFilled = didExample ? exampleStats.waitlistFilled : waitlistDid.filled;
   const didDeposits = monthData.examples === didExample ? monthData.depositsCents : 0;
   const did = [
     waitlistOn && didTold > 0 && { figure: didTold, text: `${didTold === 1 ? "offer of an open time" : "offers of open times"} sent to your waitlist` },

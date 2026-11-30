@@ -385,6 +385,13 @@
   opacity: 1;
 }
 
+/* One sentence of the month's rest line: the line breaks between
+   sentences, and inside one only when it can't fit on a line by itself. */
+.hf-sentence {
+  display: inline-block;
+  text-wrap: balance;
+}
+
 .hf-deposits {
   white-space: nowrap;
 }
