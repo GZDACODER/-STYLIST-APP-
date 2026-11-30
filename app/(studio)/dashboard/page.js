@@ -230,7 +230,10 @@ export default async function HomePage() {
   // fails): count the offers the waitlist still holds, as Home did before.
   // Those can come up short once offers for past times are tidied away.
   let waitlistDid = { offered: waitlistOffered.count || 0, filled: waitlistFilled.count || 0 };
-  if (waitlistOffered.error || waitlistFilled.error) {
+  // A count-only read of a table that isn't there comes back with no error
+  // and no count, so check for a real number, not just an error.
+  const logMissing = (r) => Boolean(r.error) || typeof r.count !== "number";
+  if (logMissing(waitlistOffered) || logMissing(waitlistFilled)) {
     const [offered, filled] = await Promise.all([
       supabase.from("waitlist_offers").select("id", { count: "exact", head: true }).gte("notified_at", monthStartIso),
       supabase
