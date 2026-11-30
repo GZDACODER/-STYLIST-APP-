@@ -375,16 +375,17 @@ body:has(.cx) {
 }
 .cx-phone {
   max-width: 300px;
-  aspect-ratio: 620 / 1056;
   border-radius: 34px;
   padding: 9px;
   background: var(--ink);
+  overflow: hidden;
   box-shadow: 0 30px 60px -30px rgba(60, 16, 24, 0.55);
 }
 .cx-phone img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 620 / 1056;
   object-fit: cover;
   object-position: top;
   border-radius: 26px;

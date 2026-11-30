@@ -211,7 +211,7 @@ export default async function HomePage() {
           <div className="cx-sides-grid">
             <figure className="cx-phone-fig">
               <div className="cx-phone">
-                <img src="/home/booking.webp" alt="A Clientele booking page on a phone: a service picked and open times" width="620" height="1056" loading="lazy" />
+                <img src="/home/booking.webp" alt="A Clientele booking page on a phone: a day picked and its open times" width="620" height="1056" loading="lazy" />
               </div>
               <figcaption>
                 <strong>What your client sees.</strong> Your page, your prices, open times and a deposit in one tap. No app to
