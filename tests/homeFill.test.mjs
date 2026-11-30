@@ -162,3 +162,22 @@ test("pickMoves: next week thin is measured in open hours, not opening blocks", 
   assert.equal(thin.find((m) => m.kind === "thin").nextWeekOpenMin, 180);
   assert.equal(thin.find((m) => m.kind === "thin").when, "next");
 });
+
+test("weekFill: each day lists its confirmed visits, earliest first", () => {
+  const w = weekFill({
+    week,
+    today: "2026-11-23",
+    nowTime: "08:00",
+    openings: [op("2026-11-24", "09:00", "17:00")],
+    bookings: [
+      { ...bk("2026-11-24", "13:00", "14:00"), client_name: "Ana Ruiz", service_name: "Trim" },
+      { ...bk("2026-11-24", "10:00:00", "11:00:00"), client_name: "Maya Jones" },
+      { ...bk("2026-11-24", "15:00", "16:00"), status: "pending_payment", client_name: "Held" },
+    ],
+  });
+  assert.deepEqual(w.days[1].visits, [
+    { time: "10:00", name: "Maya Jones", service: null },
+    { time: "13:00", name: "Ana Ruiz", service: "Trim" },
+  ]);
+  assert.deepEqual(w.days[0].visits, []);
+});

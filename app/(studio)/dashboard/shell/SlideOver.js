@@ -2,18 +2,38 @@
 
 // A frosted panel from the right for "add" forms (wide screens); a
 // full-height bottom sheet with a drag handle on phones (drag down or tap
-// outside to close). Esc closes it.
-import { useEffect, useRef } from "react";
+// outside to close). Esc closes it. It glides in, and on closing glides
+// back out the way it came (straight away with reduced motion).
+import { useEffect, useRef, useState } from "react";
+
+const OUT_MS = 280; // the closing glide (shell.css .so-layer.is-closing)
 
 export default function SlideOver({ open, onClose, title, children }) {
   const panel = useRef(null);
   const drag = useRef(null);
+  // Leaving: still drawn (and out of reach) while it glides away. Worked out
+  // as `open` changes, in the same render, so the panel is never taken away
+  // and put back between being open and leaving.
+  const [leaving, setLeaving] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setLeaving(!open && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  }
+  // What it held when it was last open, so it doesn't empty on the way out.
+  const held = useRef(children);
   // The latest onClose, so a new function each render doesn't re-run the
   // effect below (which would move focus back to the first field).
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
+    if (open) held.current = children;
   });
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(() => setLeaving(false), OUT_MS);
+    return () => clearTimeout(t);
+  }, [leaving]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && closeRef.current();
@@ -26,7 +46,7 @@ export default function SlideOver({ open, onClose, title, children }) {
       document.documentElement.classList.remove("so-lock");
     };
   }, [open]);
-  if (!open) return null;
+  if (!open && !leaving) return null;
   const down = (e) => {
     drag.current = { y: e.clientY, dy: 0 };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -39,12 +59,23 @@ export default function SlideOver({ open, onClose, title, children }) {
   const up = () => {
     const dy = drag.current?.dy || 0;
     drag.current = null;
+    if (dy > 90) {
+      // Carries on down from where the finger left it.
+      panel.current?.style.setProperty("--so-from", `${dy}px`);
+      onClose();
+    }
     if (panel.current) panel.current.style.transform = "";
-    if (dy > 90) onClose();
   };
   return (
-    <div className="so-layer" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="sh-scrim so-scrim" aria-label="Close" onClick={onClose} />
+    <div
+      inert={!open}
+      className={open ? "so-layer" : "so-layer is-closing"}
+      role="dialog"
+      aria-modal={open ? "true" : undefined}
+      aria-hidden={open ? undefined : "true"}
+      aria-label={title}
+    >
+      <button type="button" className="sh-scrim so-scrim" aria-label="Close" tabIndex={open ? undefined : -1} onClick={onClose} />
       <section className="so-panel" ref={panel}>
         <div className="so-grip" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <span className="sh-handle" aria-hidden="true" />
@@ -57,7 +88,7 @@ export default function SlideOver({ open, onClose, title, children }) {
             </svg>
           </button>
         </header>
-        <div className="so-body">{children}</div>
+        <div className="so-body">{open ? children : held.current}</div>
       </section>
     </div>
   );

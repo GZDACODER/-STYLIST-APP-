@@ -137,6 +137,7 @@ export default async function HomePage() {
     yearVisits,
     clientEmails,
     late,
+    waitlistWork,
   ] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "confirmed").eq("booking_date", today),
     supabase.from("clients").select("created_at").gte("created_at", new Date(Date.now() - 32 * 24 * 60 * 60 * 1000).toISOString()),
@@ -175,7 +176,8 @@ export default async function HomePage() {
     supabase.from("openings").select("opening_date, start_time, end_time").gte("opening_date", week.start).lte("opening_date", nextWeekEnd).limit(2000),
     supabase
       .from("bookings")
-      .select("booking_date, start_time, end_time, status")
+      // Names too, so a day on the week meter can say who's in.
+      .select("booking_date, start_time, end_time, status, client_name, service_name")
       .in("status", ["confirmed", "pending_payment"])
       .gte("booking_date", week.start)
       .lte("booking_date", week.end),
@@ -204,6 +206,14 @@ export default async function HomePage() {
     supabase.from("clients").select("id, email, invited_back_at"),
     // Clients running late (step 46 SQL).
     recentLateNotices(supabase),
+    // What the waitlist did this month: messages sent about open times, and
+    // times a waitlist client then booked (read only; empty before the
+    // waitlist SQL is run).
+    supabase
+      .from("waitlist_offers")
+      .select("notified_at, claimed_at, booking_id")
+      .or(`notified_at.gte.${plusDays(thisMonth.from, -1)}T00:00:00Z,claimed_at.gte.${plusDays(thisMonth.from, -1)}T00:00:00Z`)
+      .limit(2000),
   ]);
 
   // Upcoming bookings of services that need an intake form, without one on file.
@@ -337,6 +347,24 @@ export default async function HomePage() {
   const newCount = exampleStats ? exampleStats.newClients : newThisMonth;
   const waitCount = exampleStats ? exampleStats.waiting : waitingCount;
 
+  // "Clientele this month": what the app did on its own, from rows that are
+  // already there (waitlist messages sent, open times a waitlist client
+  // booked, deposits paid online). Only lines with something to say; the
+  // strip is hidden when there are none. A new pro with examples on sees
+  // example numbers, tagged, and never mixed with real ones.
+  const inMonth = (iso) => Boolean(iso) && localDay(iso) >= thisMonth.from;
+  const offerRows = waitlistWork.data || [];
+  const waitlistOn = tpl.modules.waitlist !== false;
+  const didExample = Boolean(exampleStats);
+  const didTold = didExample ? exampleStats.waitlistTold : offerRows.filter((o) => inMonth(o.notified_at)).length;
+  const didFilled = didExample ? exampleStats.waitlistFilled : offerRows.filter((o) => o.booking_id && inMonth(o.claimed_at)).length;
+  const didDeposits = monthData.examples === didExample ? monthData.depositsCents : 0;
+  const did = [
+    waitlistOn && didTold > 0 && { figure: didTold, text: `${didTold === 1 ? "message" : "messages"} sent to your waitlist about open times` },
+    waitlistOn && didFilled > 0 && { figure: didFilled, text: `open ${didFilled === 1 ? "time" : "times"} filled from your waitlist` },
+    didDeposits > 0 && { figure: money(didDeposits), text: "collected in deposits online" },
+  ].filter(Boolean);
+
   // Needs attention: only what's actually there.
   const exampleStatsOn = showExamples && (anyBooking.count || 0) === 0;
   const attention = [];
@@ -455,6 +483,24 @@ export default async function HomePage() {
         <MoneyCurve month={monthData} today={today} />
       </section>
 
+      {did.length > 0 && (
+        <section className="hf-did" aria-labelledby="clientele-this-month">
+          <h2 id="clientele-this-month">{BRAND_NAME} this month</h2>
+          <ul>
+            {did.map((d) => (
+              <li key={d.text}>
+                <strong>{d.figure}</strong> {d.text}
+              </li>
+            ))}
+            {didExample && (
+              <li>
+                <ExampleTag />
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+
       <section className="hf-moves-wrap" aria-labelledby="fill-your-book">
         <h2 id="fill-your-book">Fill your book</h2>
         <FillMoves moves={movesData} bookingUrl={bookingLink} businessName={stylist.business_name} />
@@ -487,7 +533,7 @@ export default async function HomePage() {
               </Link>
             </div>
           ) : (
-            <ul className="client-rows">
+            <ul className="client-rows home-rows">
               {upNext.map((b) => (
                 <li key={b.id}>
                   <Link href="/dashboard/bookings" className="client-row booking-row">
@@ -523,7 +569,7 @@ export default async function HomePage() {
               <p>All clear.</p>
             </div>
           ) : (
-            <ul className="client-rows">
+            <ul className="client-rows home-rows">
               {attention.map((a) => (
                 <li key={a.text}>
                   <Link href={a.href} className="client-row home-attention">
