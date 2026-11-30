@@ -1,9 +1,12 @@
 "use client";
 
 // A price that counts up to itself once, the first time it's on screen.
-// The server renders the finished text ("$25 a month"); only a whole number
-// inside it is animated, and nothing moves with reduced motion.
-import { useEffect, useRef } from "react";
+// The server renders the finished text ("$25 a month") and it stays the
+// text of the page: until the price is in view nothing is touched, and
+// while the digits count, the real price is still there underneath (for
+// screen readers, find-in-page and print) and holds the width. Nothing
+// moves with reduced motion.
+import { useEffect, useRef, useState } from "react";
 import { useSeen } from "./motion";
 
 const MS = 1300;
@@ -12,31 +15,38 @@ export default function CountUp({ text }) {
   const el = useRef(null);
   const view = useSeen(el, 0.9);
   const match = /^(\D*)(\d+)(\D.*)?$/.exec(text);
+  // The number shown while counting; null = at rest (just the real text).
+  const [shown, setShown] = useState(null);
 
   useEffect(() => {
-    const node = el.current;
-    if (!node || !match || view === "idle") return;
-    const [, before, digits, after = ""] = match;
-    const to = Number(digits);
-    if (view === "armed") {
-      node.textContent = `${before}0${after}`;
-      return;
-    }
+    if (!match || view !== "seen") return;
+    const to = Number(match[2]);
     let frame = 0;
     const start = performance.now();
     const tick = (now) => {
       const t = Math.min(1, (now - start) / MS);
-      const eased = 1 - Math.pow(1 - t, 4);
-      node.textContent = `${before}${Math.round(to * eased)}${after}`;
-      if (t < 1) frame = requestAnimationFrame(tick);
+      if (t >= 1) return setShown(null);
+      setShown(Math.round(to * (1 - Math.pow(1 - t, 4))));
+      frame = requestAnimationFrame(tick);
     };
+    setShown(0);
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
-      node.textContent = text;
+      setShown(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, text]);
 
-  return <span ref={el}>{text}</span>;
+  if (shown === null || !match) return <span ref={el}>{text}</span>;
+  return (
+    <span ref={el} className="cx-countup">
+      <span className="cx-countup-real">{text}</span>
+      <span className="cx-countup-live" aria-hidden="true">
+        {match[1]}
+        {shown}
+        {match[3] || ""}
+      </span>
+    </span>
+  );
 }

@@ -5,7 +5,7 @@
 // against last month by the same day. A dot rests on today; slide along the
 // line (mouse, finger, or the arrow keys) and it glides to that day, with
 // what came in that day and both months' totals by then.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ExampleTag } from "@/components/dash/Example";
 import { useCountUp, useEntrance } from "./useEntrance";
@@ -14,6 +14,8 @@ import "./homeFill.css";
 const W = 320;
 const H = 120;
 const PAD = 6;
+// How long a day's numbers stay after a finger lifts (ms).
+const REST_MS = 1800;
 const money = (cents) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round((cents || 0) / 100));
 
@@ -26,6 +28,26 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
   // The day being looked at (an index into month.points); null = at rest, on today.
   const [pick, setPick] = useState(null);
   const svg = useRef(null);
+  // Touch: a finger has nothing to "leave" with, so the line goes back to
+  // rest a moment after it lifts, or at once on a tap anywhere else.
+  const [byTouch, setByTouch] = useState(false);
+  const rest = useRef(0);
+  const letGo = (e) => {
+    if (e.pointerType === "mouse") return;
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => setPick(null), REST_MS);
+  };
+  useEffect(() => () => clearTimeout(rest.current), []);
+  useEffect(() => {
+    if (!byTouch || pick === null) return;
+    const away = (e) => {
+      if (svg.current?.contains(e.target)) return;
+      clearTimeout(rest.current);
+      setPick(null);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [byTouch, pick]);
 
   const daysInView = Math.max(month.lastPoints.length, 28, month.points.length);
   const top = Math.max(1, month.lastTotal, month.total);
@@ -58,6 +80,7 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
     return Math.max(0, Math.min(n - 1, day - month.points[0].day));
   };
   const onKeyDown = (e) => {
+    clearTimeout(rest.current);
     const from = at ?? 0;
     let to = null;
     if (e.key === "ArrowRight" || e.key === "ArrowUp") to = from + 1;
@@ -84,7 +107,13 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
         onKeyDown,
         onFocus: () => setPick((p) => p ?? n - 1),
         onBlur: () => setPick(null),
-        onPointerDown: (e) => setPick(dayAt(e)),
+        onPointerDown: (e) => {
+          clearTimeout(rest.current);
+          setByTouch(e.pointerType !== "mouse");
+          setPick(dayAt(e));
+        },
+        onPointerUp: letGo,
+        onPointerCancel: letGo,
         onPointerMove: (e) => {
           // A mouse just by moving; a finger while it's down.
           if (e.pointerType === "mouse" || e.buttons || e.pressure > 0) setPick(dayAt(e));

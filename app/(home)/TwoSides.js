@@ -69,7 +69,7 @@ export default function TwoSides() {
           </div>
           <p className="cx-chip cx-chip-desk">
             <strong>New booking, deposit paid.</strong>
-            <span>$50 on its way to your bank</span>
+            <span>$20 on its way to your bank</span>
           </p>
         </div>
         <figcaption>

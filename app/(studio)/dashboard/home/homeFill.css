@@ -632,12 +632,6 @@
 
 /* Up next and Needs attention: rows answer a touch. The chevron leans the
    way the row goes, the dot wakes, and a pressed row gives a little. */
-.db .home-rows .client-row-chevron,
-.db .home-rows .home-attention-dot,
-.db .home-rows .home-attention-action {
-  transition: color 0.2s ease;
-}
-
 .db .home-rows .client-row:active .home-attention-action,
 .db .home-rows .client-row:focus-visible .home-attention-action {
   color: var(--ink, #1b1718);
@@ -659,6 +653,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .db .home-rows .client-row {
     transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .db .home-rows .home-attention-action {
+    transition: color 0.2s ease;
   }
   .db .home-rows .client-row-chevron,
   .db .home-rows .home-attention-dot {

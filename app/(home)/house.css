@@ -262,6 +262,11 @@ body:has(.cx) {
 .cx-row[aria-disabled="true"] {
   cursor: default;
 }
+/* Before the browser is running the rows are plain text, not buttons. */
+.cx-row.is-plain {
+  cursor: default;
+  pointer-events: none;
+}
 .cx .cx-row:focus-visible {
   outline-offset: 2px;
 }
@@ -963,6 +968,27 @@ body:has(.cx) {
 }
 .cx-foot-row a:hover {
   color: var(--blush);
+}
+
+/* A price while it counts up (CountUp.js): the real price stays in place
+   underneath (read out, searchable, and it holds the width); the counting
+   digits sit over it. On paper only the real price shows. */
+.cx-countup {
+  display: inline-grid;
+}
+.cx-countup > * {
+  grid-area: 1 / 1;
+}
+.cx-countup-real {
+  opacity: 0;
+}
+@media print {
+  .cx-countup-real {
+    opacity: 1;
+  }
+  .cx-countup-live {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

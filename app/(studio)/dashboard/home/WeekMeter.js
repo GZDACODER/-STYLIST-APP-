@@ -63,6 +63,9 @@ export default function WeekMeter({ week, today, calendarHref = "/dashboard/book
   const todayAt = week.days.findIndex((d) => d.isToday);
   const stop = tip ?? (todayAt >= 0 ? todayAt : 0);
   const onKeyDown = (e) => {
+    // A key is never a finger: an earlier touch that turned into a scroll
+    // mustn't make Enter act like a first tap.
+    pointer.current = null;
     const n = week.days.length;
     const at = tip ?? stop;
     let to = null;
@@ -130,6 +133,9 @@ export default function WeekMeter({ week, today, calendarHref = "/dashboard/book
             onPointerDown={(e) => {
               pointer.current = e.pointerType;
             }}
+            onPointerCancel={() => {
+              pointer.current = null;
+            }}
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") setTip(i);
             }}
@@ -165,7 +171,7 @@ export default function WeekMeter({ week, today, calendarHref = "/dashboard/book
           {readVisits.length > 0 && (
             <p className="hf-read-more" aria-hidden="true">
               {readVisits.slice(0, SHOWN).map((v, i) => (
-                <span key={`${v.time}${v.name}`} className={i === SHOWN - 1 ? "hf-visit hf-visit-wide" : "hf-visit"}>
+                <span key={`${readDay.date}-${i}`} className={i === SHOWN - 1 ? "hf-visit hf-visit-wide" : "hf-visit"}>
                   <b>{clock(v.time)}</b>
                   {v.name ? ` ${v.name.split(" ")[0]}` : ""}
                 </span>

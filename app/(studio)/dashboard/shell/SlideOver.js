@@ -16,8 +16,12 @@ export default function SlideOver({ open, onClose, title, children }) {
   // and put back between being open and leaving.
   const [leaving, setLeaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
+  // Counts each opening: what's inside starts fresh every time it opens,
+  // even when it's reopened before it has finished gliding away.
+  const [opening, setOpening] = useState(0);
   if (open !== wasOpen) {
     setWasOpen(open);
+    if (open) setOpening((n) => n + 1);
     setLeaving(!open && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   }
   // What it held when it was last open, so it doesn't empty on the way out.
@@ -38,12 +42,17 @@ export default function SlideOver({ open, onClose, title, children }) {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", onKey);
+    // Whatever opened it gets the focus back when it closes.
+    const opener = document.activeElement;
+    // A drag that closed it last time mustn't steer this close.
+    panel.current?.style.removeProperty("--so-from");
     const first = panel.current?.querySelector("input, select, textarea, button:not(.so-close)");
     first?.focus({ preventScroll: true });
     document.documentElement.classList.add("so-lock");
     return () => {
       window.removeEventListener("keydown", onKey);
       document.documentElement.classList.remove("so-lock");
+      if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, [open]);
   if (!open && !leaving) return null;
@@ -88,7 +97,9 @@ export default function SlideOver({ open, onClose, title, children }) {
             </svg>
           </button>
         </header>
-        <div className="so-body">{open ? children : held.current}</div>
+        <div className="so-body" key={opening}>
+          {open ? children : held.current}
+        </div>
       </section>
     </div>
   );

@@ -1,7 +1,15 @@
 // Home "Fill your book" calculations (lib/homeFill.js). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { weekFill, monthCurve, pickMoves } from "../lib/homeFill.js";
+import { dayStartIso, weekFill, monthCurve, pickMoves } from "../lib/homeFill.js";
+
+test("dayStartIso: midnight on the pro's own clock, across clock changes", () => {
+  assert.equal(dayStartIso("2026-11-01", "America/Chicago"), "2026-11-01T05:00:00.000Z"); // the day clocks go back
+  assert.equal(dayStartIso("2026-12-01", "America/Chicago"), "2026-12-01T06:00:00.000Z");
+  assert.equal(dayStartIso("2026-07-01", "Europe/London"), "2026-06-30T23:00:00.000Z");
+  assert.equal(dayStartIso("2026-03-01", "UTC"), "2026-03-01T00:00:00.000Z");
+  assert.equal(dayStartIso("2026-01-01", "Pacific/Auckland"), "2025-12-31T11:00:00.000Z");
+});
 
 const week = { start: "2026-11-23", end: "2026-11-29" }; // Mon..Sun
 const op = (date, from, to) => ({ opening_date: date, start_time: `${from}:00`, end_time: `${to}:00` });
@@ -176,8 +184,8 @@ test("weekFill: each day lists its confirmed visits, earliest first", () => {
     ],
   });
   assert.deepEqual(w.days[1].visits, [
-    { time: "10:00", name: "Maya Jones", service: null },
-    { time: "13:00", name: "Ana Ruiz", service: "Trim" },
+    { time: "10:00", name: "Maya Jones" },
+    { time: "13:00", name: "Ana Ruiz" },
   ]);
   assert.deepEqual(w.days[0].visits, []);
 });

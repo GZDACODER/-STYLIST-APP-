@@ -8,7 +8,9 @@
 // loops. Nothing is sent or saved.
 //
 // The server renders a full, finished day, so the book is complete without
-// JavaScript. With reduced motion a tap goes straight to the filled slot.
+// JavaScript (the rows are plain until the browser can play them). With
+// reduced motion a tap goes straight to the filled slot. A row's name for a
+// screen reader is what the row shows; changes are said once, politely.
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "./motion";
 
@@ -62,7 +64,7 @@ export default function DayBook({ day, label }) {
     return WAITLIST[0];
   };
 
-  const play = (index, byVisitor) => {
+  const play = (index) => {
     if (busy.current) return;
     const row = rowsRef.current[index];
     const to = nextRegular();
@@ -77,7 +79,7 @@ export default function DayBook({ day, label }) {
     }
 
     busy.current = true;
-    if (byVisitor) setAnnounce(`${row.client} cancelled the ${row.time}.`);
+    setAnnounce(`${row.client} cancelled the ${row.time}.`);
     setActive({ index, phase: "cancel", from: row.client, fromNote: row.note, to });
     fill();
 
@@ -92,7 +94,7 @@ export default function DayBook({ day, label }) {
         } else {
           setActive(null);
           busy.current = false;
-          if (byVisitor) setAnnounce(said);
+          setAnnounce(said);
         }
       }, at);
     });
@@ -108,7 +110,7 @@ export default function DayBook({ day, label }) {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
         later(() => {
-          if (!touched.current) play(AUTOPLAY_ROW, false);
+          if (!touched.current) play(AUTOPLAY_ROW);
         }, AUTOPLAY_AFTER_MS);
       },
       { threshold: 0.55 }
@@ -130,8 +132,10 @@ export default function DayBook({ day, label }) {
       <figcaption>
         <span>Saturday</span>
         <span className="cx-stack cx-count">
-          <span className={gap ? "cx-layer" : "cx-layer is-on"}>{count} booked, 0 gaps</span>
-          <span className={gap ? "cx-layer is-on" : "cx-layer"} aria-hidden="true">
+          <span className={gap ? "cx-layer" : "cx-layer is-on"} aria-hidden={gap ? "true" : undefined}>
+            {count} booked, 0 gaps
+          </span>
+          <span className={gap ? "cx-layer is-on" : "cx-layer"} aria-hidden={gap ? undefined : "true"}>
             {count - 1} booked, 1 gap
           </span>
         </span>
@@ -143,44 +147,51 @@ export default function DayBook({ day, label }) {
           const early = on === "cancel" || on === "offer";
           const who = early ? active.from : r.client;
           const note = on === "cancel" ? active.fromNote : r.note;
-          const cls = ["cx-row", on ? `is-${on}` : "", filled === i ? "is-filled" : ""].filter(Boolean).join(" ");
+          const cls = ["cx-row", ready ? "" : "is-plain", on ? `is-${on}` : "", filled === i ? "is-filled" : ""].filter(Boolean).join(" ");
+          // A plain row until the browser is running; then a button.
+          const Row = ready ? "button" : "div";
+          const press = ready
+            ? {
+                type: "button",
+                "aria-disabled": active ? true : undefined,
+                onClick: () => {
+                  touched.current = true;
+                  play(i);
+                },
+              }
+            : {};
+          // Only the layer that's showing is read out.
+          const layer = (shown, extra = "") => ({
+            className: `cx-layer${extra ? ` ${extra}` : ""}${shown ? " is-on" : ""}`,
+            "aria-hidden": shown ? undefined : "true",
+          });
           return (
             <li key={r.time} style={{ "--i": i }}>
-              <button
-                type="button"
-                className={cls}
-                aria-label={`Cancel the ${r.time} with ${r.client} and watch it fill`}
-                aria-disabled={active ? true : undefined}
-                onClick={() => {
-                  touched.current = true;
-                  play(i, true);
-                }}
-              >
+              <Row className={cls} {...press}>
                 <span className="cx-time">{r.time}</span>
                 <span className="cx-who">
                   <span className="cx-stack">
-                    <span className={on === "offer" ? "cx-layer cx-name" : "cx-layer cx-name is-on"}>{who}</span>
-                    {on && (
-                      <span className={on === "offer" ? "cx-layer cx-offer is-on" : "cx-layer cx-offer"}>Offered to {active.to}</span>
-                    )}
+                    <span {...layer(on !== "offer", "cx-name")}>{who}</span>
+                    {on && <span {...layer(on === "offer", "cx-offer")}>Offered to {active.to}</span>}
                   </span>
                   <small>{r.service}</small>
                 </span>
                 <span className="cx-stack cx-note">
-                  <span className={on ? "cx-layer cx-note-rest" : "cx-layer cx-note-rest is-on"}>{note}</span>
+                  <span {...layer(!on, "cx-note-rest")}>{note}</span>
                   <span className="cx-layer cx-note-hint" aria-hidden="true">
                     Cancel this one
                   </span>
                   {on && (
                     <>
-                      <span className={on === "cancel" ? "cx-layer is-on" : "cx-layer"}>Cancelled just now</span>
-                      <span className={on === "offer" ? "cx-layer is-on" : "cx-layer"}>A regular, first in line</span>
-                      <span className={on === "paid" ? "cx-layer is-on" : "cx-layer"}>Deposit paid, ${r.deposit}</span>
-                      <span className={on === "remind" ? "cx-layer is-on" : "cx-layer"}>Reminder sent</span>
+                      <span {...layer(on === "cancel")}>Cancelled just now</span>
+                      <span {...layer(on === "offer")}>A regular, first in line</span>
+                      <span {...layer(on === "paid")}>Deposit paid, ${r.deposit}</span>
+                      <span {...layer(on === "remind")}>Reminder sent</span>
                     </>
                   )}
                 </span>
-              </button>
+                {ready && !on && <span className="visually-hidden">Cancel this one and watch it fill</span>}
+              </Row>
             </li>
           );
         })}

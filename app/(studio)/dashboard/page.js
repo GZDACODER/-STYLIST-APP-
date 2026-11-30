@@ -29,7 +29,7 @@ import { isDemo } from "@/lib/demo";
 import { getMyTemplate } from "@/lib/templates/server";
 import { earnings, moneyPeriod, owedOn } from "@/lib/moneyTab";
 import { insights } from "@/lib/insights";
-import { monthCurve, pickMoves, weekFill } from "@/lib/homeFill";
+import { dayStartIso, monthCurve, pickMoves, weekFill } from "@/lib/homeFill";
 
 export const metadata = { title: `Home · ${BRAND_NAME}` };
 
@@ -111,6 +111,8 @@ export default async function HomePage() {
   const thisMonth = moneyPeriod("month", today);
   const lastMonth = moneyPeriod("month", thisMonth.prev);
   const nowLocal = `${today}T${nowTime}`;
+  // The first moment of this month on the pro's own clock.
+  const monthStartIso = dayStartIso(thisMonth.from, tz);
 
   const [
     todays,
@@ -137,7 +139,8 @@ export default async function HomePage() {
     yearVisits,
     clientEmails,
     late,
-    waitlistWork,
+    waitlistOffered,
+    waitlistFilled,
   ] = await Promise.all([
     supabase.from("bookings").select("id", { count: "exact", head: true }).eq("status", "confirmed").eq("booking_date", today),
     supabase.from("clients").select("created_at").gte("created_at", new Date(Date.now() - 32 * 24 * 60 * 60 * 1000).toISOString()),
@@ -177,7 +180,7 @@ export default async function HomePage() {
     supabase
       .from("bookings")
       // Names too, so a day on the week meter can say who's in.
-      .select("booking_date, start_time, end_time, status, client_name, service_name")
+      .select("booking_date, start_time, end_time, status, client_name")
       .in("status", ["confirmed", "pending_payment"])
       .gte("booking_date", week.start)
       .lte("booking_date", week.end),
@@ -206,14 +209,19 @@ export default async function HomePage() {
     supabase.from("clients").select("id, email, invited_back_at"),
     // Clients running late (step 46 SQL).
     recentLateNotices(supabase),
-    // What the waitlist did this month: messages sent about open times, and
-    // times a waitlist client then booked (read only; empty before the
-    // waitlist SQL is run).
+    // What the waitlist did this month (read only; counted by the database,
+    // so a busy month is never cut short; nothing before the waitlist SQL is
+    // run). One row is one open time offered to one waitlist client; several
+    // can go out in a single message, so these are offers, not messages.
+    supabase.from("waitlist_offers").select("id", { count: "exact", head: true }).gte("notified_at", monthStartIso),
+    // Offers a client took whose booking is confirmed today: a hold still
+    // waiting for its deposit, one that ran out, or a cancelled booking
+    // doesn't count.
     supabase
       .from("waitlist_offers")
-      .select("notified_at, claimed_at, booking_id")
-      .or(`notified_at.gte.${plusDays(thisMonth.from, -1)}T00:00:00Z,claimed_at.gte.${plusDays(thisMonth.from, -1)}T00:00:00Z`)
-      .limit(2000),
+      .select("id, booking:bookings!inner(status)", { count: "exact", head: true })
+      .gte("claimed_at", monthStartIso)
+      .eq("booking.status", "confirmed"),
   ]);
 
   // Upcoming bookings of services that need an intake form, without one on file.
@@ -348,20 +356,18 @@ export default async function HomePage() {
   const waitCount = exampleStats ? exampleStats.waiting : waitingCount;
 
   // "Clientele this month": what the app did on its own, from rows that are
-  // already there (waitlist messages sent, open times a waitlist client
-  // booked, deposits paid online). Only lines with something to say; the
+  // already there (open times offered to waitlist clients, offers that
+  // became a confirmed booking, deposits paid online). Only lines with something to say; the
   // strip is hidden when there are none. A new pro with examples on sees
   // example numbers, tagged, and never mixed with real ones.
-  const inMonth = (iso) => Boolean(iso) && localDay(iso) >= thisMonth.from;
-  const offerRows = waitlistWork.data || [];
   const waitlistOn = tpl.modules.waitlist !== false;
   const didExample = Boolean(exampleStats);
-  const didTold = didExample ? exampleStats.waitlistTold : offerRows.filter((o) => inMonth(o.notified_at)).length;
-  const didFilled = didExample ? exampleStats.waitlistFilled : offerRows.filter((o) => o.booking_id && inMonth(o.claimed_at)).length;
+  const didTold = didExample ? exampleStats.waitlistTold : waitlistOffered.count || 0;
+  const didFilled = didExample ? exampleStats.waitlistFilled : waitlistFilled.count || 0;
   const didDeposits = monthData.examples === didExample ? monthData.depositsCents : 0;
   const did = [
-    waitlistOn && didTold > 0 && { figure: didTold, text: `${didTold === 1 ? "message" : "messages"} sent to your waitlist about open times` },
-    waitlistOn && didFilled > 0 && { figure: didFilled, text: `open ${didFilled === 1 ? "time" : "times"} filled from your waitlist` },
+    waitlistOn && didTold > 0 && { figure: didTold, text: `${didTold === 1 ? "offer of an open time" : "offers of open times"} sent to your waitlist` },
+    waitlistOn && didFilled > 0 && { figure: didFilled, text: `${didFilled === 1 ? "booking" : "bookings"} confirmed from your waitlist` },
     didDeposits > 0 && { figure: money(didDeposits), text: "collected in deposits online" },
   ].filter(Boolean);
 
