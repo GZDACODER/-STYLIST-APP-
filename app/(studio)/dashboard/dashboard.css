@@ -37,7 +37,7 @@
   --gold-text: #e2c483; /* gold words and links on onyx */
   --gold-bright: #f6e7bf;
   --gold-light: #e2c483; /* links and some labels */
-  --gold-dark: #8c6a2c;
+  --gold-dark: #b08a45; /* deep gold for small text: 4.7:1 or more on every dark surface */
   --gold-soft: rgba(214, 178, 106, 0.12);
   --gold-gradient: var(--metal-flat); /* main buttons and selected chips */
   --on-gold: #1a1307;
