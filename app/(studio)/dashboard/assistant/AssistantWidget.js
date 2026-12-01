@@ -47,11 +47,13 @@ function visible(messages) {
   return out;
 }
 
-function Sparkle({ size = 22 }) {
+// The Assistant's mark: a plain speech bubble, drawn like the nav's line
+// icons (shell/Icon.js "ask").
+function AskIcon({ size = 22 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-      <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 5.5h15v10.5h-8.5l-4 3.5V16h-2.5z" />
+      <path d="M8.5 9.5h7M8.5 12.5h4.5" />
     </svg>
   );
 }
@@ -179,7 +181,7 @@ export default function AssistantWidget({ firstName = "", locked = false, price 
         <section className="aw-panel" role="dialog" aria-label="Assistant">
           <header className="aw-head">
             <span className="aw-avatar">
-              <Sparkle size={18} />
+              <AskIcon size={18} />
             </span>
             <div className="aw-title">
               <strong>Assistant</strong>
@@ -337,7 +339,7 @@ export default function AssistantWidget({ firstName = "", locked = false, price 
             <path d="M6 9l6 6 6-6" />
           </svg>
         ) : (
-          <Sparkle />
+          <AskIcon />
         )}
       </button>
     </div>

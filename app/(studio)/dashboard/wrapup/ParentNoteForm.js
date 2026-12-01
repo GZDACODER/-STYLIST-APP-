@@ -10,7 +10,8 @@ export default function ParentNoteForm({ bookingId, note, guardian, sentAt }) {
   return (
     <details className="look-editor" open={!note}>
       <summary>
-        Note for {guardian?.name || "the parent"} {sentAt || state?.sent ? "· sent" : note ? "· saved" : ""}
+        Note for {guardian?.name || "the parent"}
+        {sentAt || state?.sent ? " (sent)" : note ? " (saved)" : ""}
       </summary>
       <form action={action} className="stack">
         <input type="hidden" name="id" value={bookingId} />

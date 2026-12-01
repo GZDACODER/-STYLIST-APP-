@@ -83,7 +83,7 @@ export default async function PackagesPage({ searchParams }) {
               <li key={p.id} className="card">
                 <p className="rq-head">
                   <span>
-                    {p.client_name} · {p.name}
+                    {p.client_name}, {p.name}
                   </span>
                   <strong>{p.status === "void" ? "Cancelled" : `${left} of ${p.sessions_total} left`}</strong>
                 </p>
@@ -92,8 +92,8 @@ export default async function PackagesPage({ searchParams }) {
                 </span>
                 <p className="muted small-text">
                   Sold {formatDate(p.purchased_on)} for {formatPrice(p.price_cents)}
-                  {p.paid_method ? ` · ${METHOD_LABEL[p.paid_method]}` : " · not paid yet"}
-                  {p.expires_on ? ` · expires ${formatDate(p.expires_on)}` : ""}
+                  {p.paid_method ? `, paid by ${METHOD_LABEL[p.paid_method]}.` : ". Not paid yet."}
+                  {p.expires_on ? ` Expires ${formatDate(p.expires_on)}.` : ""}
                 </p>
                 {(usesOf[p.id] || []).length > 0 && (
                   <p className="muted small-text">

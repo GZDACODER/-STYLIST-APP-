@@ -65,7 +65,7 @@ export default function VisitNoteForm({ bookingId, note, owedCents, owed, onSave
           maxLength={1000}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="e.g. 6N color, 20 vol · wants a trim next time"
+          placeholder="e.g. 6N color, 20 vol. Wants a trim next time."
           autoFocus
         />
       </label>

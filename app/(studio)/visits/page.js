@@ -13,8 +13,8 @@ export const metadata = { title: `Wrap up visits · ${BRAND_NAME}`, robots: { in
 
 function deposit(b) {
   if (!b.deposit_cents) return "";
-  if (b.deposit_status === "paid") return ` · ${formatPrice(b.deposit_cents)} deposit paid`;
-  if (b.deposit_status === "unpaid") return ` · ${formatPrice(b.deposit_cents)} deposit unpaid`;
+  if (b.deposit_status === "paid") return ` ${formatPrice(b.deposit_cents)} deposit paid.`;
+  if (b.deposit_status === "unpaid") return ` ${formatPrice(b.deposit_cents)} deposit unpaid.`;
   return "";
 }
 
@@ -90,7 +90,7 @@ export default async function VisitsPage({ searchParams }) {
                   </div>
                   <div className="client-name">{b.client_name}</div>
                   <div className="muted small-text">
-                    {b.service_name} · {formatPrice(b.price_cents)}
+                    {b.service_name}, {formatPrice(b.price_cents)}.
                     {deposit(b)}
                   </div>
                   <OutcomePicker bookingId={b.id} outcome={b.outcome} clientName={b.client_name} pass={pass} />

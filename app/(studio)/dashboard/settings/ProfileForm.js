@@ -22,7 +22,8 @@ export default function ProfileForm({ initial, site, hints = {} }) {
           <input type="checkbox" name="profile_on" checked={on} onChange={(e) => setOn(e.target.checked)} />
           <span>
             <strong>Profile is {on ? "on" : "off"}</strong>
-            <span className="muted small-text"> · When it&apos;s on, anyone with the link can see it.</span>
+            <br />
+            <span className="muted small-text">When it&apos;s on, anyone with the link can see it.</span>
           </span>
         </label>
         <label>
@@ -48,7 +49,8 @@ export default function ProfileForm({ initial, site, hints = {} }) {
           <input type="checkbox" name="in_search" defaultChecked={v ? v.in_search === "on" : initial.in_search} disabled={!on} />
           <span>
             <strong>Show me in search</strong>
-            <span className="muted small-text"> · Clients can find you by name on Clientele. Needs your profile on.</span>
+            <br />
+            <span className="muted small-text">Clients can find you by name on Clientele. Needs your profile on.</span>
           </span>
         </label>
         {saved && (

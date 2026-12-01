@@ -80,7 +80,7 @@ export default function SignupForm({ after = "" }) {
               ))}
             </div>
             <p className="type-soon">
-              <span>Coming soon</span> {COMING_SOON.join(" · ")}
+              <span>Coming soon</span> {COMING_SOON.join(", ")}
             </p>
             <SubmitButton pendingText="Creating account...">Create account</SubmitButton>
             <button type="button" className="link-button small-text" onClick={() => setStep(1)}>

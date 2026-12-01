@@ -20,7 +20,7 @@ const when = (iso, timeZone) => {
     return new Date(iso).toLocaleString("en-US", opts);
   }
 };
-const STATUS = { new: "New", approved: "Approved · link sent", declined: "Declined", booked: "Booked" };
+const STATUS = { new: "New", approved: "Approved, link sent", declined: "Declined", booked: "Booked" };
 
 export default async function RequestsPage({ searchParams }) {
   const supabase = await createClient();
@@ -81,8 +81,10 @@ export default async function RequestsPage({ searchParams }) {
                 <span className="badge">{STATUS[r.status]}</span>
               </p>
               <p className="muted small-text">
-                {r.service_name} · {when(r.created_at, me?.timezone)} · <a href={`mailto:${r.client_email}`}>{r.client_email}</a>
-                {r.client_phone ? ` · ${r.client_phone}` : ""}
+                {r.service_name}, asked {when(r.created_at, me?.timezone)}.
+                <br />
+                <a href={`mailto:${r.client_email}`}>{r.client_email}</a>
+                {r.client_phone ? `, ${r.client_phone}` : ""}
               </p>
               <p className="rq-idea">{r.idea}</p>
               <dl className="rq-facts">

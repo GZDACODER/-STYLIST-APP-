@@ -1,7 +1,9 @@
 "use client";
 
 // Settings > Appearance: light, dark, or the same as this device. Saved on
-// this device only (localStorage), and applied straight away.
+// this device only (localStorage), and applied straight away. When the
+// browser won't store it (private browsing, blocked site data), the choice
+// still applies and the status says it lasts until the page is closed.
 import { useEffect, useState } from "react";
 import { THEME_KEY } from "../theme";
 
@@ -19,7 +21,8 @@ function apply(value) {
 
 export default function AppearanceForm() {
   const [value, setValue] = useState("device");
-  const [saved, setSaved] = useState(false);
+  // "saved", "blocked" (this browser won't keep it), or null.
+  const [status, setStatus] = useState(null);
 
   useEffect(() => {
     try {
@@ -36,9 +39,10 @@ export default function AppearanceForm() {
     try {
       if (v === "device") window.localStorage.removeItem(THEME_KEY);
       else window.localStorage.setItem(THEME_KEY, v);
-      setSaved(true);
+      setStatus("saved");
     } catch {
-      setSaved(false);
+      // Private browsing or blocked site data: it still applies, until the page closes.
+      setStatus("blocked");
     }
   };
 
@@ -60,7 +64,11 @@ export default function AppearanceForm() {
         ))}
       </fieldset>
       <p className="muted small-text ap-status" role="status">
-        {saved ? "Saved on this device." : " "}
+        {status === "saved"
+          ? "Saved on this device."
+          : status === "blocked"
+            ? "Can't remember this on this device, so it lasts until you close the page."
+            :" "}
       </p>
     </section>
   );

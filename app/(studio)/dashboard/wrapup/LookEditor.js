@@ -43,7 +43,7 @@ export default function LookEditor({ bookingId, photoUrl, note, example = false 
 
   return (
     <details className="look-editor">
-      <summary>Share their look {preview || note ? "· shared" : ""}</summary>
+      <summary>Share their look{preview || note ? " (shared)" : ""}</summary>
       <p className="muted small-text">
         A photo and notes for the client (like a colour formula). They see these when they sign in. Your private notes
         aren&apos;t shared.

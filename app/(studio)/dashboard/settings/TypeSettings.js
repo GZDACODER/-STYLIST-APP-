@@ -36,7 +36,7 @@ export function TypePicker({ current }) {
         ))}
       </div>
       <p className="muted small-text">
-        Coming soon: {COMING_SOON.join(" · ")}
+        Coming soon: {COMING_SOON.join(", ")}.
       </p>
 
       {changing && (
@@ -92,7 +92,7 @@ export function ModuleSwitches({ modules, defaults }) {
                 <span className="muted small-text">
                   {" "}
                   {m.note}
-                  {modules[key] !== defaults[key] ? " · your choice" : ""}
+                  {modules[key] !== defaults[key] ? " Your choice." : ""}
                 </span>
               </span>
             </label>

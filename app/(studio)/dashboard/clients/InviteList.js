@@ -17,7 +17,7 @@ export default function InviteList({ invites, slug, businessName }) {
             <div>
               <div className="service-name">
                 {invite.name}
-                {invite.phone && <span className="muted"> · {formatPhone(invite.phone)}</span>}
+                {invite.phone && <span className="muted">, {formatPhone(invite.phone)}</span>}
               </div>
               <div className="muted small-text">
                 {invite.invite_state === "used" && booking

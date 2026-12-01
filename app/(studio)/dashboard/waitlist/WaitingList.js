@@ -47,7 +47,7 @@ export default function WaitingList({ entries }) {
                   {e.example && <ExampleTag />}
                 </span>
                 <span className="client-row-phone">
-                  {e.service} · {e.wishes}
+                  {e.service}. {e.wishes}
                 </span>
               </span>
               <span className={e.toldCount ? "client-row-next" : "client-row-next none"}>

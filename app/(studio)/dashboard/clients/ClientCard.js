@@ -128,7 +128,7 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
               {client.feedback.last?.comment && (
                 <>
                   {" "}
-                  · latest: &ldquo;{client.feedback.last.comment}&rdquo;
+                  The latest: &ldquo;{client.feedback.last.comment}&rdquo;
                 </>
               )}
             </p>
@@ -139,7 +139,7 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
         {client.completed_visits === 1 ? "1 visit" : `${client.completed_visits || 0} visits`}
         {status === "new" &&
           !client.auto_regular &&
-          " · Won't be made a Regular automatically, because you took them off Regular"}
+          ". Won't be made a Regular automatically, because you took them off Regular."}
       </p>
 
       <div className="segmented" role="group" aria-label={`Status for ${client.name}`}>

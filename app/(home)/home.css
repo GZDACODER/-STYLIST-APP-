@@ -170,7 +170,9 @@
   transform-origin: left;
 }
 
-/* A text link, always underlined; on hover a darker line draws over it. */
+/* A text link, always underlined with a full, quiet hairline. On hover,
+   focus or a press, an ink line draws across the whole of it from the
+   left, and withdraws to the right after. */
 .st-textlink {
   position: relative;
   display: inline-block;
@@ -187,13 +189,21 @@
   bottom: -1px;
   height: 1px;
   background: currentColor;
-  transform: scaleX(0.28);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+/* The app's global link hover tint doesn't reach these: the drawn line is
+   the hover. */
+.st .st-textlink:hover,
+.st .st-link:hover {
+  color: inherit;
 }
 .st-textlink:hover::after,
-.st-textlink:focus-visible::after {
+.st-textlink:focus-visible::after,
+.st-textlink:active::after {
   transform: scaleX(1);
+  transform-origin: left;
 }
 
 .st-btn {
@@ -416,16 +426,56 @@
   flex: 1;
   min-height: 0;
 }
-/* Less room to drift than the other photos, so the crop keeps his eyes. */
+/* The hero doesn't drift: the photo has no room above his eyes, so its
+   layer sits exactly in the frame and the top edge always shows his eyes
+   and brow. The focus keeps his face and the scissors on the beard in view
+   (per width below); the opening settle scales from the top. */
 .st-hero-photo .st-drift {
-  inset: -4% 0;
+  inset: 0;
 }
 .st-hero-photo .st-drift img {
-  object-position: 62% 0%;
+  object-position: 78% 0%;
+  transform-origin: 78% 0%;
 }
 .st-hero-photo .st-cap {
   margin: 0;
   padding: 10px 0 12px;
+}
+
+/* ---------- What you see: two app screens ----------
+   Plain framed screenshots with a caption, set like plates in a book: a
+   hairline frame, no device, no shadow. */
+.st-app {
+  padding: 104px 0 112px;
+}
+.st-app-grid {
+  align-items: end;
+  row-gap: 48px;
+}
+.st-shot {
+  margin: 0;
+  min-width: 0;
+}
+.st-shot.is-wide {
+  grid-column: 1 / span 8;
+}
+.st-shot.is-tall {
+  grid-column: 10 / span 3;
+}
+.st-shot-frame {
+  border: 1px solid var(--rule);
+  background: var(--tint);
+  line-height: 0;
+}
+.st-shot-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.st-shot .st-cap {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--muted);
 }
 
 /* ---------- Section heads ---------- */
@@ -1167,6 +1217,15 @@ button.st-book-btn:focus-visible {
   .st {
     --gutter: 32px;
   }
+  .st-app {
+    padding: 80px 0 88px;
+  }
+  .st-shot.is-wide {
+    grid-column: 1 / -1;
+  }
+  .st-shot.is-tall {
+    grid-column: 1 / span 5;
+  }
   .st-nav {
     display: none;
   }
@@ -1279,6 +1338,12 @@ button.st-book-btn:focus-visible {
   .st {
     --gutter: 20px;
   }
+  .st-app {
+    padding: 64px 0 72px;
+  }
+  .st-shot.is-tall {
+    grid-column: 1 / span 9;
+  }
   .st-head-row {
     height: 60px;
     gap: 16px;
@@ -1317,7 +1382,8 @@ button.st-book-btn:focus-visible {
     aspect-ratio: 4 / 5;
   }
   .st-hero-photo .st-drift img {
-    object-position: 74% 0%;
+    object-position: 70% 0%;
+    transform-origin: 70% 0%;
   }
   .st-h2 {
     font-size: 38px;

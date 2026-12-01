@@ -103,8 +103,8 @@ export default async function MoneyPage({ searchParams }) {
         actions={
           <>
             <SplitMenu label="Export" className="button ghost small">
-              <a href={`${exportBase}&format=csv`}>Spreadsheet (CSV) · {m.period.label}</a>
-              <a href={`${exportBase}&format=pdf`}>Summary (PDF) · {m.period.label}</a>
+              <a href={`${exportBase}&format=csv`}>Spreadsheet (CSV) for {m.period.label}</a>
+              <a href={`${exportBase}&format=pdf`}>Summary (PDF) for {m.period.label}</a>
             </SplitMenu>
             <AddPanel id="record" label="Record a payment" title="Record a payment">
               <p className="muted small-text">
@@ -132,7 +132,7 @@ export default async function MoneyPage({ searchParams }) {
         </div>
       </div>
 
-      <section className="stat-row" aria-label="Money at a glance">
+      <section className="stat-row stat-ruled" aria-label="Money at a glance">
         {tiles.map((c) =>
           c.href ? (
             <Link key={c.label} href={c.href} className="stat-tile">
@@ -156,7 +156,7 @@ export default async function MoneyPage({ searchParams }) {
           <dl className="mn-lines stack-col">
             <div>
               <dt>
-                Services · {t.visits} {t.visits === 1 ? "visit" : "visits"}
+                Services, {t.visits} {t.visits === 1 ? "visit" : "visits"}
               </dt>
               <dd>{formatPrice(t.servicesCents)}</dd>
             </div>
@@ -222,8 +222,8 @@ export default async function MoneyPage({ searchParams }) {
                     <strong>{formatPrice(b.owedNow)}</strong>
                   </p>
                   <p className="muted small-text">
-                    {b.service_name} · {formatDate(b.booking_date)}
-                    {b.balance_reminded_at ? ` · reminded ${short(b.balance_reminded_at.slice(0, 10))}` : ""}
+                    {b.service_name}, {formatDate(b.booking_date)}.
+                    {b.balance_reminded_at ? ` Reminded ${short(b.balance_reminded_at.slice(0, 10))}.` : ""}
                   </p>
                   <BalanceActions
                     id={b.id}
@@ -254,13 +254,13 @@ export default async function MoneyPage({ searchParams }) {
                 <p className="rq-head">
                   <span>
                     {KIND_LABEL[p.kind]}
-                    {p.client_name ? ` · ${p.client_name}` : ""}
+                    {p.client_name ? ` from ${p.client_name}` : ""}
                   </span>
                   <strong>{formatPrice(p.amount_cents)}</strong>
                 </p>
                 <p className="muted small-text">
-                  {short(p.paid_on)} · {METHOD_LABEL[p.method]}
-                  {p.note ? ` · ${p.note}` : ""}
+                  {short(p.paid_on)}, {METHOD_LABEL[p.method]}.
+                  {p.note ? ` ${p.note}` : ""}
                 </p>
                 <form action={deletePayment}>
                   <input type="hidden" name="id" value={p.id} />
@@ -303,7 +303,8 @@ export default async function MoneyPage({ searchParams }) {
                   <li key={p.id} className="mn-row">
                     <p className="rq-head">
                       <span>
-                        {p.status === "paid" ? "Paid" : p.status === "in_transit" ? "On its way" : p.status[0].toUpperCase() + p.status.slice(1)} · {short(p.arrival)}
+                        {p.status === "paid" ? "Paid" : p.status === "in_transit" ? "On its way" : p.status[0].toUpperCase() + p.status.slice(1)},{" "}
+                        {short(p.arrival)}
                       </span>
                       <strong>{formatPrice(p.amount)}</strong>
                     </p>

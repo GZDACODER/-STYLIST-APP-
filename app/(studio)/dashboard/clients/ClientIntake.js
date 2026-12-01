@@ -61,7 +61,7 @@ export default function ClientIntake({ clientId }) {
                 <span className={intake.on_file ? "badge paid" : "badge unpaid"}>
                   {intake.on_file ? "On file" : "Needs filling in again"}
                 </span>{" "}
-                <span className="muted">Filled in {when(response.created_at)} · form version {response.form_version}</span>
+                <span className="muted">Filled in {when(response.created_at)}, form version {response.form_version}.</span>
               </p>
               {response.answers?.length > 0 && (
                 <dl className="intake-answers">

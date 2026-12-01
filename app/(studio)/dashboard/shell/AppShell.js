@@ -1,8 +1,9 @@
 "use client";
 
-// The pro app's frame (owner's redesign spec, Nov 24):
-//   - 1024px and up: a fixed dark left nav, grouped (Daily, People,
-//     Business), a folded "More" group, Settings pinned at the bottom above
+// The pro app's frame (owner's redesign spec, Nov 24; Home first, as on the
+// Stone board):
+//   - 1024px and up: a fixed dark left nav, grouped (Daily, starting with
+//     Home; People; Business), a folded "More" group, Settings pinned at the bottom above
 //     the account email and Log out. The logo goes Home.
 //   - 768-1023px: the same nav as a drawer, from a menu button.
 //   - Under 768px: a bottom tab bar (Today, Calendar, Clients, Money, More),
@@ -25,7 +26,7 @@ import ShareMenu from "@/components/share/ShareMenu";
 
 // "Ask the assistant" (only when the Assistant is on): in the "+" menu and
 // quick actions. On phones it replaces the floating Assistant button.
-const ASSISTANT_ACTION = { assistant: true, href: "#assistant", label: "Ask the assistant", icon: "sparkle", fab: true };
+const ASSISTANT_ACTION = { assistant: true, href: "#assistant", label: "Ask the assistant", icon: "ask", fab: true };
 
 export { Icon };
 
@@ -34,6 +35,7 @@ const GROUPS = [
   {
     label: "Daily",
     items: [
+      { href: "/dashboard", label: "Home", icon: "home", exact: true },
       { href: "/dashboard/today", label: "Today", icon: "today", also: ["/dashboard/wrapup", "/dashboard/requests"] },
       { href: "/dashboard/bookings", label: "Calendar", icon: "calendar" },
       { href: "/dashboard/openings", label: "Openings", icon: "openings", also: ["/dashboard/waitlist"] },
@@ -58,7 +60,6 @@ const GROUPS = [
 
 // Everything else, still at the same addresses.
 const MORE = [
-  { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/dashboard/requests", label: "Requests", icon: "requests", module: "requests" },
   { href: "/dashboard/openings?tab=waitlist", label: "Waitlist", icon: "waitlist", module: "waitlist" },
   { href: "/dashboard/wrapup", label: "Wrap up visits", icon: "notes" },
@@ -73,12 +74,12 @@ const MORE = [
 // The owner's admin pages (ADMIN_EMAILS only; the pages check too).
 const ADMIN = [
   { href: "/dashboard/admin/control/activity", label: "Overview", icon: "reports" },
-  { href: "/dashboard/admin/briefings", label: "Briefings", icon: "sparkle" },
+  { href: "/dashboard/admin/briefings", label: "Briefings", icon: "briefing" },
   { href: "/dashboard/admin/workflows", label: "Workflows", icon: "activity" },
   { href: "/dashboard/admin/pros", label: "Pros", icon: "clients" },
   { href: "/dashboard/admin/money", label: "Money", icon: "money" },
   { href: "/dashboard/admin/announce", label: "Email all pros", icon: "share" },
-  { href: "/dashboard/admin/launch", label: "Launch week", icon: "sparkle" },
+  { href: "/dashboard/admin/launch", label: "Launch week", icon: "flag" },
   { href: "/dashboard/admin/control", label: "Site health", icon: "activity", exact: true },
   { href: "/dashboard/admin/help", label: "Help requests", icon: "followers" },
   { href: "/dashboard/admin/control/support", label: "Support access", icon: "followers" },
@@ -239,7 +240,15 @@ export default function AppShell({ businessName, slug, email, logout, assistant 
     { href: "/dashboard/clients", label: words.Clients || "Clients", icon: "clients", also: ["/dashboard/notes", "/dashboard/projects", "/dashboard/packages"] },
     { href: "/dashboard/money", label: "Money", icon: "money", also: ["/dashboard/gift-cards"] },
   ];
-  const sheetMain = [GROUPS[0].items[2], GROUPS[1].items[1], ...GROUPS[2].items.slice(1).filter(on), SETTINGS];
+  // The phone's More sheet: Home and the main pages without a tab.
+  const byHref = (h) => GROUPS.flatMap((g) => g.items).find((i) => i.href === h);
+  const sheetMain = [
+    byHref("/dashboard"),
+    byHref("/dashboard/openings"),
+    byHref("/dashboard/reviews"),
+    ...GROUPS[2].items.slice(1).filter(on),
+    SETTINGS,
+  ];
   const moreActive = !tabs.some((t) => isActive(t, pathname));
 
   return (

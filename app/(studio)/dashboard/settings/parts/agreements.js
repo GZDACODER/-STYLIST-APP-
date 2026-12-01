@@ -27,7 +27,7 @@ export async function AgreementsSection() {
                   <strong>Version {r.version}</strong>
                   <span className="muted small-text">
                     {" "}
-                    · signed {when(r.signed_at)} by {r.legal_name} for {r.business_name}
+                    signed {when(r.signed_at)} by {r.legal_name} for {r.business_name}.
                   </span>
                 </span>
                 {r.pdf_path && (

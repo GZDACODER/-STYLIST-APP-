@@ -67,21 +67,7 @@
   color: var(--muted);
 }
 
-.hf-chip {
-  padding: 3px 10px;
-  border: 1px solid var(--glass-line);
-  border-radius: 999px;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--ink);
-}
 
-.hf-chip.is-up {
-  border-color: color-mix(in srgb, var(--brass) 45%, transparent);
-  background: color-mix(in srgb, var(--brass) 12%, transparent);
-  color: var(--gold-text);
-}
 
 .db .hf-sub,
 .ln .hf-sub {

@@ -35,7 +35,7 @@ export default function PlanCard({ plan, billingNotice, canPay, assistantAvailab
       <div className="plan-line">
         <div>
           <strong>
-            {PLANS.allin.name} · {formatPrice(PLANS.allin.monthlyCents)}/mo
+            {PLANS.allin.name}, {formatPrice(PLANS.allin.monthlyCents)}/mo
           </strong>
           <span className="muted small-text"> or {formatPrice(PLANS.allin.yearlyCents)}/yr</span>
           <p className="muted small-text">{PLANS.allin.description}</p>

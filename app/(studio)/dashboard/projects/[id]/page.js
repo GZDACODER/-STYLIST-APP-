@@ -34,7 +34,7 @@ export default async function ProjectPage({ params }) {
       <p className="small-text">
         <Link href="/dashboard/projects">‹ Projects</Link>
       </p>
-      <PageHeader guide="projects" title={p.title} subtitle={`${p.client_name}${p.placement ? ` · ${p.placement}` : ""}`} />
+      <PageHeader guide="projects" title={p.title} subtitle={`For ${p.client_name}${p.placement ? `, ${p.placement}` : ""}.`} />
       <section className="card">
         <h2>Sessions</h2>
         {kept.length === 0 ? (
@@ -46,7 +46,7 @@ export default async function ProjectPage({ params }) {
                 <p className="rq-head">
                   <span>
                     Session {i + 1}
-                    {p.sessions_planned ? ` of ${p.sessions_planned}` : ""} · {formatDate(s.booking_date)} {clockTime(s.start_time)}
+                    {p.sessions_planned ? ` of ${p.sessions_planned}` : ""}, {formatDate(s.booking_date)} at {clockTime(s.start_time)}
                   </span>
                   <form action={linkSession}>
                     <input type="hidden" name="project_id" value={p.id} />
@@ -58,8 +58,8 @@ export default async function ProjectPage({ params }) {
                   </form>
                 </p>
                 <p className="muted small-text">
-                  {s.service_name}
-                  {s.healing_sent ? ` · healing check-in day ${s.healing_sent} sent` : ""}
+                  {s.service_name}.
+                  {s.healing_sent ? ` Healing check-in for day ${s.healing_sent} sent.` : ""}
                 </p>
                 {s.visit_note && <p className="small-text">{s.visit_note}</p>}
               </li>
@@ -74,7 +74,7 @@ export default async function ProjectPage({ params }) {
                 <li key={b.id} className="mn-row">
                   <p className="rq-head">
                     <span>
-                      {formatDate(b.booking_date)} {clockTime(b.start_time)} · {b.service_name}
+                      {formatDate(b.booking_date)} at {clockTime(b.start_time)}, {b.service_name}
                     </span>
                     <form action={linkSession}>
                       <input type="hidden" name="project_id" value={p.id} />

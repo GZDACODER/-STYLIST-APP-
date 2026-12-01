@@ -201,7 +201,7 @@ export default function ReportsView({ tab = "revenue", insight = null, period, r
               <li key={`${r.name}-${i}`}>
                 <span className="rp-top-name">{r.name}</span>
                 <span className="muted small-text">
-                  {r.visits} {r.visits === 1 ? "visit" : "visits"} · {money(r.cents)}
+                  {r.visits} {r.visits === 1 ? "visit" : "visits"}, {money(r.cents)}
                 </span>
               </li>
             ))}
@@ -227,7 +227,7 @@ export default function ReportsView({ tab = "revenue", insight = null, period, r
                   <li key={i}>
                     <span className="rp-stars">{"★".repeat(f.rating)}</span>{" "}
                     <strong>{f.booking?.client_name || "A client"}</strong>
-                    <span className="muted small-text"> · {f.booking?.service_name || ""}</span>
+                    {f.booking?.service_name && <span className="muted small-text">, {f.booking.service_name}</span>}
                     {f.comment && <p className="visit-note-text">{f.comment}</p>}
                   </li>
                 ))}
@@ -259,7 +259,7 @@ export default function ReportsView({ tab = "revenue", insight = null, period, r
                   {s.unmarked}
                   {s.unmarked > 0 && (
                     <>
-                      {" · "}
+                      {". "}
                       <Link href="/dashboard/wrapup">Wrap up</Link>
                     </>
                   )}

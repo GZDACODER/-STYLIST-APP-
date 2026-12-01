@@ -13,6 +13,10 @@
 //     in, the prices count once (StoneMotion.js, CountUp.js);
 //   - the day ledger plays a cancellation filling itself (DayLedger.js);
 //   - the trades row swipes and drags (TradeRow.js).
+// Headings: a heading that is a real sentence keeps its full stop
+// ("Regulars come first."); a label doesn't ("What's included").
+// The two app screens (public/home/app/) are taken from a production build
+// with made-up sample data, against a local fake Supabase: scripts/capture-homepage-shots.cjs stone.
 // Styles: ./home.css (everything inside .st).
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -100,6 +104,31 @@ const SHOP = [
 ];
 
 const PERKS = MENU[1].items.slice(0, 3);
+
+// The app itself, from a production build of Clientele with made-up sample
+// data (two pictures, each in two widths). Captions say what each one is.
+const APP_SHOTS = [
+  {
+    file: "home-ipad",
+    shape: "wide",
+    widths: [1200, 2000],
+    width: 2000,
+    height: 1397,
+    sizes: "(max-width: 1100px) 100vw, 62vw",
+    alt: "Clientele's Home screen on an iPad in landscape, with sample data: 5 appointments today, the week 89% booked, and $2,680 earned in November, drawn as a line against October's",
+    caption: "Home, on an iPad. Your week and your month, at a glance.",
+  },
+  {
+    file: "today-iphone",
+    shape: "tall",
+    widths: [480, 786],
+    width: 786,
+    height: 1704,
+    sizes: "(max-width: 600px) 72vw, (max-width: 1100px) 40vw, 24vw",
+    alt: "Clientele's Today screen on an iPhone, with sample data: 5 appointments today with 3 still to come, two visits to wrap up, and the first appointments in time order with regulars marked and a deposit paid",
+    caption: "Today, on an iPhone. Both screens show sample data.",
+  },
+];
 
 const TRADES = [
   { name: "Hair", line: "Silk presses, color formulas, a deposit on every long service.", photo: PHOTOS.braids, shape: "tall" },
@@ -264,8 +293,43 @@ export default async function HomePage() {
             className="st-hero-photo"
             sizes="(max-width: 1100px) 100vw, 60vw"
             priority
-            drift={0.035}
           />
+        </section>
+
+        {/* ---------- What you see: the app itself ---------- */}
+        <section className="st-app" aria-labelledby="app-title">
+          <div className="st-frame">
+            <div className="st-section-head">
+              <h2 id="app-title" className="st-h2" data-reveal>
+                What you see
+              </h2>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                Today at a glance: who&apos;s coming, who&apos;s a regular, what&apos;s paid and what&apos;s still open.
+              </p>
+              <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
+            </div>
+            <div className="st-grid st-app-grid">
+              {APP_SHOTS.map((s) => (
+                <figure key={s.file} className={`st-shot is-${s.shape}`}>
+                  <div className="st-shot-frame" data-reveal>
+                    <img
+                      src={`/home/app/${s.file}-${s.widths[0]}.webp`}
+                      srcSet={s.widths.map((w) => `/home/app/${s.file}-${w}.webp ${w}w`).join(", ")}
+                      sizes={s.sizes}
+                      width={s.width}
+                      height={s.height}
+                      alt={s.alt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption className="st-cap" data-reveal="cap">
+                    {s.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* ---------- Regulars come first ---------- */}
@@ -315,10 +379,6 @@ export default async function HomePage() {
                     <strong>What your client sees.</strong> Your page, your prices, open times and a deposit in one tap. No app
                     to download.
                   </p>
-                  <p data-reveal style={{ "--d": "80ms" }}>
-                    <strong>What you see.</strong> Today at a glance: who&apos;s coming, who&apos;s a regular, what&apos;s paid
-                    and what&apos;s still open.
-                  </p>
                 </div>
               </aside>
             </div>
@@ -330,7 +390,7 @@ export default async function HomePage() {
           <div className="st-frame">
             <div className="st-section-head">
               <h2 id="menu-title" className="st-h2" data-reveal>
-                What&apos;s included.
+                What&apos;s included
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
                 Everything below comes in one plan. Nothing is an add-on.
@@ -356,7 +416,7 @@ export default async function HomePage() {
           <div className="st-frame st-grid st-shops-body">
             <div className="st-shops-copy">
               <h2 id="shops-title" className="st-h2" data-reveal>
-                For your shop.
+                For your shop
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
                 Every chair gets its own booking page, calendar and payouts. You see the whole floor, and pay one bill.
@@ -371,7 +431,7 @@ export default async function HomePage() {
           <div className="st-frame">
             <div className="st-section-head">
               <h2 id="trades-title" className="st-h2" data-reveal>
-                Made for your trade.
+                Made for your trade
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
                 Pick your trade when you sign up and Clientele sets itself up for it: the words, the services, the forms.
@@ -396,7 +456,7 @@ export default async function HomePage() {
           <div className="st-frame">
             <div className="st-section-head">
               <h2 id="prices-title" className="st-h2" data-reveal>
-                The price list.
+                The price list
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
                 One plan with everything. {TRIAL_DAYS} days free, no card. Pay yearly and get two months free.
@@ -453,7 +513,7 @@ export default async function HomePage() {
         <section className="st-faq" aria-labelledby="faq-title">
           <div className="st-frame st-grid">
             <h2 id="faq-title" className="st-h2 st-faq-title" data-reveal>
-              Questions.
+              Questions
             </h2>
             <div className="st-faq-list">
               {faq.map((f, i) => (

@@ -164,8 +164,9 @@ export default async function OpeningsPage({ searchParams }) {
             Times are in {timeZoneLabel(stylist.timezone)} time. Your booking link:{" "}
             <a href={`${origin}/book/${stylist.slug}`} target="_blank" rel="noreferrer">
               {`${origin.replace(/^https?:\/\//, "")}/book/${stylist.slug}`}
-            </a>{" "}
-            · <Link href="/dashboard/settings/booking-page">change it</Link>
+            </a>
+            .{" "}
+            <Link href="/dashboard/settings/booking-page">Change it</Link>
           </>
         }
         actions={
@@ -257,7 +258,7 @@ export default async function OpeningsPage({ searchParams }) {
                 <div>
                   <div className="service-name">{formatDate(h.hold_date)}</div>
                   <div className="muted">
-                    {clockTime(h.start_time)} – {clockTime(h.end_time)} · Maya Jones cancelled
+                    {clockTime(h.start_time)} – {clockTime(h.end_time)}. Maya Jones cancelled.
                   </div>
                 </div>
                 <span className="badge regular">Regulars only</span>

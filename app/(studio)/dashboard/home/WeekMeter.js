@@ -162,7 +162,7 @@ export default function WeekMeter({ week, today, calendarHref = "/dashboard/book
             : none
               ? "No open times this week."
               : // Open time is shown in hours (spec allows hours instead of start times).
-                `${week.bookedCount} booked · ${hours(week.openMinLeft)} hours open`}
+                `${week.bookedCount} booked, ${hours(week.openMinLeft)} hours still open.`}
         </p>
         <div className="hf-read-pick">
           <p className="hf-tip" aria-live="polite">

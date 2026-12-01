@@ -151,7 +151,7 @@ export default function MergeClients({ client, clients, standing, upcomingCounts
                     {c.status === "regular" && <RegularStar label="Regular" />}
                   </span>
                   <span className="merge-candidate-meta">
-                    {[c.phone && displayPhone(c.phone), c.email].filter(Boolean).join(" · ") || "No phone or email"}
+                    {[c.phone && displayPhone(c.phone), c.email].filter(Boolean).join(", ") || "No phone or email"}
                   </span>
                   {reason && <span className="badge dup">{reason}</span>}
                 </button>
@@ -236,14 +236,14 @@ export default function MergeClients({ client, clients, standing, upcomingCounts
           <span className="merge-label">Keeping</span>
           <strong>{client.name}</strong>
           <span className="muted small-text">
-            {visitsText(client.completed_visits)} · {STATUS_LABEL[client.status]}
+            {visitsText(client.completed_visits)}, {STATUS_LABEL[client.status]}
           </span>
         </div>
         <div>
           <span className="merge-label">Merging in</span>
           <strong>{other.name}</strong>
           <span className="muted small-text">
-            {visitsText(other.completed_visits)} · {STATUS_LABEL[other.status]}
+            {visitsText(other.completed_visits)}, {STATUS_LABEL[other.status]}
           </span>
         </div>
       </div>
@@ -275,8 +275,8 @@ export default function MergeClients({ client, clients, standing, upcomingCounts
         <ul>
           <li>
             <strong>{chosenName}</strong>
-            {chosenPhone ? ` · ${displayPhone(chosenPhone)}` : ""}
-            {chosenEmail ? ` · ${chosenEmail}` : ""}
+            {chosenPhone ? `, ${displayPhone(chosenPhone)}` : ""}
+            {chosenEmail ? `, ${chosenEmail}` : ""}
           </li>
           <li>All visit history from both cards ({visitsText(visits)}), including deposits</li>
           {upcoming > 0 && <li>{upcoming === 1 ? "1 upcoming appointment" : `${upcoming} upcoming appointments`}</li>}

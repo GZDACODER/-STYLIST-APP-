@@ -64,11 +64,19 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
   const lastPoint = point ? lastOn(point.day) : null;
   const thatDay = point ? point.cum - (at > 0 ? month.points[at - 1].cum : 0) : 0;
   const short = (label) => label.slice(0, 3);
-  const soFar = (p) => `${short(month.label)} ${p.day} · ${money(p.cum)} so far`;
+  const soFar = (p) => `${short(month.label)} ${p.day}: ${money(p.cum)} so far`;
   const behind = (p, cents) => {
     const last = lastOn(p.day);
-    return `${money(cents)} that day${last ? ` · ${short(month.lastLabel)} ${lastDay(p.day)}: ${money(last.cum)}` : ""}`;
+    return `${money(cents)} that day.${last ? ` By ${short(month.lastLabel)} ${lastDay(p.day)}: ${money(last.cum)}.` : ""}`;
   };
+  // Against last month by the same day, in words (no arrows).
+  const pct = month.changePct;
+  const against =
+    pct === null
+      ? ""
+      : pct === 0
+        ? `, the same as ${month.lastLabel} by this day`
+        : `, ${Math.abs(pct)}% ${pct > 0 ? "more" : "less"} than ${month.lastLabel} by this day`;
   const summary = `Earned so far: ${money(month.total)}. ${month.lastLabel}: ${money(month.lastTotal)} in all.`;
 
   // The day under the pointer (the line runs from day 1 to today).
@@ -132,13 +140,11 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
       </div>
       <p className="hf-figure">
         ${shown.toLocaleString("en-US")}
-        {month.changePct !== null && (
-          <span className={month.changePct >= 0 ? "hf-chip is-up" : "hf-chip"}>
-            {month.changePct >= 0 ? "↑" : "↓"} {Math.abs(month.changePct)}%
-          </span>
-        )}
       </p>
-      <p className="hf-sub hf-sub-tight">Earned in {month.label}</p>
+      <p className="hf-sub hf-sub-tight">
+        Earned in {month.label}
+        {against}.
+      </p>
       {live && <p className="visually-hidden">{summary}</p>}
       <svg ref={svg} className={`hf-curve${live ? " is-live" : ""}${pick !== null ? " is-on" : ""}`} viewBox={`0 0 ${W} ${H}`} {...slider}>
         {/* The baseline the month climbs from, in ink, as on the board. */}

@@ -8,6 +8,12 @@
 // once by itself the first time the book is on screen. Nothing is sent or
 // saved.
 //
+// Each row remembers who holds it now. A filled row can be cancelled again:
+// the story names whoever holds it, and the next regular on the waitlist
+// (one not already holding another row) takes it. Tapping another row while
+// one is still playing finishes that one at once; every other row keeps
+// its state.
+//
 // Without JavaScript the book and the three steps are all there, still.
 // With reduced motion nothing plays by itself, and a tap goes straight to
 // the filled row.
@@ -26,10 +32,10 @@ const STEPS = [
 ];
 const rank = (phase) => (phase ? PHASES.indexOf(phase) : -1);
 
-const story = (phase, row, to) => {
+const story = (phase, row, to, from) => {
   switch (phase) {
     case "cancel":
-      return `${row.client} cancels the ${row.time}.`;
+      return `${from} cancels the ${row.time}.`;
     case "offer":
       return "Your waitlist offers it to a regular first.";
     case "paid":
@@ -45,7 +51,11 @@ const story = (phase, row, to) => {
 
 export default function DayLedger({ day }) {
   const [ready, setReady] = useState(false);
-  const [run, setRun] = useState(null); // { index, phase, to }
+  const [run, setRun] = useState(null); // { index, phase, to, from }
+  // Who holds each row now: the original client, or a regular from the waitlist.
+  const [holders, setHolders] = useState(() => day.map((row) => ({ client: row.client, regular: Boolean(row.regular), waitlist: false })));
+  const holdersRef = useRef(holders);
+  holdersRef.current = holders;
   const timers = useRef([]);
   const turn = useRef(0);
   const book = useRef(null);
@@ -57,11 +67,20 @@ export default function DayLedger({ day }) {
 
   const play = (index) => {
     clear();
-    const to = WAITLIST[turn.current++ % WAITLIST.length];
-    if (reducedMotion()) return setRun({ index, phase: "full", to });
+    const now = holdersRef.current;
+    const from = now[index].client;
+    // The next regular on the waitlist who isn't already holding another row.
+    const taken = new Set(now.filter((h, i) => i !== index && h.waitlist).map((h) => h.client));
+    let to = WAITLIST[turn.current++ % WAITLIST.length];
+    for (let n = 0; n < WAITLIST.length && (taken.has(to) || to === from); n++) to = WAITLIST[turn.current++ % WAITLIST.length];
+    // The row is theirs from now on (a row still playing is finished at once).
+    const next = now.map((h, i) => (i === index ? { client: to, regular: true, waitlist: true } : h));
+    holdersRef.current = next;
+    setHolders(next);
+    if (reducedMotion()) return setRun({ index, phase: "full", to, from });
     let at = 0;
     PHASES.forEach((phase) => {
-      timers.current.push(setTimeout(() => setRun({ index, phase, to }), at));
+      timers.current.push(setTimeout(() => setRun({ index, phase, to, from }), at));
       at += HOLD[phase] || 0;
     });
   };
@@ -100,8 +119,10 @@ export default function DayLedger({ day }) {
       <ol className="st-book">
         {day.map((row, i) => {
           const on = run?.index === i ? run.phase : null;
-          const filled = on && rank(on) >= rank("paid");
-          const who = filled ? run.to : row.client;
+          const holder = holders[i];
+          // While the cancellation plays, the row still shows who cancelled.
+          const before = on && rank(on) < rank("paid");
+          const who = before ? run.from : holder.client;
           const note =
             on === "cancel"
               ? "Cancelled"
@@ -109,10 +130,10 @@ export default function DayLedger({ day }) {
                 ? "Offered to your regulars"
                 : on === "paid"
                   ? `From the waitlist. Deposit paid, $${row.deposit}`
-                  : on === "remind" || on === "full"
+                  : holder.waitlist
                     ? "From the waitlist. Reminder sent"
                     : row.note;
-          const regular = filled || row.regular;
+          const regular = holder.regular;
           const body = (
             <>
               <span className="st-book-time">{row.time}</span>
@@ -133,7 +154,7 @@ export default function DayLedger({ day }) {
                   type="button"
                   className="st-book-btn"
                   onClick={() => play(i)}
-                  aria-label={`${row.time}, ${row.client}, ${row.service}. Cancel it and see the waitlist fill it.`}
+                  aria-label={`${row.time}, ${on === "offer" ? "open" : who}, ${row.service}. Cancel it and see the waitlist fill it.`}
                 >
                   {body}
                 </button>
@@ -146,7 +167,7 @@ export default function DayLedger({ day }) {
         })}
       </ol>
       <p className="st-story" aria-live="polite">
-        {story(run?.phase, active, run?.to)}
+        {story(run?.phase, active, run?.to, run?.from)}
       </p>
       <ol className="st-steps" aria-label="What happens when someone cancels">
         {STEPS.map(([phase, name, line]) => (

@@ -14,7 +14,8 @@ export default function NotifyForm({ kinds, notify }) {
           <input type="checkbox" name={k} defaultChecked={notify?.[k] !== false} />
           <span>
             <strong>{label}</strong>
-            <span className="muted small-text"> · {note}</span>
+            <br />
+            <span className="muted small-text">{note}</span>
           </span>
         </label>
       ))}

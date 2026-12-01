@@ -106,8 +106,8 @@ export function RefundsView({ refundable, refunded, examples, error, demo, ready
                     <strong>{formatPrice(b.deposit_cents)}</strong>
                   </p>
                   <p className="muted small-text">
-                    {b.service_name} · {formatDate(b.booking_date)} · {state}
-                    {paid ? ` · paid ${paid}` : ""}
+                    {b.service_name}, {formatDate(b.booking_date)}. {state}.
+                    {paid ? ` Deposit paid ${paid}.` : ""}
                   </p>
                   {!b.example && !demo && ready && (
                     <div className="refund-row">
@@ -135,7 +135,7 @@ export function RefundsView({ refundable, refunded, examples, error, demo, ready
             <p className="muted small-text">
               {formatPrice(refunded.reduce((a, b) => a + b.deposit_cents, 0))} refunded across {refunded.length}{" "}
               {refunded.length === 1 ? "deposit" : "deposits"}
-              {refunded.length > REFUNDED_SHOWN ? ` · latest ${REFUNDED_SHOWN} shown` : ""}.
+              {refunded.length > REFUNDED_SHOWN ? `. The latest ${REFUNDED_SHOWN} are shown` : ""}.
             </p>
             <ul className="rq-list">
               {refunded.slice(0, REFUNDED_SHOWN).map((b) => {
@@ -148,8 +148,8 @@ export function RefundsView({ refundable, refunded, examples, error, demo, ready
                     </p>
                     <p className="muted small-text">
                       <span className="badge">{b.deposit_status === "refund_pending" ? "Refund in progress" : "Refunded"}</span>{" "}
-                      {b.service_name} · {formatDate(b.booking_date)}
-                      {paid ? ` · paid ${paid}` : ""}
+                      {b.service_name}, {formatDate(b.booking_date)}.
+                      {paid ? ` Deposit paid ${paid}.` : ""}
                     </p>
                   </li>
                 );

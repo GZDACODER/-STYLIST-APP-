@@ -369,8 +369,7 @@
 }
 
 /* ---------- The frame: a charcoal sidebar ---------- */
-.db .sh-side,
-.db .sh-tabs {
+.db .sh-side {
   --ink: var(--on-side);
   --text: var(--on-side);
   --muted: var(--on-side-muted);
@@ -547,27 +546,35 @@
   }
 }
 
-/* ---------- Phone tab bar ---------- */
+/* ---------- Phone tab bar ----------
+   As on the board: the page's stone under an ink rule, muted labels, the
+   tab you're on in ink with the brass rule over it. In dark mode the same
+   bar in charcoal paper, under the dark theme's softer rule. */
 @media (max-width: 767px) {
   .db .sh-tabs {
-    border-top: 0;
+    background: var(--bg);
+    color: var(--ink);
+    border-top: 1px solid var(--rule);
   }
   .db .sh-tab {
     gap: 4px;
     min-height: 58px;
-    color: var(--on-side-muted);
+    color: var(--muted);
     font-size: 0.75rem;
     font-weight: 400;
   }
   .db .sh-tab.active {
-    color: var(--on-side);
+    color: var(--ink);
     font-weight: 600;
   }
   .db .sh-tab .sh-icon {
     stroke-width: 1.4;
   }
   .db .sh-tab.active .sh-icon {
-    color: var(--on-side);
+    color: var(--ink);
+  }
+  .db .sh-tabs :focus-visible {
+    outline-color: var(--ink);
   }
   .db .sh-fab {
     border-radius: 50%;
@@ -694,21 +701,7 @@
   margin-top: 8px;
 }
 
-.db.db .hf-chip {
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  background: none;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ink);
-}
 
-.db.db .hf-chip.is-up {
-  border-color: var(--brass);
-  background: none;
-  color: var(--ink);
-}
 
 .db.db .hf-tip {
   color: var(--ink);
@@ -1226,6 +1219,61 @@
   font-family: var(--font-display), Georgia, serif;
   font-size: 1rem;
   color: var(--muted);
+}
+
+/* Money at a glance: ruled figures, as on the board. No boxes: an ink rule
+   above and hairlines between (the chart's own rule closes them below);
+   two by two on phones. */
+.db .stat-row.stat-ruled {
+  gap: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.db .stat-ruled .stat-tile {
+  gap: 6px;
+  padding: 20px 24px 22px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.db .stat-ruled .stat-tile:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.db .stat-ruled .stat-value {
+  font-size: clamp(1.75rem, 2.7vw, 2.4rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.db .stat-ruled .stat-note {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.95rem;
+}
+.db .stat-ruled a.stat-tile:hover .stat-label {
+  color: var(--ink);
+}
+@media (max-width: 767px) {
+  .db .stat-row.stat-ruled {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    margin: 0 0 24px;
+    padding: 0;
+  }
+  .db .stat-ruled .stat-tile {
+    flex: none;
+    padding: 16px 0 18px 16px;
+  }
+  .db .stat-ruled .stat-tile:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .db .stat-ruled .stat-tile:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
 }
 
 /* Big figures: Newsreader, regular weight, ink. */

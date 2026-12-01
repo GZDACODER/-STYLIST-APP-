@@ -131,7 +131,7 @@ export async function searchMyThings(query) {
   );
   const bookings = bookingRows.slice(0, CAP).map((b) => ({
     id: b.id,
-    label: `${b.client_name} · ${b.service_name}`,
+    label: `${b.client_name}, ${b.service_name}`,
     detail: `${b.booking_date === today ? "Today" : shortDate(b.booking_date)}, ${clockTime(String(b.start_time).slice(0, 5))}${STATUS[b.status] ? ` (${STATUS[b.status]})` : ""}`,
     // Their card shows the visit; otherwise Today or the Calendar.
     href: b.client_id ? `/dashboard/clients?client=${b.client_id}` : b.booking_date === today ? "/dashboard/today" : "/dashboard/bookings",
@@ -150,22 +150,22 @@ export async function searchMyThings(query) {
 
   return {
     bookings,
-    services: services.map((s) => ({ id: s.id, label: s.name, detail: `${formatPrice(s.price_cents)} · ${s.duration_minutes} min`, href: "/dashboard/services" })),
+    services: services.map((s) => ({ id: s.id, label: s.name, detail: `${formatPrice(s.price_cents)}, ${s.duration_minutes} min`, href: "/dashboard/services" })),
     gifts: gifts.map((g) => ({
       id: g.id,
-      label: `${g.code} · ${g.recipient_name}`,
+      label: `${g.code}, for ${g.recipient_name}`,
       detail: g.status === "active" ? `${formatPrice(g.balance_cents)} left` : g.status === "used" ? "Used up" : g.status,
       href: "/dashboard/money?tab=gifts",
     })),
     links: links.map((l) => ({
       id: l.id,
-      label: `${formatPrice(l.amount_cents)} · ${cut(l.description, 40)}`,
-      detail: [l.client_name, l.status].filter(Boolean).join(" · "),
+      label: `${formatPrice(l.amount_cents)}, ${cut(l.description, 40)}`,
+      detail: [l.client_name, l.status].filter(Boolean).join(", "),
       href: "/dashboard/money?tab=links",
     })),
     packages: packages.map((p) => ({
       id: p.id,
-      label: `${p.name} · ${p.client_name}`,
+      label: `${p.name}, ${p.client_name}`,
       detail: `${p.sessions_total - p.sessions_used} of ${p.sessions_total} left`,
       href: p.client_id ? `/dashboard/clients?client=${p.client_id}` : "/dashboard/packages",
     })),

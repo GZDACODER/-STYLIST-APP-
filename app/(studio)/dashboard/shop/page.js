@@ -158,7 +158,7 @@ export default async function ShopPage() {
                   ) : (
                     "No booking page yet"
                   )}
-                  {" · "}
+                  {". "}
                   <span className={c.payouts ? "sh-ok" : "sh-warn"}>{c.payouts ? "Payouts on" : "Payouts not set up"}</span>
                 </p>
               </div>
@@ -178,7 +178,7 @@ export default async function ShopPage() {
                     <span className="sh-time">{clockTime(b.time)}</span>
                     <span>
                       {b.service}
-                      {b.client ? ` · ${b.client}` : ""}
+                      {b.client ? ` for ${b.client}` : ""}
                     </span>
                   </li>
                 ))}
@@ -216,7 +216,7 @@ export default async function ShopPage() {
               {invites.map((v) => (
                 <li key={v.id} className="mn-row sh-invite">
                   <span>
-                    {v.name ? `${v.name} · ` : ""}
+                    {v.name ? `${v.name}, ` : ""}
                     {v.email}
                   </span>
                   <span className="row">

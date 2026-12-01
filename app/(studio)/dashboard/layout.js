@@ -37,9 +37,10 @@ export const viewport = {
   ],
 };
 
-// The dashboard's frame, in Stone: a charcoal sidebar (a charcoal top bar
-// and a bottom tab bar on phones and iPad portrait) and the page on warm
-// stone, light or dark (theme.js). stone.css is the motion layer; StoneFx.js
+// The dashboard's frame, in Stone: a charcoal sidebar from 1024px up; on
+// iPad portrait (768-1023px) a charcoal top bar with the same nav in a
+// drawer; on phones a charcoal top bar and a stone bottom tab bar. The page
+// is on warm stone, light or dark (theme.js). stone.css is the motion layer; StoneFx.js
 // glides the brass nav rule and draws the hairlines in.
 export default async function DashboardLayout({ children }) {
   const supabase = await createClient();

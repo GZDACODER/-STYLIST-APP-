@@ -37,7 +37,7 @@ export function BookingRow({ booking: b, standing, onOpen }) {
             {b.example && <ExampleTag />}
           </span>
           <span className="client-row-phone">
-            {b.service_name} · {formatPrice(b.price_cents)}
+            {b.service_name}, {formatPrice(b.price_cents)}
           </span>
         </span>
         <span className="booking-row-badges">
@@ -63,7 +63,7 @@ export function BookingDetails({ booking: b, seriesId, today }) {
       <ExampleCard
         title={b.client_name}
         facts={[
-          ["What", `${b.service_name} · ${formatPrice(b.price_cents)}`],
+          ["What", `${b.service_name}, ${formatPrice(b.price_cents)}`],
           ["When", `${formatDate(b.booking_date)}, ${clockTime(b.start_time)} – ${clockTime(b.end_time)}`],
           ["Status", b.label],
           ["Deposit", b.deposit_cents ? `${formatPrice(b.deposit_cents)} ${b.deposit_status === "paid" ? "paid" : "due"}` : "None"],
@@ -98,9 +98,9 @@ export function BookingDetails({ booking: b, seriesId, today }) {
 
       {b.moved && (
         <p className="message info small-text">
-          Rescheduled by client
-          {b.moved.originally ? ` · originally ${b.moved.originally}` : ""}
-          {b.moved.count > 1 ? ` · moved ${b.moved.count} times` : ""}
+          Rescheduled by the client
+          {b.moved.originally ? `, originally ${b.moved.originally}` : ""}.
+          {b.moved.count > 1 ? ` Moved ${b.moved.count} times.` : ""}
         </p>
       )}
 
@@ -108,7 +108,7 @@ export function BookingDetails({ booking: b, seriesId, today }) {
         <div>
           <dt>When</dt>
           <dd>
-            {b.booking_date === today ? "Today · " : ""}
+            {b.booking_date === today ? "Today, " : ""}
             {formatDate(b.booking_date)}
             <br />
             {clockTime(b.start_time)} – {clockTime(b.end_time)}
@@ -117,7 +117,7 @@ export function BookingDetails({ booking: b, seriesId, today }) {
         <div>
           <dt>Service</dt>
           <dd>
-            {b.service_name} · {formatPrice(b.price_cents)}
+            {b.service_name}, {formatPrice(b.price_cents)}
           </dd>
         </div>
         {b.intake && (
@@ -160,7 +160,7 @@ export function BookingDetails({ booking: b, seriesId, today }) {
         <div className="booking-past">
           <p className="muted small-text">
             {b.outcome ? `How it went: ${outcomeLabel(b.outcome)}` : "Not marked yet."}
-            {b.outcome === "completed_owed" && b.owed_cents != null && ` · ${formatPrice(b.owed_cents)} owed`}
+            {b.outcome === "completed_owed" && b.owed_cents != null && `, ${formatPrice(b.owed_cents)} owed`}
           </p>
           {b.visit_note && <p className="visit-note-text">{b.visit_note}</p>}
           <Link href={b.outcome ? (b.client_id ? `/dashboard/clients?client=${b.client_id}` : "/dashboard/clients") : "/dashboard/wrapup"} className="link-button quiet-link">
@@ -208,7 +208,7 @@ export default function BookingList({ days, seriesOf, today }) {
         {days.map((day) => (
           <li key={day.date} className="day-group">
             <div className="day-heading">
-              <strong>{day.date === today ? `Today · ${formatDate(day.date)}` : formatDate(day.date)}</strong>
+              <strong>{day.date === today ? `Today, ${formatDate(day.date)}` : formatDate(day.date)}</strong>
               <span className="muted small-text">
                 {day.bookings.length === 1 ? "1 booking" : `${day.bookings.length} bookings`}
               </span>

@@ -94,7 +94,7 @@ export function TopServices({ x }) {
               <span style={{ width: `${(s.cents / topMax) * 100}%` }} />
             </span>
             <span className="in-bar-num">
-              {formatPrice(s.cents)} · {s.visits}
+              {formatPrice(s.cents)}, {s.visits} {s.visits === 1 ? "visit" : "visits"}
             </span>
           </li>
         ))}
@@ -125,8 +125,8 @@ export function InviteBackList({ x, invitedRecently, emailOf }) {
               <span className="badge">{Math.round(o.since / 7)} weeks</span>
             </p>
             <p className="muted small-text">
-              Last: {o.service}, {formatDate(o.last)} · {o.visits} {o.visits === 1 ? "visit" : "visits"}
-              {o.usual ? ` · usually every ${Math.round(o.usual / 7) || 1} ${Math.round(o.usual / 7) === 1 ? "week" : "weeks"}` : ""}
+              Last: {o.service}, {formatDate(o.last)}. {o.visits} {o.visits === 1 ? "visit" : "visits"} in all
+              {o.usual ? `, usually every ${Math.round(o.usual / 7) || 1} ${Math.round(o.usual / 7) === 1 ? "week" : "weeks"}` : ""}.
             </p>
             {(o.clientId && emailOf[o.clientId]) || o.email ? (
               <InviteBack id={o.clientId} bookingId={o.bookingId} serviceId={o.serviceId} invitedRecently={Boolean(o.clientId && invitedRecently.has(o.clientId))} />

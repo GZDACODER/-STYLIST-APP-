@@ -238,7 +238,7 @@ export default async function ClientsPage({ searchParams }) {
                     key: "example-invite-1",
                     example: true,
                     title: "Jordan Lee",
-                    sub: "(555) 010-0167 · Link not used yet · works for 30 days",
+                    sub: "(555) 010-0167. Link not used yet; it works for 30 days.",
                     badge: <ExampleTag />,
                     fullPanel: (
                       <ExampleCard

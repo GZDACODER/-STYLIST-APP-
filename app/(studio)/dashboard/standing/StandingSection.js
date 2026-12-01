@@ -45,9 +45,9 @@ export default function StandingSection({ client, standing, isRegular }) {
             <strong>{s.service?.name || "Service"}</strong>
           </div>
           <div className="muted small-text">
-            {repeatLine(s)} · from {shortDay(s.first_date)}
-            {s.end_date ? ` to ${shortDay(s.end_date)}` : ""} ·{" "}
-            {s.deposit_mode === "each" ? "Deposit each time" : "No deposit"}
+            {repeatLine(s)}, from {shortDay(s.first_date)}
+            {s.end_date ? ` to ${shortDay(s.end_date)}` : ""}.{" "}
+            {s.deposit_mode === "each" ? "Deposit each time." : "No deposit."}
           </div>
           {(!regularsOn || !isRegular) && (
             <div className="muted small-text">

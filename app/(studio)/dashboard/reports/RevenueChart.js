@@ -111,7 +111,7 @@ export default function RevenueChart({ series, from, kind }) {
               <i className="rc-swatch new" /> New {money(shown.newCents)}
             </span>
             <span className="rc-tip-total">
-              {money(shown.regularCents + shown.newCents)} · {shown.visits} {shown.visits === 1 ? "visit" : "visits"}
+              {money(shown.regularCents + shown.newCents)} from {shown.visits} {shown.visits === 1 ? "visit" : "visits"}
             </span>
           </div>
         )}

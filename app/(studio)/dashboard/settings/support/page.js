@@ -74,10 +74,10 @@ export default async function Page() {
               <li key={i}>
                 <span>
                   <strong>{l.action}</strong>
-                  {l.detail ? <span className="muted small-text"> · {l.detail}</span> : null}
+                  {l.detail ? <span className="muted small-text">. {l.detail}</span> : null}
                   <br />
                   <span className="muted small-text">
-                    {when(l.created_at, zone)} · {l.actor}
+                    {when(l.created_at, zone)}, by {l.actor}
                   </span>
                 </span>
               </li>

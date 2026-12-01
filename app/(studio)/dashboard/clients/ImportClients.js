@@ -101,7 +101,7 @@ export default function ImportClients({ example = false, importNotes }) {
           {example && (
             <div className="import-preview import-example">
               <p className="small-text">
-                <strong>{EXAMPLE_IMPORT.fileName}</strong> · {EXAMPLE_IMPORT.rows.length} rows <ExampleTag />
+                <strong>{EXAMPLE_IMPORT.fileName}</strong>, {EXAMPLE_IMPORT.rows.length} rows <ExampleTag />
               </p>
               <p className="muted small-text">
                 This is what a list from Booksy looks like once it&apos;s read. Nothing here is saved.
@@ -110,13 +110,12 @@ export default function ImportClients({ example = false, importNotes }) {
                 {EXAMPLE_IMPORT.rows.map((c, i) => ({ ...c, note: importNotes?.[i] ?? c.note })).map((c) => (
                   <li key={c.name}>
                     <strong>{c.name}</strong>
-                    {c.phone && ` · ${c.phone}`}
-                    {c.email && ` · ${c.email}`}
-                    {" · "}
+                    {c.phone && `, ${c.phone}`}
+                    {c.email && `, ${c.email}`}{" "}
                     <span className={c.status === "regular" ? "badge regular" : "badge"}>
                       {c.status === "regular" ? "Regular" : "New"}
                     </span>
-                    {c.note && <span className="muted small-text"> · {c.note}</span>}
+                    {c.note && <span className="muted small-text"> {c.note}</span>}
                   </li>
                 ))}
               </ul>
@@ -128,7 +127,7 @@ export default function ImportClients({ example = false, importNotes }) {
       {fileName && (
         <>
           <p className="small-text">
-            <strong>{fileName}</strong> · {rows.length} {rows.length === 1 ? "row" : "rows"}
+            <strong>{fileName}</strong>, {rows.length} {rows.length === 1 ? "row" : "rows"}
           </p>
           <p className="muted small-text">Check which column is which:</p>
           <div className="import-columns">
@@ -157,8 +156,8 @@ export default function ImportClients({ example = false, importNotes }) {
                 {usable.slice(0, 5).map((c, i) => (
                   <li key={i}>
                     <strong>{c.name}</strong>
-                    {c.phone && ` · ${c.phone}`}
-                    {c.email && ` · ${c.email}`}
+                    {c.phone && `, ${c.phone}`}
+                    {c.email && `, ${c.email}`}
                   </li>
                 ))}
               </ul>

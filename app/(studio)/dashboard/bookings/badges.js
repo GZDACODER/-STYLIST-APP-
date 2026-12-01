@@ -17,10 +17,10 @@ export function DepositBadge({ booking, compact = false }) {
 }
 
 // Cancelled bookings: a paid deposit wasn't refunded automatically, so the
-// stylist still has it: "Deposit kept · $20.00" (neutral, not green).
+// stylist still has it: "Deposit kept: $20.00" (neutral, not green).
 export function CancelledDepositBadge({ booking }) {
   if (booking.deposit_status === "paid" && booking.deposit_cents) {
-    return <span className="badge kept">Deposit kept · {formatPrice(booking.deposit_cents)}</span>;
+    return <span className="badge kept">Deposit kept: {formatPrice(booking.deposit_cents)}</span>;
   }
   return <DepositBadge booking={booking} />;
 }

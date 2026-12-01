@@ -52,7 +52,7 @@ export default async function Page() {
         <>
         <p className="message info">
           <strong>{followers || 0}</strong> {followers === 1 ? "person is" : "people are"} following you for opening alerts.{" "}
-          <a href="/dashboard/followers">See who</a> · <a href="/dashboard/reviews">Reviews</a>
+          <a href="/dashboard/followers">See who</a>. Your <a href="/dashboard/reviews">reviews</a> are on your profile too.
         </p>
         <ProfileForm
           site={publicSiteUrl("https://www.clientelesuite.com")}
