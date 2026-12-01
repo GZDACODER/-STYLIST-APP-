@@ -134,7 +134,7 @@ test("every entry is complete, and ids are unique", () => {
 const APP = new URL("../app/", import.meta.url).pathname;
 const DASH = join(APP, "(studio)/dashboard");
 // Being built in parallel: allowed until they land.
-const EXPECTED_TO_BE_ADDED = new Set(["/dashboard/admin/workflows", "/dashboard/money?tab=refunds"]);
+const EXPECTED_TO_BE_ADDED = new Set(); // Refunds and Workflows now exist, so every URL must resolve.
 
 // The folder of a route (route groups like "(studio)" don't count).
 function routeDir(path) {

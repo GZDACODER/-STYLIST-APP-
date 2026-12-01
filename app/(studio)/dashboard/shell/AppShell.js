@@ -74,6 +74,7 @@ const MORE = [
 const ADMIN = [
   { href: "/dashboard/admin/control/activity", label: "Overview", icon: "reports" },
   { href: "/dashboard/admin/briefings", label: "Briefings", icon: "sparkle" },
+  { href: "/dashboard/admin/workflows", label: "Workflows", icon: "activity" },
   { href: "/dashboard/admin/pros", label: "Pros", icon: "clients" },
   { href: "/dashboard/admin/money", label: "Money", icon: "money" },
   { href: "/dashboard/admin/announce", label: "Email all pros", icon: "share" },
