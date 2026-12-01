@@ -4,8 +4,9 @@
 // The server renders the finished text ("$25 a month") and it stays the
 // text of the page: until the price is in view nothing is touched, and
 // while the digits count, the real price is still there underneath (for
-// screen readers, find-in-page, copying and print) and holds the width; the
-// counting digits are drawn over it by CSS and are never part of the text.
+// screen readers, find-in-page, copying and print) and alone holds the
+// size; the counting digits are drawn over it by CSS and are never part of
+// the text.
 // Nothing moves with reduced motion.
 import { useEffect, useRef, useState } from "react";
 import { useSeen } from "./motion";
@@ -39,13 +40,27 @@ export default function CountUp({ text }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, text]);
 
-  if (shown === null || !match) return <span ref={el}>{text}</span>;
+  // One shape from the server on: the real price is always the text in the
+  // flow and alone sets the size, so counting never moves anything. The
+  // counting copy is laid over it (absolutely positioned), with its digits
+  // in a slot as wide as the final number's, so it wraps where the real
+  // price wraps and the words after it don't slide about.
+  const counting = shown !== null && !!match;
   return (
-    <span ref={el} className="cx-countup">
+    <span ref={el} className="cx-countup" data-on={counting ? "on" : undefined}>
       <span className="cx-countup-real">{text}</span>
-      {/* Drawn by CSS from the attribute, so the counting digits are never
-          page text: selecting, copying or reading the price gives the real one. */}
-      <span className="cx-countup-live" aria-hidden="true" data-live={`${match[1]}${shown}${match[3] || ""}`} />
+      {counting && (
+        // Drawn by CSS from the attributes, so the counting digits are never
+        // page text: selecting, copying or reading the price gives the real one.
+        <span className="cx-countup-live" aria-hidden="true">
+          <span data-t={match[1]} />
+          <span className="cx-countup-num">
+            <span data-t={match[2]} />
+            <span data-t={String(shown)} />
+          </span>
+          <span data-t={match[3] || ""} />
+        </span>
+      )}
     </span>
   );
 }

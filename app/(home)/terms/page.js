@@ -64,7 +64,7 @@ export default function TermsPage() {
           plan; adding or removing one changes your bill for the rest of that period
           (prorated). If you subscribed to an earlier plan, you keep the price you signed up at
           and get every feature. Current prices are always on our{" "}
-          <Link href="/#pricing">pricing section</Link>.
+          <Link href="/#prices">pricing section</Link>.
         </li>
         <li>
           The optional {assistant.name} (an AI chat in your dashboard that answers questions about
