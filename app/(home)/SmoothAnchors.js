@@ -19,8 +19,11 @@ export default function SmoothAnchors() {
       const target = id && document.getElementById(id);
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+      // The new history entry first: pushState saves the scroll position of
+      // the entry being left, so Back returns to where the visitor was, not
+      // to the target (an instant scroll would already be there otherwise).
       if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+      target.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
       // Move the keyboard's starting point there too, as a jump would.
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });

@@ -274,10 +274,14 @@ export default function GoldShader() {
         lost = true;
         return;
       }
-      canvas.width = 0; // so resize() sets the size and uniforms again
+      // The new program starts with every uniform at zero: set the size
+      // (uRes, uFocus, the viewport) and draw one frame (uTime, uLight)
+      // straight away, before the loop picks up again.
+      canvas.width = 0;
+      canvas.height = 0;
       hero.dataset.gl = calm ? "still" : "on";
-      if (calm || held) still();
-      else start();
+      still();
+      if (!calm && !held) start();
     };
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);

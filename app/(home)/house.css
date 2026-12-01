@@ -1250,9 +1250,28 @@ body:has(.cx) {
   .cx-ping[data-n="2"] { top: auto; bottom: 8%; }
 }
 
+/* Phones: the phone fills the stage's width, so there's no room beside it.
+   Two cards float over its top (the notch and the shop's name) and two
+   under the confirmation, each pair staggered left and right, so they never
+   sit on the times, the tick or the confirmation's words, never on each
+   other, and stay on the screen. They float just clear of the swaying
+   phone (closer, it would cut through them), and no further (a deeper card
+   is drawn larger, and would reach off the edge). Offsets are from the
+   stage's middle, where the phone's working part is centred. */
+@media (max-width: 599px) {
+  .cx-ping {
+    width: min(250px, 74%);
+    max-width: none;
+  }
+
+  .cx-ping[data-n="3"] { left: 0; right: auto; top: calc(50% - 244px); bottom: auto; --z: 60px; }
+  .cx-ping[data-n="0"] { left: auto; right: 0; top: calc(50% - 174px); bottom: auto; --z: 64px; }
+  .cx-ping[data-n="1"] { left: auto; right: 0; top: calc(50% + 104px); bottom: auto; --z: 64px; }
+  .cx-ping[data-n="2"] { left: 0; right: auto; top: calc(50% + 176px); bottom: auto; --z: 60px; }
+}
+
 @media (max-width: 420px) {
   .cx-ping {
-    width: 200px;
     font-size: 11.5px;
     padding: 9px 11px;
   }
@@ -1583,8 +1602,11 @@ body:has(.cx) {
 }
 
 @media (min-width: 560px) {
+  /* The name column is as wide as its longest line ("Offered to Carmen
+     V."), so a name never wraps and grows the row; the note takes what's
+     left (all its lines are always in the row, so it holds one height). */
   .cx-row {
-    grid-template-columns: 112px minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-columns: 112px minmax(max-content, 1fr) minmax(0, 0.9fr);
     grid-template-areas: "time who note";
     padding: 12px 10px;
     margin: 0 -10px;
@@ -1632,6 +1654,25 @@ body:has(.cx) {
 .cx-offer {
   color: var(--champ);
   font-weight: 500;
+}
+
+/* Every name and offer the row could show, unseen, in the same cell: the
+   row keeps one height whoever is offered and whatever the phase. */
+.cx-size {
+  display: grid;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cx-size > * {
+  grid-area: 1 / 1;
+}
+
+@media (min-width: 560px) {
+  .cx-who .cx-name,
+  .cx-who .cx-offer {
+    white-space: nowrap;
+  }
 }
 
 .cx-who small {
@@ -2112,7 +2153,9 @@ body:has(.cx) {
    ========================================================= */
 .cx-menu {
   padding: clamp(80px, 12vw, 180px) 0;
-  scroll-margin-top: 40px;
+  /* A link here lands with the heading just under the header (88px from
+     the top), not a padding's depth below it. */
+  scroll-margin-top: calc(88px - clamp(80px, 12vw, 180px));
 }
 
 .cx-panels {
@@ -2458,7 +2501,7 @@ body:has(.cx) {
   97%, 100% { opacity: 0; }
 }
 
-/* Money curve drawing (a cover slides off it). */
+/* Money curve drawing (a cover slides off its last part). */
 .fx-money {
   position: absolute;
   inset: 18px 18px 14px;
@@ -2481,10 +2524,15 @@ body:has(.cx) {
   animation: fx-draw 5s var(--ease-io) infinite;
 }
 
+/* It never starts from empty: the line draws on from just past halfway,
+   holds whole, then the cover slips back over the last part unseen and
+   fades in there, so the chart always shows most of its line. */
 @keyframes fx-draw {
-  0%, 6% { transform: translateX(-4%); }
-  60%, 90% { transform: translateX(102%); }
-  100% { transform: translateX(102%); opacity: 0; }
+  0% { transform: translateX(55%); opacity: 1; }
+  52%, 84% { transform: translateX(102%); opacity: 1; }
+  85% { transform: translateX(102%); opacity: 0; }
+  86% { transform: translateX(55%); opacity: 0; }
+  100% { transform: translateX(55%); opacity: 1; }
 }
 
 /* Regulars-only times. */
@@ -2543,7 +2591,7 @@ body:has(.cx) {
 
 .cx-menu-group {
   padding: 26px 24px;
-  scroll-margin-top: 90px;
+  scroll-margin-top: 64px; /* its heading lands just under the header */
 }
 
 .cx-menu-group h3 {
@@ -2724,7 +2772,9 @@ body:has(.cx) {
    ========================================================= */
 .cx-prices {
   padding: clamp(80px, 12vw, 180px) 0;
-  scroll-margin-top: 40px;
+  /* A link here lands with the heading just under the header (88px from
+     the top), not a padding's depth below it. */
+  scroll-margin-top: calc(88px - clamp(80px, 12vw, 180px));
 }
 
 .cx-price-cards {
@@ -2819,31 +2869,49 @@ body:has(.cx) {
   color: var(--soft);
 }
 
+/* The real price is always in the flow and sets the box; the counting copy
+   floats over it, so the count can't change the layout. */
 .cx-countup {
-  display: inline-grid;
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.cx-countup > * {
-  grid-area: 1 / 1;
-}
-
-.cx-countup-real {
+.cx-countup[data-on="on"] .cx-countup-real {
   opacity: 0;
 }
 
-/* The counting digits come from the data-live attribute, so they can't be
+/* The counting digits come from data attributes, so they can't be
    selected or copied: only the real price is text. */
 .cx-countup-live {
+  position: absolute;
+  inset: 0;
   user-select: none;
   pointer-events: none;
 }
 
-.cx-countup-live::after {
-  content: attr(data-live);
+.cx-countup-live [data-t]::after {
+  content: attr(data-t);
+}
+
+/* The digits' slot: as wide as the final number (a hidden copy), the
+   counting digits right-aligned in it. */
+.cx-countup-num {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.cx-countup-num > * {
+  grid-area: 1 / 1;
+}
+
+.cx-countup-num > :first-child {
+  visibility: hidden;
 }
 
 @media print {
-  .cx-countup-real {
+  .cx-countup .cx-countup-real,
+  .cx-countup[data-on="on"] .cx-countup-real {
     opacity: 1;
   }
 
@@ -3127,6 +3195,36 @@ body:has(.cx) {
   html:has(.cx),
   body:has(.cx) {
     background: #fff !important;
+  }
+
+  /* The app's root is dark (globals.css), and Chrome paints the page's
+     margins in the root's dark canvas colour with background graphics on. */
+  html:has(.cx) {
+    color-scheme: light;
+  }
+
+  /* The wrapper shared with the other pages (legal.css) is onyx with ivory
+     type: on paper it's white with dark ink, so no black frame prints
+     around the page with background graphics on, and headings coloured
+     from its --text (h1-h3 in legal.css) come out dark too. */
+  .hm:has(.cx) {
+    --bg: #fff;
+    --bg-2: #fff;
+    --text: #15130f;
+    --text-soft: #2e2a23;
+    --text-faint: #4a443a;
+    --gold-light: #6b4f17;
+    min-height: 0;
+    background: #fff !important;
+    color: #15130f;
+    color-scheme: light;
+  }
+
+  .hm .cx h1,
+  .hm .cx h2,
+  .hm .cx h3,
+  .hm .cx h4 {
+    color: var(--ivory);
   }
 
   .cx {

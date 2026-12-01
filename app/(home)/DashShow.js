@@ -15,6 +15,10 @@
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "./motion";
 
+// How long after an auto-advance a new finger still counts as being on the
+// screen before it (ms).
+const GRACE = 300;
+
 export default function DashShow({ screens }) {
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(false);
@@ -23,6 +27,11 @@ export default function DashShow({ screens }) {
   const [canPlay, setCanPlay] = useState(false);
   const root = useRef(null);
   const swipe = useRef(null);
+  // The last auto-advance: when, and the screen it left. A finger that lands
+  // just after one (before the crossfade has really shown the new screen)
+  // swipes from the screen the visitor was looking at, so one swipe is
+  // always one visible step, never two.
+  const advanced = useRef({ t: -1e9, from: 0 });
   const n = screens.length;
   const go = (i) => setAt(((i % n) + n) % n);
 
@@ -42,7 +51,9 @@ export default function DashShow({ screens }) {
   // to a new screen starts its timer over.
   const onDown = (e) => {
     if (e.pointerType === "mouse") return;
-    swipe.current = { x: e.clientX, y: e.clientY, from: at };
+    const a = advanced.current;
+    const from = performance.now() - a.t < GRACE ? a.from : at;
+    swipe.current = { x: e.clientX, y: e.clientY, from };
     setHeld(true);
   };
   const onUp = (e) => {
@@ -134,7 +145,15 @@ export default function DashShow({ screens }) {
             <span className="cx-dash-line">{s.line}</span>
             <span className="cx-dash-bar" aria-hidden="true">
               {/* Remounted per screen so the fill starts over; ending it advances. */}
-              {i === at && <span key={`${s.key}-${at}`} onAnimationEnd={() => go(at + 1)} />}
+              {i === at && (
+                <span
+                  key={`${s.key}-${at}`}
+                  onAnimationEnd={() => {
+                    advanced.current = { t: performance.now(), from: at };
+                    go(at + 1);
+                  }}
+                />
+              )}
             </span>
           </button>
         ))}

@@ -128,6 +128,50 @@ export default function DayRuns({ day, label }) {
       return ok;
     };
 
+    // Pinning makes the section four screens tall, after the page has
+    // loaded. A visitor who arrived on a link to a place below it
+    // (/#menu, /#prices, from another page or a fresh load) was already
+    // scrolled there by the browser or Next, so keep that place where it
+    // was on screen while the layout changes under it, until they scroll
+    // for themselves.
+    let touched = false;
+    const touch = () => {
+      touched = true;
+    };
+    const touchEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
+    touchEvents.forEach((t) => window.addEventListener(t, touch, { passive: true, once: true }));
+    const hashTarget = () => {
+      if (touched || !location.hash) return null;
+      let id = "";
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return null;
+      }
+      const t = id && document.getElementById(id);
+      // Only a place after this section moves when it grows.
+      return t && el.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? t : null;
+    };
+    const keepHash = (change) => {
+      const t = hashTarget();
+      if (!t) return change();
+      const want = t.getBoundingClientRect().top;
+      const out = change();
+      const settle = () => {
+        if (touched) return;
+        const d = t.getBoundingClientRect().top - want;
+        if (Math.abs(d) > 1) window.scrollBy(0, d);
+      };
+      settle();
+      // Once more after the frame, in case the browser's own scroll
+      // anchoring or Next's hash scroll moved it again.
+      requestAnimationFrame(() => {
+        settle();
+        requestAnimationFrame(settle);
+      });
+      return out;
+    };
+
     let raf = 0;
     let last = "rest";
     const frame = () => {
@@ -152,7 +196,7 @@ export default function DayRuns({ day, label }) {
     const refit = () => {
       fitRaf = 0;
       const was = pinnedNow;
-      fit();
+      keepHash(fit);
       // Back to the scroll's phase when it pins; unpinned, it rests.
       if (was !== pinnedNow) {
         last = "rest";
@@ -163,7 +207,7 @@ export default function DayRuns({ day, label }) {
     const onResize = () => {
       if (!fitRaf) fitRaf = requestAnimationFrame(refit);
     };
-    fit();
+    keepHash(fit);
     document.fonts?.ready.then(() => onResize());
 
     const io = new IntersectionObserver(([entry]) => {
@@ -199,6 +243,7 @@ export default function DayRuns({ day, label }) {
       seen.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      touchEvents.forEach((t) => window.removeEventListener(t, touch));
       cancelAnimationFrame(raf);
       cancelAnimationFrame(fitRaf);
       clearTimers();
@@ -364,6 +409,14 @@ export default function DayRuns({ day, label }) {
                           <span className="cx-stack">
                             <span {...layer(on !== "offer", "cx-name")}>{who}</span>
                             <span {...layer(on === "offer", "cx-offer")}>Offered to {to}</span>
+                            {/* Invisible: every name and offer this row could show, so
+                                it's as tall as the longest of them whoever is offered. */}
+                            {WAITLIST.map((n) => (
+                              <span key={n} className="cx-size" aria-hidden="true">
+                                <span className="cx-name">{n}</span>
+                                <span className="cx-offer">Offered to {n}</span>
+                              </span>
+                            ))}
                           </span>
                           <small>{r.service}</small>
                         </span>
