@@ -2591,7 +2591,7 @@ body:has(.cx) {
 
 .cx-menu-group {
   padding: 26px 24px;
-  scroll-margin-top: 64px; /* its heading lands just under the header */
+  scroll-margin-top: 104px; /* clear of the header, even while the card is still rising into place */
 }
 
 .cx-menu-group h3 {

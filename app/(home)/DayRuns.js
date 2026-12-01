@@ -156,6 +156,11 @@ export default function DayRuns({ day, label }) {
       const t = hashTarget();
       if (!t) return change();
       const want = t.getBoundingClientRect().top;
+      // Only hold the target in place once the page has landed on it. Coming
+      // back with Back/Forward it's still far off screen here (the browser
+      // restores the scroll after this), and holding that stale spot would
+      // pull the page away from where it was restored.
+      if (want < -1 || want > window.innerHeight) return change();
       const out = change();
       const settle = () => {
         if (touched) return;

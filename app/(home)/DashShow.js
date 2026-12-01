@@ -53,6 +53,9 @@ export default function DashShow({ screens }) {
     if (e.pointerType === "mouse") return;
     const a = advanced.current;
     const from = performance.now() - a.t < GRACE ? a.from : at;
+    // Undo an advance that landed just before the finger did, so its screen
+    // doesn't fade in under the swipe and back out again.
+    if (from !== at) setAt(from);
     swipe.current = { x: e.clientX, y: e.clientY, from };
     setHeld(true);
   };
