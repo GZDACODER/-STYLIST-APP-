@@ -297,7 +297,7 @@ export default async function TodayPage() {
       <PageHeader
         hero
         mark={Number(today.slice(8))}
-        eyebrow={dateLine.replace(/,? \d+$/, "").replace(", ", " in ")}
+        eyebrow={dateLine.replace(/,? \d+$/, "")}
         title="Today"
         guide="today"
         subtitle={daySummary}

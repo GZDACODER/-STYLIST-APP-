@@ -384,8 +384,8 @@ export default function CalendarView({
               <div key={h.name}>
                 <p className="mc-day-holiday">
                   {closedOn(selected)?.key === h.key ? `Closed – ${h.name}` : h.name}
-                  {h.federal && <span className="muted small-text">. A federal holiday</span>}
-                  {closedOn(selected)?.key === h.key && <span className="muted small-text">. No bookings this day</span>}
+                  {h.federal && <span className="muted small-text">. A federal holiday{closedOn(selected)?.key === h.key ? "" : "."}</span>}
+                  {closedOn(selected)?.key === h.key && <span className="muted small-text">. No bookings this day.</span>}
                 </p>
                 {h.key && events && (
                   <HolidayDayControls

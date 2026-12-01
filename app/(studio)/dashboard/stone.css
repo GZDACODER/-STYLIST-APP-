@@ -467,6 +467,11 @@
   font-weight: 500;
 }
 
+/* The phone More sheet sits on stone, not the charcoal sidebar. */
+.db .sh-sheet .sh-link.active {
+  color: var(--ink);
+}
+
 .db .sh-foot {
   gap: 2px;
   padding: 16px 0 26px;
@@ -1244,9 +1249,11 @@
   padding-left: 0;
 }
 .db .stat-ruled .stat-value {
-  font-size: clamp(1.75rem, 2.7vw, 2.4rem);
+  /* Amounts never break mid-number; the row goes 2 x 2 below 1200px. */
+  font-size: clamp(1.5rem, 1.7vw, 2.2rem);
   line-height: 1.05;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .db .stat-ruled .stat-note {
   font-family: var(--font-display), Georgia, serif;
@@ -1255,7 +1262,7 @@
 .db .stat-ruled a.stat-tile:hover .stat-label {
   color: var(--ink);
 }
-@media (max-width: 767px) {
+@media (max-width: 1199px) {
   .db .stat-row.stat-ruled {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

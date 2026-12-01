@@ -92,7 +92,7 @@ export function ModuleSwitches({ modules, defaults }) {
                 <span className="muted small-text">
                   {" "}
                   {m.note}
-                  {modules[key] !== defaults[key] ? " Your choice." : ""}
+                  {modules[key] !== defaults[key] ? `${/[.!?]$/.test(m.note || "") ? "" : "."} Your choice.` : ""}
                 </span>
               </span>
             </label>

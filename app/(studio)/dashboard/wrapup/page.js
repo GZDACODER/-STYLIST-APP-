@@ -238,8 +238,16 @@ export default async function WrapupPage() {
                   {b.service_name}, {formatPrice(b.price_cents)}
                 </div>
                 <p>
-                  <strong>{outcomeLabel(b.outcome)}.</strong>
-                  {b.owed_cents ? ` ${formatPrice(b.owed_cents)} owed.` : ""}
+                  {b.outcome === "completed_owed" && b.owed_cents ? (
+                    <>
+                      <strong>Balance owed:</strong> {formatPrice(b.owed_cents)}.
+                    </>
+                  ) : (
+                    <>
+                      <strong>{outcomeLabel(b.outcome)}.</strong>
+                      {b.owed_cents ? ` ${formatPrice(b.owed_cents)} owed.` : ""}
+                    </>
+                  )}
                 </p>
                 {b.visit_note && <p className="visit-note-text">{b.visit_note}</p>}
                 {showLook && b.shared_note && <LookEditor bookingId={b.id} note={b.shared_note} example />}

@@ -20,7 +20,8 @@
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "./motion";
 
-const WAITLIST = ["Leah K.", "Imani R.", "Noor A.", "Carmen V.", "Ari S."];
+// More regulars than rows, so someone free is always next in line.
+const WAITLIST = ["Leah K.", "Imani R.", "Noor A.", "Carmen V.", "Ari S.", "Sade O.", "Mira P."];
 const AUTO_ROW = 3; // the 3:30
 const PHASES = ["cancel", "offer", "paid", "remind", "full"];
 const HOLD = { cancel: 1300, offer: 1500, paid: 1400, remind: 1400 };

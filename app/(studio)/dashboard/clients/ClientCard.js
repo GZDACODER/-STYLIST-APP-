@@ -124,7 +124,7 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
             <p className="small-text">
               <strong>Feedback:</strong> <span className="rp-stars">{"★".repeat(Math.round(client.feedback.average))}</span>{" "}
               {client.feedback.average.toFixed(1)} from {client.feedback.count}{" "}
-              {client.feedback.count === 1 ? "visit" : "visits"}
+              {client.feedback.count === 1 ? "visit" : "visits"}.
               {client.feedback.last?.comment && (
                 <>
                   {" "}

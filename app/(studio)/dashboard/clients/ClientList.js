@@ -191,8 +191,7 @@ export default function ClientList({ clients: realClients, standing, nextVisits 
                       <strong>{c.name}</strong>
                     </span>
                   ))}
-                  <span className="muted small-text">
-                    {" "}
+                  <span className="muted small-text" style={{ display: "block" }}>
                     {group.length} cards. {reason}
                   </span>
                 </span>
