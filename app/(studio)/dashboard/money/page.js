@@ -3,6 +3,7 @@
 // Cash App...), balances owed, Stripe payouts and gift cards. Record a
 // payment opens in the slide-over; exports are in the Export menu (step 62 SQL).
 // Payment links (0080 SQL): their own tab, and "Send payment link" on a balance.
+// Refunds (?tab=refunds): paid deposits to refund and ones already refunded.
 import { getUser } from "@/lib/supabase/user";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -25,6 +26,8 @@ import AddPanel from "../shell/AddPanel";
 import SplitMenu from "../shell/SplitMenu";
 import GiftCardsBody from "./GiftCardsBody";
 import PaymentLinksBody from "./PaymentLinksBody";
+import RefundsBody from "./RefundsBody";
+import { isDemo } from "@/lib/demo";
 import { exampleServices } from "@/lib/examples";
 
 const TABS = [
@@ -33,6 +36,7 @@ const TABS = [
   ["links", "Payment links"],
   ["payouts", "Stripe payouts"],
   ["gifts", "Gift cards"],
+  ["refunds", "Refunds"],
 ];
 
 export const metadata = { title: `Money · ${BRAND_NAME}` };
@@ -315,6 +319,7 @@ export default async function MoneyPage({ searchParams }) {
       )}
 
       {tab === "gifts" && <GiftCardsBody />}
+      {tab === "refunds" && <RefundsBody userId={user.id} today={m.today} tz={m.tz} demo={isDemo(user)} />}
       {tab === "links" && (
         <PaymentLinksBody stylist={m.stylist} example={`Balance for ${(exampleServices(await getMyTemplate())[0]?.name || "silk press").toLowerCase()}`} />
       )}

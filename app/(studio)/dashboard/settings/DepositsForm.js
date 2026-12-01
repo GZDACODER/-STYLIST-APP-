@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/money";
 import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT } from "@/lib/plans";
 import SubmitButton from "@/components/SubmitButton";
 import FormMessage from "@/components/FormMessage";
+import Link from "next/link";
 
 // What the client would pay now, matching the database's rule
 // (deposits under Stripe's 50¢ minimum are skipped).
@@ -119,6 +120,9 @@ export default function DepositsForm({ enabled, policy, stripeReady, services })
       <p className="muted small-text">
         Clients see this on your booking page and must agree to it before paying a deposit. We&apos;ve started you
         with a plain one; change it to suit you.
+      </p>
+      <p className="muted small-text">
+        Refund a deposit in <Link href="/dashboard/money?tab=refunds">Money → Refunds</Link>.
       </p>
 
       <SubmitButton pendingText="Saving...">Save deposits</SubmitButton>

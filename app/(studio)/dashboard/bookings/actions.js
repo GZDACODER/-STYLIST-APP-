@@ -8,6 +8,7 @@ import { formatPrice } from "@/lib/money";
 import { emailConfigured } from "@/lib/notify";
 import { runWaitlistSafely } from "@/lib/waitlist";
 import { loadPastBookings } from "@/lib/calendarPast";
+import { DEMO_LOCKED, isDemo } from "@/lib/demo";
 
 export async function cancelBooking(formData) {
   const id = String(formData.get("id") || "");
@@ -44,7 +45,7 @@ export async function cancelBooking(formData) {
   revalidatePath("/dashboard/waitlist");
 }
 
-// "Refund deposit" (Cancelled list, or a booking's details). The booking
+// "Refund deposit" (Cancelled list, a booking's details, or Money → Refunds). The booking
 // itself isn't changed. Returns { success } or { error } for the button.
 export async function refundBookingDeposit(prevState, formData) {
   const id = String(formData.get("id") || "");
@@ -53,6 +54,8 @@ export async function refundBookingDeposit(prevState, formData) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Please log in again." };
+  // The public demo never touches money.
+  if (isDemo(user)) return { error: DEMO_LOCKED };
   if (!paymentsConfigured()) return { error: "Deposits aren't set up on this site, so nothing can be refunded here." };
 
   // Read with the stylist's own login, so it has to be their booking.
@@ -75,6 +78,7 @@ export async function refundBookingDeposit(prevState, formData) {
   revalidatePath("/dashboard/reports");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/today");
+  revalidatePath("/dashboard/money");
   return {
     success: `${formatPrice(booking.deposit_cents)} refunded to ${booking.client_name}. It reaches their card in 5 to 10 business days${
       booking.client_email && emailConfigured() ? ", and they've been emailed" : ""

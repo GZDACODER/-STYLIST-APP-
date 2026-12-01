@@ -33,20 +33,20 @@
   flex: none;
   border-radius: 50%;
   object-fit: cover;
-  background: #e4e1db;
+  background: var(--well);
 }
 .sh-mono {
   display: grid;
   place-items: center;
   font-family: var(--font-display), Georgia, serif;
   font-size: 20px;
-  color: #6e2431;
+  color: var(--gold-text);
 }
 .sh-ok {
-  color: #3d6b45;
+  color: var(--success);
 }
 .sh-warn {
-  color: #9a5b1f;
+  color: var(--warning);
 }
 .sh-nums {
   display: flex;
@@ -59,20 +59,20 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(42, 10, 16, 0.09);
+  border-top: 1px solid rgba(214, 178, 106, 0.16);
 }
 .sh-today li {
   display: flex;
   gap: 12px;
   padding: 7px 0;
-  border-bottom: 1px solid rgba(42, 10, 16, 0.06);
+  border-bottom: 1px solid rgba(214, 178, 106, 0.11);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
 .sh-time {
   flex: none;
   width: 68px;
-  color: #635c59;
+  color: var(--muted);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .sh-link {

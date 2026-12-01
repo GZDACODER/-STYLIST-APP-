@@ -25,14 +25,17 @@ import { JoinShopForm } from "./shop/ShopForms";
 import "./dashboard.css";
 import "./atelier.css";
 import "./shell/shell.css";
+import "./gold.css";
+import GoldFx from "./GoldFx";
 
 // The same serif as the public booking page.
 const display = displayFont;
 
-export const viewport = { themeColor: "#2A0A10" };
+export const viewport = { themeColor: "#060607" };
 
 // The dashboard's frame: a slim black sidebar (a bottom tab bar on phones
-// and iPad portrait) and the page on warm ivory.
+// and iPad portrait) and the page on onyx, in black and liquid gold
+// (gold.css; GoldFx.js adds the pointer light and the gliding nav marker).
 export default async function DashboardLayout({ children }) {
   const supabase = await createClient();
   const user = await getUser();
@@ -162,6 +165,7 @@ export default async function DashboardLayout({ children }) {
     <GuideProvider mode="pro" scope={user.id} initialSeen={isDemo(user) ? null : guidesSeen}>
     <div className={`db ${display.variable}`}>
       {/* The frame: grouped nav, drawer, phone tab bar, quick actions. */}
+      <GoldFx />
       <AppShell businessName={stylist.business_name} slug={stylist.slug} email={user.email} logout={logout} assistant={assistantOn} admin={isAdmin(user)} />
 
       <main className="db-main">

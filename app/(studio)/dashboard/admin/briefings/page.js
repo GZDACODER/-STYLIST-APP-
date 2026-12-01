@@ -42,6 +42,11 @@ export default async function BriefingsPage({ searchParams }) {
         eyebrow="Admin"
         title="Briefings"
         subtitle="Reports from your AI team: Chief of staff (Mondays), Marketing & sales (Tue & Fri), Growth strategist (1st of the month). They draft; nothing is sent or posted without you."
+        actions={
+          <Link href="/dashboard/admin/workflows" className="button small secondary">
+            Workflows and schedules
+          </Link>
+        }
       />
       <nav className="segmented ap-filters" aria-label="Agent">
         {AGENTS.map((a) => (
