@@ -30,7 +30,12 @@ const first = (q, idx = index) => top(q, idx)[0];
 test("everyday words and synonyms find the right page", () => {
   assert.equal(first("refund"), "Refunds");
   assert.equal(first("money back"), "Refunds");
-  assert.equal(first("chargeback"), "Refunds");
+  // Chargebacks are disputes (admin), not refunds.
+  assert.notEqual(first("chargeback"), "Refunds");
+  assert.equal(first("hours of operation"), "Hours & days off");
+  assert.equal(first("sms"), "Notifications");
+  assert.equal(first("password"), "Change password");
+  assert.equal(first("log out"), "Settings");
   assert.equal(first("cancellation policy"), "Deposits");
   assert.equal(first("no-show fee"), "Deposits");
   assert.equal(first("late cancel"), "Deposits");

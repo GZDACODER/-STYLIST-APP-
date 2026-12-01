@@ -3,7 +3,7 @@
 // "Refund deposit": a small secondary button that asks first ("Refund
 // Taura's $20.00 deposit?"), then refunds it on Stripe and says how it went.
 // Used on a booking's details, the Cancelled list and Money → Refunds.
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { refundBookingDeposit } from "./actions";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPrice } from "@/lib/money";
@@ -15,12 +15,27 @@ export default function RefundDepositButton({ id, clientName, depositCents, stil
   const [state, formAction] = useActionState(refundBookingDeposit, null);
   const amount = formatPrice(depositCents);
   const fee = formatPrice(depositFeeCents(depositCents));
+  // After "Keep deposit" closes the question, keyboard focus goes back to
+  // the button that opened it (and to the result line after a refund).
+  const opener = useRef(null);
+  const result = useRef(null);
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (state?.success) result.current?.focus();
+    else if (wasAsking.current && !asking) opener.current?.focus();
+    wasAsking.current = asking;
+  }, [asking, state?.success]);
 
-  if (state?.success) return <p className="message success small-text">{state.success}</p>;
+  if (state?.success)
+    return (
+      <p ref={result} tabIndex={-1} className="message success small-text">
+        {state.success}
+      </p>
+    );
 
   if (!asking) {
     return (
-      <button type="button" className="button small secondary" onClick={() => setAsking(true)}>
+      <button ref={opener} type="button" className="button small secondary" onClick={() => setAsking(true)}>
         Refund deposit
       </button>
     );

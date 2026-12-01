@@ -35,8 +35,11 @@ function readRecent() {
   }
 }
 
-function remember(item) {
+// Only pages and settings are remembered: never a client, booking, review or
+// package (their labels carry clients' names, and a salon device is shared).
+function remember(item, index) {
   if (!item.href?.startsWith("/") || item.share || item.assistant) return;
+  if (!index.some((e) => e.id === item.id && e.href === item.href)) return;
   try {
     const next = [{ href: item.href, label: item.label, where: item.where || "", icon: item.icon || "search" }, ...readRecent().filter((x) => x.href !== item.href)];
     window.localStorage.setItem(RECENT_KEY, JSON.stringify(next.slice(0, 3)));
@@ -146,7 +149,7 @@ export default function QuickSearch({ mode, actions, index, clientsWord = "Clien
   }, [at, isAll]);
 
   const pick = (x) => {
-    remember(x);
+    remember(x, index);
     onGo(x);
   };
   const onKey = (e) => {
