@@ -49,9 +49,8 @@ body:has(.cx) {
   background: #060607;
 }
 
-html:has(.cx) {
-  scroll-behavior: smooth;
-}
+/* In-page links scroll smoothly from SmoothAnchors.js, not CSS
+   scroll-behavior (see there). */
 
 .cx a {
   color: inherit;
@@ -307,6 +306,11 @@ html:has(.cx) {
   .cx[data-fx="on"] .cx-grain {
     animation: cx-grain 0.9s steps(5) infinite;
   }
+
+  /* Held by the hero's pause button. */
+  .cx:has(.cx-hero[data-paused="on"]) .cx-grain {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes cx-grain {
@@ -462,6 +466,14 @@ html:has(.cx) {
   opacity: 1;
 }
 
+/* WebGL lost (GoldShader.js): the canvas goes at once, and the gradient
+   under it is the hero until the context comes back. */
+.cx-hero[data-gl="off"] .cx-shader canvas {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
 .cx-hero-scrim {
   position: absolute;
   inset: 0;
@@ -482,6 +494,36 @@ html:has(.cx) {
   display: grid;
   gap: 24px;
   align-items: center;
+}
+
+/* A soft pool of shadow behind the words, so the gold light can pass
+   right behind them and they still read (4.5:1 and up). Its own layer,
+   under the phone, and wide enough that its edge is never seen. */
+.cx-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.cx-hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -22% -34% -26% -30%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(6, 6, 7, 0.84) 0 64%, rgba(6, 6, 7, 0.5) 82%, rgba(6, 6, 7, 0) 100%);
+}
+
+.cx-hero .cx-stage {
+  z-index: 2;
+}
+
+.cx-hero .cx-small {
+  color: var(--soft);
+}
+
+.cx-hero-sub,
+.cx-hero .cx-small {
+  text-shadow: 0 1px 18px rgba(6, 6, 7, 0.9), 0 0 2px rgba(6, 6, 7, 0.6);
 }
 
 @media (min-width: 980px) {
@@ -510,37 +552,33 @@ html:has(.cx) {
   }
 }
 
-/* Each line rises out of its own mask, then a light sweeps the gold. */
+/* The headline paints at once, in place (it's the page's largest text, so
+   it's what the browser times the load by). The entrance is light: a band
+   of champagne runs across the gold, line by line, straight away, and
+   again every few seconds. */
 .cx-line {
   display: block;
-  overflow: hidden;
   padding: 0.02em 0 0.1em;
   margin-bottom: -0.1em;
 }
 
 .cx-line > span {
   display: inline-block;
-  animation:
-    cx-rise 1.3s var(--ease) both,
-    cx-sweep 9s var(--ease-io) 1.2s infinite;
+  background-position: 0% 50%;
+  animation: cx-sweep 9s var(--ease-io) 0.15s infinite backwards;
 }
 
 .cx-line:nth-child(2) > span {
-  animation-delay: 0.12s, 1.35s;
+  animation-delay: 0.3s;
 }
 
 .cx-line:nth-child(3) > span {
-  animation-delay: 0.24s, 1.5s;
+  animation-delay: 0.45s;
 }
 
-.cx-hero[data-live="off"] .cx-line > span {
+.cx-hero[data-live="off"] .cx-line > span,
+.cx-hero[data-paused="on"] .cx-line > span {
   animation-play-state: paused;
-}
-
-@keyframes cx-rise {
-  from {
-    transform: translate3d(0, 105%, 0);
-  }
 }
 
 @keyframes cx-sweep {
@@ -572,9 +610,97 @@ html:has(.cx) {
 .cx-stage {
   position: relative;
   height: clamp(500px, 120vw, 600px);
-  perspective: 1300px;
   touch-action: pan-y;
   animation: cx-stage-in 1.6s var(--ease) 0.3s both;
+}
+
+/* The phone and its cards (one picture, for screen readers). */
+.cx-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1300px;
+}
+
+/* Pause and play, for the hero's loop and the dashboard's slideshow: a
+   small glass button with a gold glyph (two bars, or a triangle). */
+.cx-motion {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hair-2);
+  background: rgba(14, 14, 16, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--champ);
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.3s ease, border-color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cx-motion:hover,
+.cx-motion:focus-visible,
+.cx-motion[aria-pressed="true"] {
+  opacity: 1;
+  border-color: rgba(246, 231, 191, 0.6);
+}
+
+.cx-motion-icon {
+  position: relative;
+  width: 12px;
+  height: 14px;
+}
+
+/* Pause: two bars. */
+.cx-motion-icon::before,
+.cx-motion-icon::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.cx-motion-icon::before {
+  left: 0;
+}
+
+.cx-motion-icon::after {
+  right: 0;
+}
+
+/* Play: a triangle. */
+.cx-motion-icon.is-play::before {
+  left: 2px;
+  width: 0;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+
+.cx-motion-icon.is-play::after {
+  display: none;
+}
+
+.cx-motion-hero {
+  right: 4px;
+  bottom: 4px;
+}
+
+.cx-stage[data-paused="on"] .cx-float,
+.cx-stage[data-paused="on"] .cx-ping,
+.cx-stage[data-paused="on"] .cx-device-face::after {
+  animation-play-state: paused;
 }
 
 @media (min-width: 980px) {
@@ -1088,25 +1214,40 @@ html:has(.cx) {
   font-size: 0.85em;
 }
 
-/* Where each card floats (relative to the stage), and how deep. */
+/* Where each card floats (relative to the stage), and how deep. They
+   never sit on the phone's working part (the times, Continue, the wallet
+   sheet, the confirmation): on a phone they keep to its edges and its
+   header; with room (iPad, desktop) they sit beside it or over its top. */
 .cx-ping[data-n="0"] { left: -2%; top: 30%; --z: 90px; }
 .cx-ping[data-n="1"] { right: -2%; top: 54%; --z: 130px; }
-.cx-ping[data-n="2"] { left: 0; bottom: 8%; --z: 60px; }
-.cx-ping[data-n="3"] { right: 0; top: 8%; --z: 40px; }
+.cx-ping[data-n="2"] { left: -2%; top: 19%; --z: 60px; }
+.cx-ping[data-n="3"] { right: 0; top: 7%; --z: 40px; }
 
+/* Side by side (desktop, iPad on its side): the phone is 290px wide in the
+   middle of the stage. Three cards up by its header (above the times),
+   and one below-left, ending before the wallet sheet's button begins. */
 @media (min-width: 980px) {
-  .cx-ping[data-n="0"] { left: 2%; }
-  .cx-ping[data-n="1"] { right: -12%; }
-  .cx-ping[data-n="2"] { left: -2%; }
-  .cx-ping[data-n="3"] { right: -8%; }
+  .cx-ping[data-n="0"] { left: calc(50% - 352px); top: 1%; }
+  .cx-ping[data-n="1"] { left: auto; right: -9%; top: 16%; }
+  .cx-ping[data-n="2"] { left: calc(50% - 363px); top: auto; bottom: 0; }
+  .cx-ping[data-n="3"] { right: -9%; top: 0; }
 }
 
-/* One column, but wide (iPad upright): keep the cards near the phone. */
+/* Less room to the right of the stage: keep the right-hand cards on the
+   screen (they come forward in depth, so they look a little wider). */
+@media (min-width: 980px) and (max-width: 1279px) {
+  .cx-ping[data-n="1"],
+  .cx-ping[data-n="3"] { right: 2%; }
+}
+
+/* One column, but wide (iPad upright): the phone is 262px wide, and the
+   cards sit beside it, just over its edge. */
 @media (min-width: 600px) and (max-width: 979px) {
-  .cx-ping[data-n="0"] { left: 12%; }
-  .cx-ping[data-n="1"] { right: 12%; }
-  .cx-ping[data-n="2"] { left: 16%; }
-  .cx-ping[data-n="3"] { right: 14%; }
+  .cx-ping[data-n="0"],
+  .cx-ping[data-n="2"] { left: max(0px, calc(50% - 351px)); right: auto; }
+  .cx-ping[data-n="1"],
+  .cx-ping[data-n="3"] { left: min(calc(100% - 232px), calc(50% + 119px)); right: auto; }
+  .cx-ping[data-n="2"] { top: auto; bottom: 8%; }
 }
 
 @media (max-width: 420px) {
@@ -1131,6 +1272,14 @@ html:has(.cx) {
 
 .cx-run[data-pin="on"] {
   height: 400vh;
+  /* When the pin lets go, the stage scrolls away with an empty band under
+     the book (the stage is a screen tall, the book is centred in it).
+     DayRuns.js measures that band; the next section starts over it. */
+  margin-bottom: calc(var(--run-slack, 0px) * -1);
+}
+
+.cx-run[data-pin="on"] + .cx-sides {
+  padding-top: clamp(56px, 7vw, 112px);
 }
 
 .cx-run-stage {
@@ -1168,11 +1317,52 @@ html:has(.cx) {
   gap: 18px;
 }
 
+/* Pinned on a screen slightly too short for it: scaled to fit (DayRuns.js
+   measures, --fit is 1 when it fits as is). */
+.cx-run[data-pin="on"] .cx-run-grid {
+  transform: scale(var(--fit, 1));
+  transform-origin: 50% 50%;
+}
+
 @media (min-width: 1000px) {
   .cx-run-grid {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
     gap: 56px;
     align-items: center;
+  }
+}
+
+/* A small laptop, or an iPad on its side: give the book the width, and put
+   the waitlist under it, so notes stay on one line. */
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .cx-run-grid {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    gap: 40px;
+  }
+
+  .cx-run .cx-display {
+    font-size: 3.6rem;
+  }
+
+  .cx-run-story {
+    font-size: 1.4rem;
+  }
+}
+
+/* Short and wide (a laptop window, an iPad on its side): a tighter stage. */
+@media (min-width: 1000px) and (max-height: 820px) {
+  .cx-run[data-pin="on"] .cx-run-stage {
+    padding-top: 68px;
+    padding-bottom: 12px;
+  }
+
+  .cx-run[data-pin="on"] .cx-row {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .cx-run[data-pin="on"] .cx-time {
+    font-size: 2.1rem;
   }
 }
 
@@ -1270,6 +1460,13 @@ html:has(.cx) {
     grid-template-columns: minmax(0, 1fr) 200px;
     gap: 48px;
     align-items: center;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1199px) {
+  .cx-run-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 }
 
@@ -1470,6 +1667,10 @@ html:has(.cx) {
     padding-top: 76px;
   }
 
+  .cx-run[data-pin="on"] .cx-run-grid {
+    transform-origin: 50% 0;
+  }
+
   .cx-run[data-pin="on"] .cx-run-hint {
     margin-top: 10px !important;
   }
@@ -1574,7 +1775,8 @@ html:has(.cx) {
   color: var(--champ);
 }
 
-@media (max-width: 719px) {
+/* Under the book (phones, and the 1000-1199 layout): one row. */
+@media (max-width: 719px), (min-width: 1000px) and (max-width: 1199px) {
   .cx-wait {
     display: flex;
     align-items: center;
@@ -1733,6 +1935,17 @@ html:has(.cx) {
   position: relative;
   padding-bottom: 6%;
   touch-action: pan-y;
+}
+
+.cx-motion-dash {
+  left: 0;
+  bottom: 0;
+}
+
+@media (max-width: 699px) {
+  .cx-motion-dash {
+    bottom: -18px;
+  }
 }
 
 .cx-dash-glow {
@@ -2015,12 +2228,11 @@ html:has(.cx) {
   place-items: center;
 }
 
-/* Every small animation only runs while its panel is on screen. */
-.cx-panel:not([data-in="on"]) *,
-.cx-panel:not([data-in="on"]) *::before,
-.cx-panel:not([data-in="on"]) *::after {
-  animation-play-state: paused !important;
-}
+/* Every small animation only runs while its panel is on screen
+   (Atmosphere.js sets data-in). The styles below each one are its finished
+   frame: that's what shows when it isn't playing (off screen, before the
+   page's script, in a full-page screenshot, in print, reduced motion), so
+   a panel is never caught empty. */
 
 /* Calendar filling. */
 .fx-cal {
@@ -2045,7 +2257,7 @@ html:has(.cx) {
   opacity: 0.9;
 }
 
-.cx[data-fx="on"] .fx-cal span::after {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-cal span::after {
   animation: fx-cal 6s var(--ease) var(--d) infinite both;
 }
 
@@ -2088,11 +2300,11 @@ html:has(.cx) {
   transform: translateY(-10em);
 }
 
-.cx[data-fx="on"] .fx-roll-a {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-roll-a {
   animation: fx-roll-a 5s var(--ease) infinite;
 }
 
-.cx[data-fx="on"] .fx-roll-b {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-roll-b {
   animation: fx-roll-b 5s var(--ease) infinite;
 }
 
@@ -2118,7 +2330,7 @@ html:has(.cx) {
   background: var(--gold);
 }
 
-.cx[data-fx="on"] .fx-dep-paid {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-dep-paid {
   animation: fx-pop 5s var(--ease) infinite both;
 }
 
@@ -2157,7 +2369,7 @@ html:has(.cx) {
   opacity: 0;
 }
 
-.cx[data-fx="on"] .fx-wait-bead {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-wait-bead {
   animation: fx-bead 4.8s var(--ease-io) infinite;
 }
 
@@ -2187,7 +2399,7 @@ html:has(.cx) {
   border-color: var(--champ);
 }
 
-.cx[data-fx="on"] .fx-wait-dot:first-of-type {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-wait-dot:first-of-type {
   animation: fx-glow 4.8s ease infinite;
 }
 
@@ -2224,18 +2436,26 @@ html:has(.cx) {
   color: var(--smoke);
 }
 
-.cx[data-fx="on"] .fx-rem-bubble {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-rem-bubble {
   animation: fx-send 4.4s var(--ease) infinite both;
 }
 
-.cx[data-fx="on"] .fx-rem-sent {
-  animation: fx-pop 4.4s var(--ease) infinite both;
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-rem-sent {
+  animation: fx-sent 4.4s var(--ease) infinite both;
 }
 
+/* The bubble is on screen for most of the loop: it flies off and the next
+   one is already arriving (about half a second with nothing there). */
 @keyframes fx-send {
-  0% { opacity: 0; transform: translate3d(-40px, 30px, 0) scale(0.85); }
-  22%, 82% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translate3d(30px, -40px, 0) scale(0.9); }
+  0% { opacity: 0; transform: translate3d(-30px, 22px, 0) scale(0.88); }
+  12%, 90% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: translate3d(24px, -30px, 0) scale(0.92); }
+}
+
+@keyframes fx-sent {
+  0%, 18% { opacity: 0; transform: scale(0.7); }
+  28%, 90% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; }
 }
 
 /* Money curve drawing (a cover slides off it). */
@@ -2257,7 +2477,7 @@ html:has(.cx) {
   transform: translateX(102%);
 }
 
-.cx[data-fx="on"] .fx-money-cover {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-money-cover {
   animation: fx-draw 5s var(--ease-io) infinite;
 }
 
@@ -2298,7 +2518,7 @@ html:has(.cx) {
   font-size: 0.75rem;
 }
 
-.cx[data-fx="on"] .fx-reg span.is-reg {
+.cx[data-fx="on"] .cx-panel[data-in="on"] .fx-reg span.is-reg {
   animation: fx-breathe 3.6s ease-in-out calc(var(--i) * 0.4s) infinite;
 }
 
@@ -2860,6 +3080,13 @@ html:has(.cx) {
   animation: cx-sweep-once 2.4s var(--ease-io) 0.4s both;
 }
 
+/* Focused before it was revealed (Atmosphere.js): shown at once, no fade,
+   so the focus ring is never on something invisible. */
+.cx[data-fx="on"] [data-reveal][data-shown="now"],
+.cx[data-fx="on"] [data-reveal][data-shown="now"] .cx-display {
+  transition: none !important;
+}
+
 @keyframes cx-sweep-once {
   from { background-position: 100% 50%; }
   to { background-position: 0% 50%; }
@@ -2869,10 +3096,6 @@ html:has(.cx) {
    Reduced motion: everything still, everything readable.
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
-  html:has(.cx) {
-    scroll-behavior: auto;
-  }
-
   .cx *,
   .cx *::before,
   .cx *::after {
@@ -2887,5 +3110,425 @@ html:has(.cx) {
 
   .cx-float {
     transform: translateY(-50%) rotateY(-12deg) rotateX(3deg);
+  }
+}
+
+/* =========================================================
+   Print: a clean, readable menu and price list on white. No motion
+   layers, nothing hidden by a reveal, no gold clipped to the letters
+   (backgrounds don't print), the day's book unpinned and full, and the
+   header printed once at the top instead of on every page.
+   ========================================================= */
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  html:has(.cx),
+  body:has(.cx) {
+    background: #fff !important;
+  }
+
+  .cx {
+    --onyx: #fff;
+    --raised: #fff;
+    --raised-2: #fff;
+    --champ: #4f3a10;
+    --gold: #6b4f17;
+    --deep: #6b4f17;
+    --ivory: #15130f;
+    --soft: #2e2a23;
+    --smoke: #4a443a;
+    --hair: rgba(0, 0, 0, 0.16);
+    --hair-2: rgba(0, 0, 0, 0.3);
+    --glass: none;
+    min-height: 0;
+    background: #fff !important;
+    color: var(--ivory);
+    color-scheme: light;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .cx *,
+  .cx *::before,
+  .cx *::after {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  /* The motion layers, the phone and the decorations. */
+  .cx-skip,
+  .cx-progress,
+  .cx-dust,
+  .cx-grain,
+  .cx-glow,
+  .cx-shader,
+  .cx-hero-scrim,
+  .cx-hero-copy::before,
+  .cx-stage,
+  .cx-motion,
+  .cx-marquee,
+  .cx-sheen,
+  .cx-panel-visual,
+  .cx-panel-in::after,
+  .cx-run-stage::before,
+  .cx-run-rail,
+  .cx-run-hint,
+  .cx-thread,
+  .cx-dash-glow,
+  .cx-dash-phone,
+  .cx-dash-bar,
+  .cx-price-card::before,
+  .cx-final::before,
+  .cx-nav-links,
+  .cx-nav-end {
+    display: none !important;
+  }
+
+  /* Gold type as solid dark ink. */
+  .cx-gold-type,
+  .cx-hero-title .cx-line > span {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--ivory) !important;
+  }
+
+  /* Everything a reveal or a mask would hide, shown. */
+  .cx [data-reveal],
+  .cx-panel-in,
+  .cx-price-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cx .cx-display {
+    clip-path: none !important;
+    font-size: 26pt;
+    line-height: 1.05;
+  }
+
+  /* Printed once, at the top. */
+  .cx-nav {
+    position: static !important;
+    border: 0 !important;
+  }
+
+  .cx-nav::before {
+    display: none;
+  }
+
+  .cx-nav-row {
+    min-height: 0;
+    padding-bottom: 4mm;
+  }
+
+  .cx-frame {
+    max-width: none;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .cx-hero,
+  .cx-sides,
+  .cx-menu,
+  .cx-trades,
+  .cx-prices,
+  .cx-faq,
+  .cx-final {
+    min-height: 0 !important;
+    padding: 6mm 0 !important;
+    overflow: visible !important;
+  }
+
+  .cx-hero-grid {
+    display: block;
+  }
+
+  .cx-hero-title {
+    font-size: 30pt;
+    max-width: none;
+  }
+
+  .cx-hero-sub,
+  .cx-lede {
+    font-size: 12pt;
+    max-width: none;
+  }
+
+  .cx-actions {
+    margin: 4mm 0 2mm;
+  }
+
+  .cx-btn {
+    min-height: 0;
+    padding: 2mm 5mm;
+    background: none !important;
+    border: 1px solid var(--hair-2);
+    color: var(--ivory) !important;
+  }
+
+  .cx-head {
+    margin-bottom: 5mm;
+  }
+
+  /* The day: unpinned, in the page, the book full. */
+  .cx-run,
+  .cx-run[data-pin] {
+    height: auto !important;
+    margin: 0 !important;
+  }
+
+  .cx-run-stage,
+  .cx-run[data-pin] .cx-run-stage {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    padding: 6mm 0 !important;
+    overflow: visible !important;
+  }
+
+  .cx-run-grid,
+  .cx-run[data-pin] .cx-run-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4mm;
+    transform: none !important;
+  }
+
+  .cx-run-board {
+    grid-template-columns: minmax(0, 1fr) 46mm;
+    gap: 6mm;
+    align-items: start;
+  }
+
+  .cx-wait-name {
+    white-space: normal;
+  }
+
+  .cx-run-steps,
+  .cx-run[data-pin] .cx-run-steps {
+    display: flex !important;
+  }
+
+  .cx-run-story span:not(.is-on) {
+    display: none;
+  }
+
+  .cx-run-story span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cx-run-steps li {
+    color: var(--ivory);
+    background: none !important;
+  }
+
+  .cx-row {
+    padding-top: 2mm !important;
+    padding-bottom: 2mm !important;
+  }
+
+  .cx-time {
+    font-size: 16pt !important;
+  }
+
+  .cx-glass,
+  .cx-panel-in,
+  .cx-price-in {
+    border: 1px solid var(--hair-2);
+    background: none !important;
+  }
+
+  .cx-wait {
+    display: block !important;
+  }
+
+  .cx-wait ol {
+    flex-direction: column !important;
+  }
+
+  .cx-wait-star {
+    display: inline !important;
+  }
+
+  .cx-wait-tag {
+    display: none !important;
+  }
+
+  /* The dashboard: one screen, smaller. */
+  .cx-dash-stage {
+    padding: 0;
+  }
+
+  .cx-dash-desk {
+    width: 62%;
+  }
+
+  .cx-dash-bezel {
+    background: none;
+    border: 1px solid var(--hair-2);
+  }
+
+  .cx-dash-bezel img {
+    transform: none !important;
+  }
+
+  .cx-dash-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4mm;
+    margin-top: 4mm;
+  }
+
+  .cx-dash-label {
+    font-size: 13pt;
+  }
+
+  /* The menu. */
+  .cx-panels {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+  }
+
+  .cx-panel-in {
+    padding: 4mm;
+  }
+
+  .cx-panel h3 {
+    margin-top: 0;
+    font-size: 13pt;
+  }
+
+  .cx-menu-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm;
+    margin-top: 4mm;
+  }
+
+  .cx-menu-group {
+    padding: 4mm;
+  }
+
+  .cx-menu-group h3 {
+    font-size: 13pt;
+  }
+
+  .cx-menu-group dl > div {
+    flex-direction: column;
+    gap: 0;
+    padding: 1.5mm 0;
+  }
+
+  .cx-menu-group dd {
+    text-align: left;
+  }
+
+  /* Trades: four small menus in a row. */
+  .cx-trade-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5mm;
+    margin-top: 0;
+  }
+
+  .cx-trade-list li:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .cx-trade-shot {
+    max-width: 30mm;
+    padding: 0;
+    background: none;
+    transform: none !important;
+  }
+
+  .cx-trade {
+    font-size: 14pt;
+  }
+
+  /* Prices. */
+  .cx-price-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+
+  .cx-price-card {
+    padding: 0;
+    background: none;
+  }
+
+  .cx-price-in {
+    padding: 5mm;
+  }
+
+  .cx-price,
+  .cx-price-card:not(.is-main) .cx-price {
+    font-size: 26pt;
+    color: var(--ivory);
+  }
+
+  .cx-list th,
+  .cx-list td {
+    padding: 2.5mm 0;
+  }
+
+  .cx-list td {
+    font-size: 12pt;
+  }
+
+  /* Questions, with their answers. */
+  .cx-faq-grid {
+    display: block;
+  }
+
+  .cx-faq summary {
+    padding: 3mm 0 1mm;
+    font-size: 12pt;
+  }
+
+  .cx-faq summary::before,
+  .cx-faq summary::after {
+    display: none;
+  }
+
+  .cx-faq details::details-content {
+    block-size: auto !important;
+    content-visibility: visible !important;
+  }
+
+  .cx-faq-a p {
+    padding: 0 0 3mm;
+  }
+
+  .cx-final .cx-display {
+    font-size: 24pt;
+  }
+
+  .cx-foot {
+    padding: 5mm 0 0;
+  }
+
+  .cx-foot-mark {
+    font-size: 28pt;
+  }
+
+  .cx-panel,
+  .cx-price-card,
+  .cx-menu-group,
+  .cx-day,
+  .cx-dash-stage,
+  .cx-faq details,
+  .cx-trade-list li,
+  .cx-list tr,
+  .cx-head {
+    break-inside: avoid;
+  }
+
+  .cx h2,
+  .cx h3 {
+    break-after: avoid;
   }
 }

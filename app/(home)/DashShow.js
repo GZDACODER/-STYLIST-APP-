@@ -8,14 +8,19 @@
 //
 // The gold line is a CSS animation; when it ends, the next screen comes up.
 // So the timing lives in CSS: it pauses (animation-play-state) while the
-// showcase is off screen or a pointer rests on it, and doesn't run at all
-// with reduced motion. Without JavaScript the first screen shows, and every
-// screen's line is still in the page.
+// showcase is off screen, a pointer rests on it, a finger is down on it or
+// the pause button is pressed, and doesn't run at all with reduced motion.
+// Without JavaScript the first screen shows, and every screen's line is
+// still in the page.
 import { useEffect, useRef, useState } from "react";
+import { reducedMotion } from "./motion";
 
 export default function DashShow({ screens }) {
   const [at, setAt] = useState(0);
   const [run, setRun] = useState(false);
+  const [held, setHeld] = useState(false); // a finger is down on the screens
+  const [paused, setPaused] = useState(false); // the pause button
+  const [canPlay, setCanPlay] = useState(false);
   const root = useRef(null);
   const swipe = useRef(null);
   const n = screens.length;
@@ -25,31 +30,44 @@ export default function DashShow({ screens }) {
   useEffect(() => {
     const el = root.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
+    // Nothing advances by itself with reduced motion, so no pause button.
+    setCanPlay(!reducedMotion());
     const io = new IntersectionObserver(([e]) => setRun(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  // A swipe is one step from the screen it started on: the timer holds
+  // while the finger is down (so it can't advance mid-gesture), and moving
+  // to a new screen starts its timer over.
   const onDown = (e) => {
     if (e.pointerType === "mouse") return;
-    swipe.current = { x: e.clientX, y: e.clientY };
+    swipe.current = { x: e.clientX, y: e.clientY, from: at };
+    setHeld(true);
   };
   const onUp = (e) => {
     const s = swipe.current;
     swipe.current = null;
+    setHeld(false);
     if (!s) return;
     const dx = e.clientX - s.x;
     const dy = e.clientY - s.y;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) go(at + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) go(s.from + (dx < 0 ? 1 : -1));
+  };
+  const onCancel = () => {
+    swipe.current = null;
+    setHeld(false);
   };
 
+  const live = run && !held && !paused;
+
   return (
-    <div className="cx-dash" ref={root} data-run={run ? "on" : "off"}>
+    <div className="cx-dash" ref={root} data-run={live ? "on" : "off"}>
       <div
         className="cx-dash-stage"
         onPointerDown={onDown}
         onPointerUp={onUp}
-        onPointerCancel={() => (swipe.current = null)}
+        onPointerCancel={onCancel}
         data-reveal
       >
         <div className="cx-dash-glow" aria-hidden="true" />
@@ -87,6 +105,20 @@ export default function DashShow({ screens }) {
             ))}
           </div>
         </div>
+        {canPlay && (
+          <button
+            type="button"
+            className="cx-motion cx-motion-dash"
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            aria-label="Pause the slideshow"
+            title={paused ? "Play the slideshow" : "Pause the slideshow"}
+          >
+            <span className={paused ? "cx-motion-icon is-play" : "cx-motion-icon"} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <div className="cx-dash-tabs" role="group" aria-label="Dashboard screens">

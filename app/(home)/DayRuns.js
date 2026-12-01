@@ -15,6 +15,12 @@
 // the phase only when it changes. CSS transitions do the rest. The listener
 // is only attached while the section is near the screen.
 //
+// It only pins when the whole stage fits the screen: the stage is measured
+// against the screen's height (with the pinned layout), and scaled down a
+// little if it's slightly too tall. If it would have to shrink more than
+// that (a phone on its side, a short laptop window), it isn't pinned: it
+// sits in the page and the afternoon plays by itself once it's in view.
+//
 // Without JavaScript the full book renders, unpinned, with the steps listed.
 // With reduced motion it isn't pinned either, and a tap goes straight to the
 // filled slot.
@@ -23,6 +29,9 @@ import { reducedMotion } from "./motion";
 
 const WAITLIST = ["Leah K.", "Imani R.", "Noor A.", "Carmen V."];
 const SCROLL_ROW = 3; // the 3:30
+// The most the pinned stage may be scaled down to fit a short screen.
+// Below this the type gets too small to read, so it plays unpinned.
+const MIN_FIT = 0.8;
 
 // Phases in order, and where each starts along the scroll (0..1).
 const PHASES = ["rest", "cancel", "offer", "paid", "remind", "full"];
@@ -46,7 +55,8 @@ const story = (phase, row, to) => {
     case "paid":
       return `${to} takes it. Deposit paid, $${row.deposit}.`;
     case "remind":
-      return `The reminder goes out to ${to}.`;
+      // "Leah K." already ends the sentence: no second full stop.
+      return `The reminder goes out to ${to.replace(/\.$/, "")}.`;
     case "full":
       return "The book is full again.";
     default:
@@ -75,25 +85,54 @@ export default function DayRuns({ day, label }) {
   const turn = useRef(1);
   const tapRef = useRef(null);
   tapRef.current = tap;
+  const playRef = useRef(null);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
 
-  // ----- Scroll drives the phase -----
+  // ----- Pinned if it fits; then scroll drives the phase -----
   useEffect(() => {
     setReady(true);
     const el = section.current;
     if (!el || reducedMotion() || typeof IntersectionObserver === "undefined") return clearTimers;
-    // Too short a screen to pin a whole book (a phone on its side): leave it.
-    const tallEnough = () => window.innerHeight >= 560;
-    setPinned(tallEnough());
+    const stage = el.querySelector(".cx-run-stage");
+    const grid = el.querySelector(".cx-run-grid");
+    const boardEl = board.current;
+    let pinnedNow = false;
+
+    // Measure the stage's content with the pinned layout applied (it's
+    // tighter than the unpinned one), against the room the pinned stage
+    // has. Only on load, resize and once the fonts are in, never on scroll.
+    const fit = () => {
+      const was = el.dataset.pin;
+      el.dataset.pin = "on";
+      const cs = getComputedStyle(stage);
+      const room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      const need = grid.offsetHeight; // layout height: the scale doesn't change it
+      const s = need > 0 ? Math.min(1, room / need) : 1;
+      const ok = s >= MIN_FIT;
+      grid.style.setProperty("--fit", ok ? s.toFixed(3) : "1");
+      if (ok) {
+        // The empty band under the book once the pin lets go; the section
+        // pulls the next one up over it (house.css), so no big gap.
+        const slack = stage.getBoundingClientRect().bottom - grid.getBoundingClientRect().bottom;
+        el.style.setProperty("--run-slack", `${Math.max(0, Math.round(slack))}px`);
+      } else {
+        el.dataset.pin = was;
+        el.style.removeProperty("--run-slack");
+      }
+      pinnedNow = ok;
+      setPinned(ok);
+      return ok;
+    };
 
     let raf = 0;
     let last = "rest";
     const frame = () => {
       raf = 0;
+      if (!pinnedNow) return;
       const box = el.getBoundingClientRect();
       const run = box.height - window.innerHeight;
       const p = run > 0 ? Math.min(1, Math.max(0, -box.top / run)) : 0;
@@ -109,10 +148,24 @@ export default function DayRuns({ day, label }) {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
-    const onResize = () => {
-      setPinned(tallEnough());
+    let fitRaf = 0;
+    const refit = () => {
+      fitRaf = 0;
+      const was = pinnedNow;
+      fit();
+      // Back to the scroll's phase when it pins; unpinned, it rests.
+      if (was !== pinnedNow) {
+        last = "rest";
+        setScrollPhase("rest");
+      }
       onScroll();
     };
+    const onResize = () => {
+      if (!fitRaf) fitRaf = requestAnimationFrame(refit);
+    };
+    fit();
+    document.fonts?.ready.then(() => onResize());
+
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         window.addEventListener("scroll", onScroll, { passive: true });
@@ -122,12 +175,32 @@ export default function DayRuns({ day, label }) {
       }
     });
     io.observe(el);
+
+    // Unpinned: the afternoon plays on the 3:30 by itself each time the book
+    // comes properly into view (a tap still plays any row).
+    let played = false;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          played = false;
+          return;
+        }
+        if (pinnedNow || played || tapRef.current?.playing) return;
+        played = true;
+        playRef.current?.(SCROLL_ROW);
+      },
+      { threshold: 0.5 }
+    );
+    if (boardEl) seen.observe(boardEl);
+
     window.addEventListener("resize", onResize);
     return () => {
       io.disconnect();
+      seen.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(fitRaf);
       clearTimers();
     };
   }, []);
@@ -156,6 +229,7 @@ export default function DayRuns({ day, label }) {
       at += TAP_HOLD[n + 1];
     });
   };
+  playRef.current = play;
 
   const index = tap ? tap.index : SCROLL_ROW;
   const phase = tap ? tap.phase : scrollPhase;
@@ -173,31 +247,42 @@ export default function DayRuns({ day, label }) {
     const measure = () => {
       const row = host.querySelector(`[data-row="${index}"]`);
       const head = host.querySelector(".cx-wait-first");
-      if (!row || !head) return;
+      const bookEl = host.querySelector(".cx-day");
+      if (!row || !head || !bookEl) return;
+      // In the board's own (unscaled) units: the pinned stage may be scaled
+      // to fit a short screen, and the SVG is drawn inside that scale.
       const b = host.getBoundingClientRect();
-      const r = row.getBoundingClientRect();
-      const h = head.getBoundingClientRect();
-      const side = h.left > r.right - 40; // waitlist beside the book, or below it
+      const k = b.width / (host.offsetWidth || b.width) || 1;
+      const at = (el) => {
+        const x = el.getBoundingClientRect();
+        return { l: (x.left - b.left) / k, r: (x.right - b.left) / k, t: (x.top - b.top) / k, h: x.height / k, w: x.width / k };
+      };
+      const r = at(row);
+      const h = at(head);
+      const book = at(bookEl);
+      const side = h.l > r.r - 40; // waitlist beside the book, or below it
       let d;
       if (side) {
-        const x1 = r.right - b.left - 8;
-        const y1 = r.top + r.height / 2 - b.top;
-        const x2 = h.left - b.left + 6;
-        const y2 = h.top + h.height / 2 - b.top;
+        // From the book's edge (clear of the row's words) across the gap.
+        const x1 = book.r - 1;
+        const y1 = r.t + r.h / 2;
+        const x2 = h.l + 6;
+        const y2 = h.t + h.h / 2;
         const mx = (x1 + x2) / 2;
         d = `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`;
       } else {
-        // Stacked: down the book's empty right edge, along the gap above
-        // the waitlist, then into the regular at its head.
-        const x = b.width - 12;
-        const y1 = r.top + r.height / 2 - b.top;
-        const panel = head.closest(".cx-wait").getBoundingClientRect();
-        const g = panel.top - b.top - 9;
-        const cx = h.left + h.width / 2 - b.left;
-        const y2 = h.top - b.top + 2;
-        d = `M${x - 30} ${y1} Q${x} ${y1} ${x} ${y1 + 26} L${x} ${g - 10} Q${x} ${g} ${x - 10} ${g} L${cx + 10} ${g} Q${cx} ${g} ${cx} ${g + 10} L${cx} ${y2}`;
+        // Stacked: down the book's right edge (in its padding, clear of the
+        // row's words), along the gap above the waitlist, then into the
+        // regular at its head.
+        const x = book.r - 5;
+        const y1 = r.t + r.h / 2;
+        const panel = at(head.closest(".cx-wait"));
+        const g = panel.t - 9;
+        const cx = h.l + h.w / 2;
+        const y2 = h.t + 2;
+        d = `M${x} ${y1} L${x} ${g - 10} Q${x} ${g} ${x - 10} ${g} L${cx + 10} ${g} Q${cx} ${g} ${cx} ${g + 10} L${cx} ${y2}`;
       }
-      setThread({ d, w: b.width, h: b.height });
+      setThread({ d, w: host.offsetWidth, h: host.offsetHeight });
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
@@ -268,6 +353,9 @@ export default function DayRuns({ day, label }) {
                     className: `cx-layer${extra ? ` ${extra}` : ""}${shown ? " is-on" : ""}`,
                     "aria-hidden": shown ? undefined : "true",
                   });
+                  // Every row carries all of its lines, stacked in one cell
+                  // and faded in and out, so a row is always as tall as its
+                  // longest line and never jumps when the words change.
                   return (
                     <li key={r.time} style={{ "--i": i }}>
                       <Row className={cls} data-row={i} {...press}>
@@ -275,21 +363,17 @@ export default function DayRuns({ day, label }) {
                         <span className="cx-who">
                           <span className="cx-stack">
                             <span {...layer(on !== "offer", "cx-name")}>{who}</span>
-                            {on && <span {...layer(on === "offer", "cx-offer")}>Offered to {to}</span>}
+                            <span {...layer(on === "offer", "cx-offer")}>Offered to {to}</span>
                           </span>
                           <small>{r.service}</small>
                         </span>
                         <span className="cx-stack cx-note">
                           <span {...layer(!on)}>{r.note}</span>
-                          {on && (
-                            <>
-                              <span {...layer(on === "cancel")}>Cancelled just now</span>
-                              <span {...layer(on === "offer")}>A regular, first in line</span>
-                              <span {...layer(on === "paid")}>Deposit paid, ${r.deposit}</span>
-                              <span {...layer(on === "remind")}>Reminder sent</span>
-                              <span {...layer(on === "full")}>Filled from the waitlist</span>
-                            </>
-                          )}
+                          <span {...layer(on === "cancel")}>Cancelled just now</span>
+                          <span {...layer(on === "offer")}>A regular, first in line</span>
+                          <span {...layer(on === "paid")}>Deposit paid, ${r.deposit}</span>
+                          <span {...layer(on === "remind")}>Reminder sent</span>
+                          <span {...layer(on === "full")}>Filled from the waitlist</span>
                         </span>
                         {ready && !on && <span className="visually-hidden">Cancel this one and watch it fill</span>}
                       </Row>
@@ -299,7 +383,7 @@ export default function DayRuns({ day, label }) {
               </ol>
             </figure>
 
-            <aside className="cx-wait cx-glass" aria-label="Your waitlist, regulars first">
+            <div className="cx-wait cx-glass" role="group" aria-label="Your waitlist, regulars first">
               <p className="cx-wait-title">Waitlist</p>
               <ol>
                 {[to, ...WAITLIST.filter((n) => n !== to)].slice(0, 3).map((name, i) => (
@@ -312,7 +396,7 @@ export default function DayRuns({ day, label }) {
                   </li>
                 ))}
               </ol>
-            </aside>
+            </div>
 
             {/* The gold thread of light, drawn between the two. */}
             {thread && (

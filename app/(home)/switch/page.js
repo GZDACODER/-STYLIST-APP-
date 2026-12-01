@@ -166,10 +166,10 @@ export default async function SwitchPage() {
             {BRAND_NAME}
           </Link>
           <nav className="hm-nav-links" aria-label="Main">
-            <Link href="/#features" className="hm-hide-phone">
+            <Link href="/#menu" className="hm-hide-phone">
               Features
             </Link>
-            <Link href="/#pricing" className="hm-hide-phone">
+            <Link href="/#prices" className="hm-hide-phone">
               Pricing
             </Link>
             {user ? (
@@ -232,7 +232,7 @@ export default async function SwitchPage() {
             ))}
           </ul>
           <p className="hm-fine hm-sw-more">
-            <Link href="/#features">See every feature</Link>
+            <Link href="/#menu">See every feature</Link>
           </p>
         </section>
 

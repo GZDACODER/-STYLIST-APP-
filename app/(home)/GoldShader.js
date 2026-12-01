@@ -8,9 +8,11 @@
 // Kept cheap on purpose:
 // - drawn at reduced resolution (DPR capped at 1.5 on desktop, 1 on phones),
 //   and scaled down further if frames start taking too long;
-// - one rAF loop, stopped while the hero is off screen or the tab is hidden;
+// - one rAF loop, stopped while the hero is off screen, the tab is hidden
+//   or the visitor pressed the hero's pause button;
 // - with reduced motion, one still frame and no loop;
-// - no WebGL at all: the CSS gradient under the canvas is the hero.
+// - no WebGL at all, or the context lost: the CSS gradient under the canvas
+//   is the hero until (if) the context comes back.
 import { useEffect, useRef } from "react";
 import { reducedMotion } from "./motion";
 
@@ -103,36 +105,46 @@ export default function GoldShader() {
       return;
     }
 
-    // ----- Program -----
-    const shader = (type, src) => {
-      const s = gl.createShader(type);
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
-    };
-    const vs = shader(gl.VERTEX_SHADER, VERT);
-    const fs = shader(gl.FRAGMENT_SHADER, FRAG);
-    const prog = gl.createProgram();
-    if (vs && fs) {
+    const calm = reducedMotion();
+
+    // ----- Program, buffer and uniforms -----
+    // Built once, and again if the GPU drops the context and gives it back
+    // (a phone under memory pressure, a driver reset): everything made from
+    // the old context is gone by then.
+    let uRes, uTime, uLight, uFocus;
+    const build = () => {
+      const shader = (type, src) => {
+        const s = gl.createShader(type);
+        if (!s) return null;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = shader(gl.VERTEX_SHADER, VERT);
+      const fs = shader(gl.FRAGMENT_SHADER, FRAG);
+      const prog = gl.createProgram();
+      if (!vs || !fs || !prog) return false;
       gl.attachShader(prog, vs);
       gl.attachShader(prog, fs);
       gl.linkProgram(prog);
-    }
-    if (!vs || !fs || !gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      uRes = gl.getUniformLocation(prog, "uRes");
+      uTime = gl.getUniformLocation(prog, "uTime");
+      uLight = gl.getUniformLocation(prog, "uLight");
+      uFocus = gl.getUniformLocation(prog, "uFocus");
+      return true;
+    };
+    if (!build()) {
       hero.dataset.gl = "off";
       return;
     }
-    gl.useProgram(prog);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const aPos = gl.getAttribLocation(prog, "aPos");
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-    const uRes = gl.getUniformLocation(prog, "uRes");
-    const uTime = gl.getUniformLocation(prog, "uTime");
-    const uLight = gl.getUniformLocation(prog, "uLight");
-    const uFocus = gl.getUniformLocation(prog, "uFocus");
 
     // ----- Size: capped DPR, times a scale that drops if frames run long -----
     const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
@@ -140,7 +152,9 @@ export default function GoldShader() {
     let scale = phone ? 0.6 : 0.8;
     const MIN_SCALE = 0.32;
     let wide = true;
+    let lost = false;
     const resize = () => {
+      if (lost) return;
       const r = Math.min(window.devicePixelRatio || 1, dprCap) * scale;
       const w = Math.max(1, Math.round(hero.clientWidth * r));
       const h = Math.max(1, Math.round(hero.clientHeight * r));
@@ -179,6 +193,7 @@ export default function GoldShader() {
     hero.addEventListener("touchmove", onTouch, { passive: true });
 
     const draw = (now) => {
+      if (lost) return;
       const t = now / 1000;
       if (now - lastInput > 2500) {
         // A slow figure of eight across the gold.
@@ -192,25 +207,15 @@ export default function GoldShader() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    // Reduced motion: one still frame, then nothing.
-    if (reducedMotion()) {
-      draw(12000);
-      hero.dataset.gl = "still";
-      const onResize = () => {
-        resize();
-        draw(12000);
-      };
-      window.addEventListener("resize", onResize);
-      return () => window.removeEventListener("resize", onResize);
-    }
-    hero.dataset.gl = "on";
-
-    // ----- Loop, paused off screen / hidden, with a frame-time governor -----
+    // ----- Loop, paused off screen / hidden / by the visitor, with a
+    // frame-time governor -----
     let raf = 0;
     let visible = true;
+    let held = hero.dataset.paused === "on"; // the hero's pause button
     let prev = 0;
     let slow = 0;
     let sampled = 0;
+    let lastNow = 12000;
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       if (prev) {
@@ -228,44 +233,100 @@ export default function GoldShader() {
         }
       }
       prev = now;
+      lastNow = now;
       draw(now);
     };
+    // The loop alone; the headline's light (data-live) follows visibility.
+    const halt = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
     const start = () => {
-      if (!raf && visible && !document.hidden) {
+      if (!calm && !raf && !lost && !held && visible && !document.hidden) {
         prev = 0;
         raf = requestAnimationFrame(loop);
       }
       hero.dataset.live = "on";
     };
     const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
+      halt();
       hero.dataset.live = "off";
     };
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      visible ? start() : stop();
-    });
-    io.observe(hero);
-    const onVis = () => (document.hidden ? stop() : start());
-    document.addEventListener("visibilitychange", onVis);
+    // Reduced motion, or paused: one still frame, redrawn after a resize.
+    const still = () => {
+      resize();
+      draw(calm ? 12000 : lastNow);
+    };
+
+    // ----- Context lost, and given back -----
+    // Lost: stop drawing and let the CSS gradient under the canvas be the
+    // hero (data-gl="off" hides the canvas), so it never goes blank or white.
+    // Restored: rebuild everything the old context held, then carry on.
+    const onLost = (e) => {
+      e.preventDefault(); // tells the browser we want the context back
+      lost = true;
+      halt();
+      hero.dataset.gl = "off";
+    };
+    const onRestored = () => {
+      lost = false;
+      if (!build()) {
+        lost = true;
+        return;
+      }
+      canvas.width = 0; // so resize() sets the size and uniforms again
+      hero.dataset.gl = calm ? "still" : "on";
+      if (calm || held) still();
+      else start();
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
+    // The hero's pause button (HeroPhone.js) holds the light where it is.
+    const onPause = (e) => {
+      held = !!e.detail?.paused;
+      if (held) halt();
+      else start();
+    };
+    hero.addEventListener("cx-pause", onPause);
+
     let resizeRaf = 0;
     const onResize = () => {
       cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(resize);
+      resizeRaf = requestAnimationFrame(() => (calm || held ? still() : resize()));
     };
     window.addEventListener("resize", onResize);
-    start();
+
+    let io = null;
+    const onVis = () => (document.hidden ? stop() : start());
+    if (calm) {
+      draw(12000);
+      hero.dataset.gl = "still";
+    } else {
+      hero.dataset.gl = "on";
+      io = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        visible ? start() : stop();
+      });
+      io.observe(hero);
+      document.addEventListener("visibilitychange", onVis);
+      if (held) still();
+      start();
+    }
 
     return () => {
       stop();
-      io.disconnect();
+      io?.disconnect();
+      cancelAnimationFrame(resizeRaf);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", onResize);
       hero.removeEventListener("pointermove", onPointer);
       hero.removeEventListener("pointerdown", onPointer);
       hero.removeEventListener("touchstart", onTouch);
       hero.removeEventListener("touchmove", onTouch);
+      hero.removeEventListener("cx-pause", onPause);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);

@@ -6,7 +6,8 @@
 // - reveals: [data-reveal] elements get data-shown the first time they come
 //   on screen (the CSS draws the mask wipe and light sweep). Hidden states
 //   only apply once this has run (data-fx on .cx), and anything already on
-//   screen is marked shown first, so nothing waits on JavaScript;
+//   screen is marked shown first, so nothing waits on JavaScript; and
+//   anything that takes keyboard focus is shown at once;
 // - [data-live] elements get data-in while on screen, so their CSS
 //   animations only run when they can be seen;
 // - one scroll frame: the gold progress line, the header turning to glass,
@@ -55,6 +56,20 @@ export default function Atmosphere() {
       );
       reveals.forEach((el) => "shown" in el.dataset || io.observe(el));
       cleanups.push(() => io.disconnect());
+
+      // Keyboard focus never lands on something hidden or half faded:
+      // whatever holds the focused element is shown at once, with no fade
+      // (data-shown="now", house.css).
+      const onFocus = (e) => {
+        for (let el = e.target.closest?.("[data-reveal]"); el; el = el.parentElement?.closest("[data-reveal]")) {
+          // Not yet shown, or still fading in: finish it now.
+          if (el.dataset.shown === "now") continue;
+          el.dataset.shown = "now";
+          io.unobserve(el);
+        }
+      };
+      root.addEventListener("focusin", onFocus);
+      cleanups.push(() => root.removeEventListener("focusin", onFocus));
 
       // ----- Live animations, only while seen -----
       const live = new IntersectionObserver((entries) => {
@@ -307,13 +322,21 @@ export default function Atmosphere() {
         cancelAnimationFrame(f);
         f = 0;
       };
-      const onVis = () => (document.hidden ? stop() : start());
+      // The hero's pause button (HeroPhone.js) holds the dust too.
+      let held = false;
+      const onVis = () => (document.hidden || held ? stop() : start());
+      const onPause = (e) => {
+        held = !!e.detail?.paused;
+        onVis();
+      };
       document.addEventListener("visibilitychange", onVis);
+      root.addEventListener("cx-pause", onPause);
       window.addEventListener("resize", size, { passive: true });
       start();
       cleanups.push(() => {
         stop();
         document.removeEventListener("visibilitychange", onVis);
+        root.removeEventListener("cx-pause", onPause);
         window.removeEventListener("resize", size);
       });
     }

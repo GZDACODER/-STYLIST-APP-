@@ -30,8 +30,11 @@
   overflow-x: clip;
 }
 
-html:has(.hm) {
-  scroll-behavior: smooth;
+/* No scroll-behavior: smooth on <html>: in-page links scroll smoothly from
+   SmoothAnchors.js instead, which also moves focus to where they land (a
+   section, so no ring around it). */
+.hm [tabindex="-1"]:focus {
+  outline: none;
 }
 
 /* The gold glow on a fixed, screen-sized layer (cheap to paint), not the
@@ -45,12 +48,6 @@ html:has(.hm) {
   background:
     radial-gradient(90vmax 65vmax at 88% -8%, rgba(214, 178, 106, 0.12), transparent 62%),
     radial-gradient(75vmax 60vmax at -12% 75%, rgba(140, 106, 44, 0.12), transparent 60%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html:has(.hm) {
-    scroll-behavior: auto;
-  }
 }
 
 body:has(.hm) {

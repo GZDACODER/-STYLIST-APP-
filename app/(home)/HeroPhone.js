@@ -9,7 +9,8 @@
 // (vertical drags still scroll the page). Left alone it sways a little by
 // itself (CSS). The loop stops while the phone is off screen or the tab is
 // hidden, and never runs with reduced motion: the server renders the
-// finished booking, and that is what shows.
+// finished booking, and that is what shows. A small pause button (shown
+// once the loop can play) holds the whole hero still.
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "./motion";
 
@@ -27,7 +28,8 @@ const PICK = "3:30";
 // The pro's side of the same afternoon.
 const NOTES = [
   ["Deposit paid", "$50, Knotless braids"],
-  ["3:30 filled from your waitlist", "Leah K. took it"],
+  // Not the 3:30: that's the time the client on the phone is booking.
+  ["11:30 filled from your waitlist", "Leah K. took it"],
   ["Reminder sent to Maya", "For tomorrow, 10:00"],
   ["Dre rebooked for 2 weeks out", "Taper and beard"],
 ];
@@ -38,18 +40,24 @@ export default function HeroPhone() {
   // Server and no-JS: the finished booking, the first two notes showing.
   const [step, setStep] = useState("done");
   const [note, setNote] = useState(1); // the newest card showing
+  // The pause button (WCAG 2.2.2): only once the loop can play at all.
+  const [canPlay, setCanPlay] = useState(false);
+  const [paused, setPaused] = useState(false);
   const stage = useRef(null);
   const tilt = useRef(null);
+  const control = useRef(null); // { run, pause } from the loop below
 
   // ----- The booking loop and the notes, only while on screen -----
   useEffect(() => {
     const el = stage.current;
     if (!el || reducedMotion() || typeof IntersectionObserver === "undefined") return;
+    setCanPlay(true);
     let beat = 0;
     let beatTimer = 0;
     let noteTimer = 0;
     let running = false;
     let onScreen = false;
+    let held = false;
 
     const nextBeat = () => {
       beat = (beat + 1) % BEATS.length;
@@ -57,7 +65,7 @@ export default function HeroPhone() {
       beatTimer = setTimeout(nextBeat, BEATS[beat][1]);
     };
     const run = () => {
-      if (running || !onScreen || document.hidden) return;
+      if (running || held || !onScreen || document.hidden) return;
       running = true;
       setStep(BEATS[beat][0]);
       beatTimer = setTimeout(nextBeat, BEATS[beat][1]);
@@ -67,6 +75,12 @@ export default function HeroPhone() {
       running = false;
       clearTimeout(beatTimer);
       clearInterval(noteTimer);
+    };
+    control.current = {
+      hold: (on) => {
+        held = on;
+        on ? pause() : run();
+      },
     };
 
     beat = 0;
@@ -79,10 +93,26 @@ export default function HeroPhone() {
     document.addEventListener("visibilitychange", onVis);
     return () => {
       pause();
+      control.current = null;
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
+
+  // Pause or play the hero: the booking loop, the cards, the phone's sway,
+  // the headline's light and the gold (GoldShader.js listens on the hero),
+  // and the page's dust and grain with them.
+  const toggle = () => {
+    const next = !paused;
+    setPaused(next);
+    control.current?.hold(next);
+    const hero = stage.current?.closest(".cx-hero");
+    if (hero) {
+      hero.dataset.paused = next ? "on" : "off";
+      // Bubbles up to .cx too, where Atmosphere.js holds the gold dust.
+      hero.dispatchEvent(new CustomEvent("cx-pause", { bubbles: true, detail: { paused: next } }));
+    }
+  };
 
   // ----- Tilt: toward a mouse, or with a dragged finger -----
   useEffect(() => {
@@ -162,13 +192,13 @@ export default function HeroPhone() {
   const sheet = step === "pay" || step === "paid";
 
   return (
-    <div
-      className="cx-stage"
-      ref={stage}
-      role="img"
-      aria-label="A client books the 3:30 on her phone, pays a $50 deposit and is confirmed. On your side: deposit paid, the 3:30 filled from your waitlist, a reminder sent to Maya, and Dre rebooked for two weeks out."
-    >
+    <div className="cx-stage" ref={stage} data-paused={paused ? "on" : undefined}>
       <div className="cx-stage-glow" aria-hidden="true" />
+      <div
+        className="cx-scene"
+        role="img"
+        aria-label="A client books the 3:30 on her phone, pays a $50 deposit and is confirmed. On your side: deposit paid, the 11:30 filled from your waitlist, a reminder sent to Maya, and Dre rebooked for two weeks out."
+      >
       <div className="cx-tilt" ref={tilt} aria-hidden="true">
         <div className="cx-float">
           <div className="cx-device" data-step={step}>
@@ -256,6 +286,19 @@ export default function HeroPhone() {
           })}
         </ul>
       </div>
+      </div>
+      {canPlay && (
+        <button
+          type="button"
+          className="cx-motion cx-motion-hero"
+          onClick={toggle}
+          aria-pressed={paused}
+          aria-label="Pause the animation"
+          title={paused ? "Play the animation" : "Pause the animation"}
+        >
+          <span className={paused ? "cx-motion-icon is-play" : "cx-motion-icon"} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
