@@ -40,7 +40,7 @@ function Card({ label, state, word, value, lines = [], href, linkText }) {
       {href && (
         <Link href={href} className="wf-link small-text">
           {linkText}
-          <span className="visually-hidden"> for {label}</span> →
+          <span className="visually-hidden"> for {label}</span>
         </Link>
       )}
     </li>

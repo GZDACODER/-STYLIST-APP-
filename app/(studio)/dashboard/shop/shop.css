@@ -59,13 +59,13 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(214, 178, 106, 0.16);
+  border-top: 1px solid color-mix(in srgb, var(--brass) 16%, transparent);
 }
 .sh-today li {
   display: flex;
   gap: 12px;
   padding: 7px 0;
-  border-bottom: 1px solid rgba(214, 178, 106, 0.11);
+  border-bottom: 1px solid color-mix(in srgb, var(--brass) 11%, transparent);
   font-size: 14px;
   overflow-wrap: anywhere;
 }

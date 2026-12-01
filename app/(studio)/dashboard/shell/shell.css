@@ -4,11 +4,11 @@
    ========================================================= */
 .db {
   --sh-w: 248px;
-  --sh-ink: #09090b;
-  --sh-text: #f2ede3;
-  --sh-soft: rgba(242, 237, 227, 0.68);
-  --sh-line: rgba(214, 178, 106, 0.14);
-  --sh-gold: #e2c483;
+  --sh-ink: var(--side-bg);
+  --sh-text: var(--on-side);
+  --sh-soft: var(--on-side-muted);
+  --sh-line: var(--side-rule);
+  --sh-gold: var(--brass);
   --sh-blur: 16px;
 }
 
@@ -54,7 +54,7 @@
   text-transform: lowercase;
   letter-spacing: -0.02em;
   font-size: 1rem;
-  color: rgba(236, 235, 230, 0.5);
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
 }
 
 .sh-search {
@@ -65,8 +65,8 @@
   min-height: 40px;
   padding: 0 10px;
   border: 1px solid var(--sh-line);
-  border-radius: 8px;
-  background: rgba(236, 235, 230, 0.05);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   color: var(--sh-soft);
   font: inherit;
   font-size: 0.86rem;
@@ -80,7 +80,7 @@
 
 .sh-search:hover {
   color: var(--sh-text);
-  border-color: rgba(236, 235, 230, 0.22);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
 }
 
 .sh-kbd {
@@ -108,11 +108,11 @@
 .sh-group-label {
   margin: 0 0 4px;
   padding: 0 12px;
-  font-size: 0.64rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(236, 235, 230, 0.42);
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
 }
 
 .sh-more > summary {
@@ -143,7 +143,7 @@
   gap: 12px;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 2px;
   color: var(--sh-soft);
   text-decoration: none;
   font-size: 0.92rem;
@@ -152,12 +152,12 @@
 
 .db .sh-link:hover {
   color: var(--sh-text);
-  background: rgba(236, 235, 230, 0.05);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .db .sh-link.active {
   color: var(--sh-text);
-  background: rgba(214, 178, 106, 0.12);
+  background: color-mix(in srgb, var(--brass) 12%, transparent);
 }
 
 .db .sh-link.active .sh-icon {
@@ -180,7 +180,7 @@
 .sh-email {
   padding: 0 12px;
   font-size: 0.76rem;
-  color: rgba(236, 235, 230, 0.45);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
   overflow-wrap: anywhere;
 }
 
@@ -189,7 +189,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: rgba(236, 235, 230, 0.75);
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
   font: inherit;
   font-size: 0.84rem;
   text-decoration: underline;
@@ -235,7 +235,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 2px;
   background: none;
   color: inherit;
   cursor: pointer;
@@ -247,9 +247,7 @@
   z-index: 29;
   border: 0;
   padding: 0;
-  background: rgba(4, 4, 5, 0.6);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
   cursor: default;
 }
 
@@ -268,22 +266,9 @@
 .sh-quick {
   position: absolute;
   z-index: 1;
-  background: rgba(22, 21, 26, 0.86);
-  -webkit-backdrop-filter: blur(var(--sh-blur)) saturate(1.2);
-  backdrop-filter: blur(var(--sh-blur)) saturate(1.2);
+  background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.91);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sh-sheet,
-  .sh-quick {
-    background: var(--surface-2);
-  }
-
-  .sh-scrim {
-    background: rgba(4, 4, 5, 0.6);
-  }
+  box-shadow: var(--lift);
 }
 
 .sh-handle {
@@ -292,7 +277,7 @@
   height: 5px;
   margin: 8px auto 4px;
   border-radius: 3px;
-  background: rgba(246, 231, 191, 0.25);
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 /* Quick actions: a centred panel on wide screens. */
@@ -304,8 +289,8 @@
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(214, 178, 106, 0.18);
-  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--brass) 18%, transparent);
+  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -314,7 +299,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 6px 6px 16px;
-  border-bottom: 1px solid rgba(214, 178, 106, 0.14);
+  border-bottom: 1px solid color-mix(in srgb, var(--brass) 14%, transparent);
 }
 
 .sh-quick-search input {
@@ -331,11 +316,11 @@
 
 .sh-quick-title {
   margin: 14px 18px 6px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(242, 237, 227, 0.62);
+  letter-spacing: 0;
+  text-transform: none;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .sh-quick-list {
@@ -353,7 +338,7 @@
   min-height: 46px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 2px;
   background: none;
   color: inherit;
   font: inherit;
@@ -363,7 +348,7 @@
 }
 
 .sh-quick-item.active {
-  background: rgba(214, 178, 106, 0.14);
+  background: color-mix(in srgb, var(--brass) 14%, transparent);
 }
 
 .sh-quick-ico {
@@ -371,9 +356,9 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--surface-2);
-  border: 1px solid rgba(214, 178, 106, 0.14);
+  border: 1px solid color-mix(in srgb, var(--brass) 14%, transparent);
   color: var(--gold-text);
 }
 
@@ -383,12 +368,12 @@
 
 .sh-quick-kind {
   font-size: 0.76rem;
-  color: rgba(242, 237, 227, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .sh-quick-empty {
   padding: 18px 14px;
-  color: rgba(242, 237, 227, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 /* Search results in groups (Pages and settings, Clients, Bookings...). */
@@ -398,11 +383,11 @@
 
 .sh-quick-group-label {
   padding: 10px 12px 4px;
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-text, #e2c483);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-text);
 }
 
 .sh-quick-label,
@@ -456,7 +441,7 @@
 }
 
 .db .sh-sheet .sh-link.active {
-  background: rgba(214, 178, 106, 0.14);
+  background: color-mix(in srgb, var(--brass) 14%, transparent);
 }
 
 .db .sh-sheet .sh-link .sh-icon {
@@ -465,7 +450,7 @@
 
 .sh-sheet-label {
   margin: 14px 0 4px;
-  color: rgba(242, 237, 227, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .sh-sheet-foot {
@@ -475,12 +460,12 @@
   gap: 12px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(214, 178, 106, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--brass) 18%, transparent);
 }
 
 .sh-sheet-foot .sh-email {
   padding: 0;
-  color: rgba(242, 237, 227, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .sh-sheet-foot .sh-logout {
@@ -515,7 +500,7 @@
 
   .sh-side.open {
     transform: none;
-    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--lift);
   }
 
   .sh-side .sh-search {
@@ -586,9 +571,9 @@
     height: 56px;
     border: 0;
     border-radius: 50%;
-    background: var(--gold);
-    color: var(--on-gold);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.91);
+    background: var(--fill);
+    color: var(--on-fill);
+    box-shadow: var(--lift);
     cursor: pointer;
   }
 
@@ -684,10 +669,10 @@
    warm gradient, slide-overs, the "Share booking link" CTA.
    ========================================================= */
 .db {
-  --glass: var(--glass-bg);
-  --glass-line: rgba(214, 178, 106, 0.16);
-  --glass-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(246, 231, 191, 0.09);
-  --glass-filter: blur(var(--sh-blur)) saturate(140%);
+  --glass: var(--surface);
+  --glass-line: var(--border);
+  --glass-shadow: none;
+  --glass-filter: none;
   min-height: 100vh;
   position: relative;
   isolation: isolate;
@@ -703,9 +688,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(90vmax 65vmax at 88% -8%, rgba(214, 178, 106, 0.26), transparent 62%),
-    radial-gradient(75vmax 60vmax at -12% 108%, rgba(214, 178, 106, 0.14), transparent 60%);
+  background: none;
 }
 
 /* The brand in the nav (a link colour rule painted it dark). */
@@ -716,10 +699,8 @@
 
 /* Left nav: frosted dark. */
 .sh-side {
-  background: rgba(4, 4, 5, 0.94);
-  -webkit-backdrop-filter: blur(var(--sh-blur)) saturate(140%);
-  backdrop-filter: blur(var(--sh-blur)) saturate(140%);
-  border-right: 1px solid rgba(236, 235, 230, 0.06);
+  background: color-mix(in srgb, var(--scrim) 94%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 /* Top bar on every size: frosted cream, slim. */
@@ -728,9 +709,7 @@
   min-height: 52px;
   padding: 0 16px;
   padding-top: env(safe-area-inset-top);
-  background: rgba(22, 21, 26, 0.78);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  background: var(--surface);
   border-bottom: 1px solid var(--glass-line);
   color: var(--ink);
 }
@@ -760,8 +739,8 @@
   padding: 0 8px 0 12px;
   border: 1px solid var(--glass-line);
   border-radius: 999px;
-  background: rgba(22, 21, 26, 0.7);
-  color: rgba(242, 237, 227, 0.62);
+  background: var(--surface);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
   font: inherit;
   font-size: 0.88rem;
   text-align: left;
@@ -777,14 +756,14 @@
 }
 
 .sh-pill:hover {
-  border-color: rgba(214, 178, 106, 0.36);
+  border-color: color-mix(in srgb, var(--brass) 36%, transparent);
   color: var(--ink);
 }
 
 .sh-pill .sh-kbd {
   border-color: var(--glass-line);
-  color: rgba(242, 237, 227, 0.62);
-  background: rgba(22, 21, 26, 0.8);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  background: var(--surface);
 }
 
 .sh-search-icon {
@@ -834,22 +813,9 @@
 /* Frosted cards. */
 .db .card {
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
   border: 1px solid var(--glass-line);
-  border-radius: 12px;
+  border-radius: 2px;
   box-shadow: var(--glass-shadow);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .db .card,
-  .sh-top {
-    background: var(--surface-2);
-  }
-
-  .sh-side {
-    background: var(--raised);
-  }
 }
 
 /* ---------- Slide-over (forms) ---------- */
@@ -872,11 +838,9 @@
   width: min(460px, 100vw);
   display: flex;
   flex-direction: column;
-  background: rgba(22, 21, 26, 0.9);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  background: var(--surface);
   border-left: 1px solid var(--glass-line);
-  box-shadow: -24px 0 60px -20px rgba(0, 0, 0, 0.91);
+  box-shadow: var(--lift);
 }
 
 /* It glides in from the side it lives on while the page dims behind it, and
@@ -1011,12 +975,6 @@
   }
 }
 
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .so-panel {
-    background: var(--surface-2);
-  }
-}
-
 /* ---------- The "Share booking link" CTA ---------- */
 .cta-wrap {
   position: relative;
@@ -1031,9 +989,9 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--on-gold);
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
   overflow: hidden;
 }
 
@@ -1160,7 +1118,7 @@
 }
 
 .db .button.ghost:hover:not(:disabled) {
-  background: rgba(246, 231, 191, 0.07);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
   box-shadow: none;
 }
 
@@ -1208,20 +1166,18 @@
   gap: 4px;
   padding: 16px 18px;
   border: 1px solid var(--glass-line);
-  border-radius: 12px;
+  border-radius: 2px;
   background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
   box-shadow: var(--glass-shadow);
   color: var(--ink);
   text-decoration: none;
 }
 
 .stat-label {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1276,8 +1232,8 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: rgba(214, 178, 106, 0.12);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brass) 12%, transparent);
   color: var(--gold);
 }
 
@@ -1395,10 +1351,10 @@
   gap: 12px;
   min-height: 44px;
   padding: 8px 8px 8px 14px;
-  border: 1px solid rgba(214, 178, 106, 0.35);
+  border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent);
   border-left: 3px solid var(--gold);
-  border-radius: 10px;
-  background: rgba(22, 21, 26, 0.75);
+  border-radius: 2px;
+  background: var(--surface);
   font-size: 0.92rem;
 }
 
@@ -1420,7 +1376,7 @@
   padding: 0 12px;
   border: 1px solid var(--glass-line);
   border-radius: 999px;
-  background: rgba(22, 21, 26, 0.7);
+  background: var(--surface);
   font-size: 0.85rem;
   list-style: none;
   cursor: pointer;
@@ -1441,10 +1397,8 @@
   margin: 0;
   padding: 14px 16px;
   border: 1px solid var(--glass-line);
-  border-radius: 12px;
-  background: rgba(22, 21, 26, 0.96);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  border-radius: 2px;
+  background: var(--surface);
   box-shadow: var(--glass-shadow);
 }
 
@@ -1462,8 +1416,8 @@
     margin-top: 0;
     padding: 18px;
     border: 1px solid var(--glass-line);
-    border-radius: 12px;
-    background: rgba(22, 21, 26, 0.55);
+    border-radius: 2px;
+    background: var(--surface);
     max-height: calc(100vh - 100px);
     overflow-y: auto;
   }
@@ -1501,9 +1455,9 @@
   min-width: 200px;
   display: grid;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: 2px;
   border: 1px solid var(--glass-line);
-  background: rgba(22, 21, 26, 0.97);
+  background: var(--surface);
   box-shadow: var(--glass-shadow);
 }
 
@@ -1513,7 +1467,7 @@
   align-items: center;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 2px;
   color: inherit;
   text-decoration: none;
   background: none;
@@ -1525,7 +1479,7 @@
 
 .db .split-menu-list a:hover,
 .db .split-menu-list button:hover {
-  background: rgba(214, 178, 106, 0.12);
+  background: color-mix(in srgb, var(--brass) 12%, transparent);
 }
 
 .db .client-table-head {
@@ -1544,9 +1498,9 @@
 
   .db .client-table-head {
     padding: 0 8px 8px 14px;
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
     border-bottom: 1px solid var(--glass-line);
   }
@@ -1675,10 +1629,10 @@
   margin: 18px 0 6px;
   padding-left: 12px;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1716,11 +1670,9 @@
   flex-wrap: wrap;
   margin-top: 20px;
   padding: 10px 12px 10px 16px;
-  border-radius: 14px;
+  border-radius: 2px;
   border: 1px solid var(--glass-line);
-  background: rgba(22, 21, 26, 0.92);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  background: var(--surface);
   box-shadow: var(--glass-shadow);
   font-weight: 600;
 }
@@ -1889,8 +1841,8 @@
     margin-bottom: 10px;
     padding: 12px 14px;
     border: 1px solid var(--glass-line);
-    border-radius: 12px;
-    background: rgba(22, 21, 26, 0.5);
+    border-radius: 2px;
+    background: var(--surface);
   }
   .db .rp-stack th[scope="row"] {
     grid-column: 1 / -1;
@@ -1908,10 +1860,10 @@
   }
   .db .rp-stack td::before {
     content: attr(data-label);
-    font-size: 0.68rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--muted);
   }
 }
@@ -1934,10 +1886,10 @@
   gap: 7px;
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--on-gold);
+  border: 1px solid var(--cta);
+  border-radius: 2px;
+  background: var(--cta);
+  color: var(--on-cta);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 600;

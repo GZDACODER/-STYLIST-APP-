@@ -45,7 +45,9 @@ export const viewport = {
 // (the public booking pages, which have their own editorial look).
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${script.variable} ${serif.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: the dashboard sets data-db-theme on <html>
+    // before React loads (app/(studio)/dashboard/theme.js).
+    <html lang="en" className={`${script.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
