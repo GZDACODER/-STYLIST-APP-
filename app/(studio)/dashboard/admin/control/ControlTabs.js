@@ -1,5 +1,6 @@
 // The Control Room's tabs: Health (is everything running), Activity
-// (what's happening across every pro) and Reviews (reported reviews).
+// (what's happening across every pro), Reviews (reported reviews), Support,
+// and Workflows (how everything runs, with live status).
 import Link from "next/link";
 
 export default function ControlTabs({ active }) {
@@ -16,6 +17,9 @@ export default function ControlTabs({ active }) {
       </Link>
       <Link href="/dashboard/admin/control/support" className={active === "support" ? "cr-tab active" : "cr-tab"} aria-current={active === "support" ? "page" : undefined}>
         Support
+      </Link>
+      <Link href="/dashboard/admin/workflows" className={active === "workflows" ? "cr-tab active" : "cr-tab"} aria-current={active === "workflows" ? "page" : undefined}>
+        Workflows
       </Link>
     </nav>
   );

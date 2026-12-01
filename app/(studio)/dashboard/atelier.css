@@ -772,6 +772,108 @@
   border-bottom-color: var(--gold);
 }
 
+/* Workflows: live status strip and the two diagrams */
+.cr-dot.idle {
+  background: var(--muted);
+}
+
+.cr-word.idle {
+  color: var(--muted);
+}
+
+.wf-status {
+  margin: 0 0 28px;
+}
+
+.wf-status > h2 {
+  margin: 0 0 10px;
+}
+
+.wf-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.db .wf-card {
+  margin: 0;
+}
+
+.db .wf-card:hover {
+  border-top-color: var(--ink);
+  background: var(--surface);
+}
+
+.wf-value {
+  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.wf-line {
+  overflow-wrap: anywhere;
+}
+
+.db .wf-link {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+  align-self: flex-start;
+}
+
+.db .wf-link:hover {
+  text-decoration: underline;
+}
+
+.db .wf-link:focus-visible,
+.db .wf-dtabs .cr-tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.wf-dtabs {
+  margin: 0 0 12px;
+}
+
+.wf-dbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 10px;
+}
+
+.wf-dbar p {
+  margin: 0;
+}
+
+.wf-frame {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  height: 78dvh;
+  min-height: 560px;
+  max-height: 1100px;
+  border: 1px solid var(--border);
+  background: #160e10;
+}
+
+@media (max-width: 767px) {
+  .wf-frame {
+    height: 72dvh;
+    min-height: 480px;
+  }
+}
+
 /* Activity: funnel, nudges, the pro table, the feed */
 .cr-funnel {
   list-style: none;
