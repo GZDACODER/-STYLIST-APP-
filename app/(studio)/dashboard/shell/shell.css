@@ -391,6 +391,45 @@
   color: rgba(42, 10, 16, 0.55);
 }
 
+/* Search results in groups (Pages and settings, Clients, Bookings...). */
+.sh-quick-group + .sh-quick-group {
+  margin-top: 4px;
+}
+
+.sh-quick-group-label {
+  padding: 10px 12px 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(42, 10, 16, 0.5);
+}
+
+.sh-quick-label,
+.sh-quick-kind {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-quick-kind {
+  max-width: 45%;
+  text-align: right;
+}
+
+.sh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* The More sheet (phones). */
 .sh-sheet {
   left: 0;
@@ -731,6 +770,10 @@
 
 .sh-pill span {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sh-pill:hover {

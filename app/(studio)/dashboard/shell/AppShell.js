@@ -7,70 +7,27 @@
 //   - 768-1023px: the same nav as a drawer, from a menu button.
 //   - Under 768px: a bottom tab bar (Today, Calendar, Clients, Money, More),
 //     a top bar with the logo and search, and a "+" for quick actions.
-//   - Quick actions (Cmd/Ctrl+K, or search): add things and jump to pages.
+//   - Search and quick actions (Cmd/Ctrl+K, or the search pill): find any
+//     page, tab or setting by everyday words, the pro's own clients,
+//     bookings and more, and add things (shell/QuickSearch.js).
 // No page addresses changed: pages not in the main groups stay reachable
 // from "More", quick actions and links on related pages.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { buildIndex } from "@/lib/searchIndex";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTemplate } from "@/components/TemplateContext";
-import { ICONS as BASE_ICONS } from "../DashboardNav";
-import { quickClients } from "./actions";
+import { Icon } from "./Icon";
+import QuickSearch from "./QuickSearch";
+import { quickClients, searchMyThings } from "./actions";
 import { shareBookingLink } from "./share";
 import ShareMenu from "@/components/share/ShareMenu";
-
-const ICONS = {
-  ...BASE_ICONS,
-  search: (
-    <>
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="M15.5 15.5 20 20" />
-    </>
-  ),
-  plus: <path d="M12 5v14M5 12h14" />,
-  more: (
-    <>
-      <circle cx="5.5" cy="12" r="1.2" />
-      <circle cx="12" cy="12" r="1.2" />
-      <circle cx="18.5" cy="12" r="1.2" />
-    </>
-  ),
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
-  close: <path d="M6 6l12 12M18 6 6 18" />,
-  activity: <path d="M3.5 12h4l2.5-6 4 12 2.5-6h4" />,
-  share: (
-    <>
-      <circle cx="17.5" cy="6" r="2.5" />
-      <circle cx="6.5" cy="12" r="2.5" />
-      <circle cx="17.5" cy="18" r="2.5" />
-      <path d="M8.7 10.8l6.6-3.6M8.7 13.2l6.6 3.6" />
-    </>
-  ),
-  followers: (
-    <>
-      <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 8a4.3 4.3 0 0 1 7.5 2.5c0 5.4-7.5 10-7.5 10z" />
-    </>
-  ),
-  chevron: <path d="m9 6 6 6-6 6" />,
-  sparkle: (
-    <>
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-      <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" />
-    </>
-  ),
-};
 
 // "Ask the assistant" (only when the Assistant is on): in the "+" menu and
 // quick actions. On phones it replaces the floating Assistant button.
 const ASSISTANT_ACTION = { assistant: true, href: "#assistant", label: "Ask the assistant", icon: "sparkle", fab: true };
 
-export function Icon({ name, size = 18, className = "" }) {
-  return (
-    <svg className={`sh-icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {ICONS[name]}
-    </svg>
-  );
-}
+export { Icon };
 
 // The main groups, exactly as specified. `also`: pages that light this item.
 const GROUPS = [
@@ -135,13 +92,13 @@ const SETTINGS = { href: "/dashboard/settings", label: "Settings", icon: "settin
 // Quick actions. `fab`: also on the phone's "+" button. `share`: shares
 // the booking link instead of going somewhere.
 const ACTIONS = [
-  { href: "/dashboard/openings#add-opening", label: "Add opening", icon: "openings", fab: true },
-  { href: "/dashboard/bookings?add=event", label: "Add event", icon: "calendar", fab: true },
-  { href: "/dashboard/clients#add-client", label: "Add client", word: "aClient", icon: "clients", fab: true },
-  { href: "/dashboard/money#record", label: "Record payment", icon: "money", fab: true },
-  { share: true, href: "#share", label: "Share booking link", icon: "share" },
-  { href: "/dashboard/share", label: "Share kit (QR code and story)", icon: "share" },
-  { href: "/dashboard/money?tab=gifts#redeem", label: "Redeem gift card", icon: "gift" },
+  { href: "/dashboard/openings#add-opening", label: "Add opening", icon: "openings", fab: true, keywords: "post opening, new slot, free time, open a time" },
+  { href: "/dashboard/bookings?add=event", label: "Add event", icon: "calendar", fab: true, keywords: "block time, busy, lunch, personal, meeting, break, new booking" },
+  { href: "/dashboard/clients#add-client", label: "Add client", word: "aClient", icon: "clients", fab: true, keywords: "new client, new customer, add customer, new student, add person" },
+  { href: "/dashboard/money#record", label: "Record payment", icon: "money", fab: true, keywords: "add payment, log payment, tip, cash, zelle, venmo, product sale" },
+  { share: true, href: "#share", label: "Share booking link", icon: "share", keywords: "share my link, copy link, send link, booking link, my link" },
+  { href: "/dashboard/share", label: "Share kit (QR code and story)", icon: "share", keywords: "qr code, story, instagram, flyer, poster, print" },
+  { href: "/dashboard/money?tab=gifts#redeem", label: "Redeem gift card", icon: "gift", keywords: "use gift card, voucher, gift code" },
 ];
 
 function isActive(item, pathname) {
@@ -178,6 +135,9 @@ export default function AppShell({ businessName, slug, email, logout, assistant 
   const adminItems = admin ? ADMIN : [];
   const adminOpen = pathname.startsWith("/dashboard/admin");
   const moreOpen = more.some((i) => isActive(i, pathname));
+  // Every page, tab and setting the search can find (lib/searchIndex.js),
+  // in the pro's words, without switched-off features, admin pages for admins.
+  const index = useMemo(() => buildIndex({ words, modules, admin }), [words, modules, admin]);
   const actions = useMemo(
     () => [...ACTIONS, ...(assistant ? [ASSISTANT_ACTION] : [])].map((a) => ({ ...a, label: label(a) })),
     [label, assistant]
@@ -300,10 +260,10 @@ export default function AppShell({ businessName, slug, email, logout, assistant 
         {/* Search pill (with the keyboard hint), or just the icon on phones. */}
         <button type="button" className="sh-pill" onClick={() => setQuick("all")}>
           <Icon name="search" size={16} />
-          <span>Search…</span>
+          <span>Search clients, bookings, settings…</span>
           <kbd className="sh-kbd">{isMac ? "⌘K" : "Ctrl K"}</kbd>
         </button>
-        <button type="button" className="sh-top-btn sh-search-icon" aria-label="Search and quick actions" onClick={() => setQuick("all")}>
+        <button type="button" className="sh-top-btn sh-search-icon" aria-label="Search clients, bookings, settings and quick actions" onClick={() => setQuick("all")}>
           <Icon name="search" size={22} />
         </button>
         {/* Every page: share the booking link (phone share sheet, or a menu). */}
@@ -383,88 +343,18 @@ export default function AppShell({ businessName, slug, email, logout, assistant 
       )}
 
       {quick && (
-        <QuickActions
+        <QuickSearch
           mode={quick}
           actions={quick === "actions" ? actions.filter((a) => a.fab) : actions}
-          pages={quick === "actions" ? [] : [...groups.flatMap((g) => g.items), ...more, SETTINGS, ...adminItems]}
+          index={quick === "actions" ? [] : index}
           clientsWord={words.Clients || "Clients"}
+          packagesOn={modules.packages !== false}
+          loadClients={quickClients}
+          search={searchMyThings}
           onGo={go}
           onClose={() => setQuick(null)}
         />
       )}
     </>
-  );
-}
-
-function QuickActions({ mode, actions, pages, clientsWord, onGo, onClose }) {
-  const [q, setQ] = useState("");
-  const [at, setAt] = useState(0);
-  const [clients, setClients] = useState([]);
-  const input = useRef(null);
-  // Clients to jump to (loaded when the search opens).
-  useEffect(() => {
-    if (mode !== "all") return;
-    let live = true;
-    quickClients().then((c) => live && setClients(c)).catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [mode]);
-  const term = q.trim().toLowerCase();
-  const match = (x) => x.label.toLowerCase().includes(term);
-  const people = term.length >= 1 ? clients.filter((c) => c.name.toLowerCase().includes(term)).slice(0, 8) : [];
-  const list = [
-    ...actions.filter(match).map((a) => ({ ...a, kind: a.share ? "Share" : a.assistant ? "Ask" : "Add" })),
-    ...pages.filter(match).map((p) => ({ ...p, kind: "Go to" })),
-    ...people.map((c) => ({ href: `/dashboard/clients?client=${c.id}`, label: c.name, icon: "clients", kind: clientsWord })),
-  ];
-  useEffect(() => {
-    if (mode === "all") input.current?.focus();
-  }, [mode]);
-  useEffect(() => setAt(0), [q]);
-  const onKey = (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setAt((i) => Math.min(list.length - 1, i + 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setAt((i) => Math.max(0, i - 1));
-    } else if (e.key === "Enter" && list[at]) {
-      e.preventDefault();
-      onGo(list[at]);
-    }
-  };
-  return (
-    <div className="sh-layer sh-quick-layer" role="dialog" aria-modal="true" aria-label="Quick actions">
-      <button type="button" className="sh-scrim" aria-label="Close" onClick={onClose} />
-      <div className={mode === "actions" ? "sh-quick is-actions" : "sh-quick"}>
-        <span className="sh-handle" aria-hidden="true" />
-        {mode === "all" ? (
-          <div className="sh-quick-search">
-            <Icon name="search" size={18} />
-            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Search pages, or add something…" aria-label="Search" />
-            <button type="button" className="sh-top-btn" aria-label="Close" onClick={onClose}>
-              <Icon name="close" size={20} />
-            </button>
-          </div>
-        ) : (
-          <p className="sh-quick-title">Quick actions</p>
-        )}
-        <ul className="sh-quick-list" role="listbox">
-          {list.length === 0 && <li className="sh-quick-empty">Nothing matches “{q}”.</li>}
-          {list.map((x, i) => (
-            <li key={`${x.kind}${x.href}${x.label}`} role="option" aria-selected={i === at}>
-              <button type="button" className={i === at ? "sh-quick-item active" : "sh-quick-item"} onMouseEnter={() => setAt(i)} onClick={() => onGo(x)}>
-                <span className="sh-quick-ico">
-                  <Icon name={x.kind === "Add" ? "plus" : x.icon} size={16} />
-                </span>
-                <span className="sh-quick-label">{x.label}</span>
-                <span className="sh-quick-kind">{x.kind === "Add" ? "" : x.kind}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
   );
 }
