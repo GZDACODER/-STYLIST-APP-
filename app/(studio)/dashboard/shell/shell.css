@@ -402,7 +402,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(42, 10, 16, 0.5);
+  color: var(--gold-text, #e2c483);
 }
 
 .sh-quick-label,

@@ -439,10 +439,7 @@
 }
 
 .sh-quick-title,
-.sh-quick-group,
-.sh-quick-group-title,
-.sh-quick-group > h3,
-.sh-quick-group > p:first-child {
+.db .sh-quick-group-label {
   color: var(--gold-text);
   font-size: 0.68rem;
   font-weight: 600;
