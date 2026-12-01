@@ -4,10 +4,11 @@ import "./auth.css";
 
 const display = displayFont;
 
-export const viewport = { themeColor: "#1B1718" };
+export const viewport = { themeColor: "#060607" };
 
-// Log in, sign up and password pages: a black name plate framed in gold
-// beside a sheet of paper with the form, like the dashboard they lead to.
+// Log in, sign up and password pages: a dark glass plate framed in gold
+// beside the form on onyx, in the black and gold of the homepage and the
+// dashboard they lead to.
 export default function SiteLayout({ children }) {
   return (
     <div className={`au ${display.variable}`}>

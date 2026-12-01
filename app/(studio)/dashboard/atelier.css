@@ -1,34 +1,21 @@
 /* ==========================================================================
-   "Atelier": the dashboard's look, layered over dashboard.css.
-   Printed, not "app-like": flat warm paper, sharp cards with hairline
-   borders, numbered sections (No. 01, 02...) like a salon price list,
-   squared ink-black buttons with tracked capitals, and a black hero framed
-   with a fine gold line like a printed invitation. No glows, no floating
-   shadows, no pills. Loaded after dashboard.css.
+   "Atelier": the dashboard's page furniture, layered over dashboard.css:
+   numbered sections (No. 01, 02...), the Home hero, the day sheet, the
+   Control Room, requests, money, insights and projects. Colours are the
+   black-and-gold tokens from dashboard.css; the glass, sheen and motion
+   are in gold.css (loaded last).
    ========================================================================== */
 
 .db {
-  --bg: #ebe9e4;
-  --surface: #f6f5f1;
-  --surface-2: #f1f0ec;
-  --input: #fbfaf8;
-  --border: #d6d2cb;
-  --border-strong: #bdb7af;
-  --divider: #dedad3;
-  --hair: #d6d2cb;
-  --ink: #1b1718;
-  --gold: #6e2431;
-  --gold-bright: #e7d3cf;
-  --gold-soft: rgba(110, 36, 49, 0.12);
-  --r: 2px;
+  --r: 14px;
   background: var(--bg);
   min-height: 100vh;
 }
 
 /* ---------- Sidebar ---------- */
 .db-side {
-  background: #3c1018;
-  box-shadow: inset -1px 0 0 rgba(176, 123, 128, 0.18);
+  background: var(--raised);
+  box-shadow: inset -1px 0 0 rgba(214, 178, 106, 0.18);
 }
 
 .db-nav {
@@ -48,8 +35,8 @@
 }
 
 .db .db-nav-item.active {
-  background: rgba(176, 123, 128, 0.08);
-  color: #f3f1ec;
+  background: rgba(214, 178, 106, 0.08);
+  color: var(--ink);
 }
 
 .db-nav-item.active::before {
@@ -77,7 +64,7 @@
   position: relative;
   padding-bottom: 20px;
   margin-bottom: 28px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .db-pagehead::after {
@@ -87,7 +74,7 @@
   right: 0;
   bottom: -5px;
   height: 1px;
-  background: var(--ink);
+  background: var(--fill);
   opacity: 0.35;
 }
 
@@ -131,32 +118,32 @@
   border-radius: var(--r);
   padding-left: 22px;
   padding-right: 22px;
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--fill);
+  border-color: var(--rule);
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .db .button:hover:not(:disabled) {
-  background: #2a2520;
-  border-color: #2a2520;
+  background: var(--raised);
+  border-color: var(--rule);
   box-shadow: inset 0 -2px 0 var(--gold-bright);
 }
 
 .db .button.secondary {
   background: transparent;
-  border-color: var(--ink);
+  border-color: var(--rule);
   color: var(--ink);
 }
 
 .db .button.secondary:hover:not(:disabled) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #f3f1ec;
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
   box-shadow: none;
 }
 
 /* ---------- Inputs ---------- */
-.db input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.db input:where(:not([type="checkbox"], [type="radio"], [type="file"])),
 .db select,
 .db textarea {
   border-radius: var(--r);
@@ -168,7 +155,7 @@
 .db input:hover:not(:focus),
 .db select:hover:not(:focus),
 .db textarea:hover:not(:focus) {
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 
 /* ---------- Chips, segments, badges ---------- */
@@ -183,7 +170,7 @@
   padding: 3px;
   gap: 2px;
   background: transparent;
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 
 .db .segment {
@@ -219,7 +206,7 @@
   position: relative;
   border-radius: var(--r);
   border: 1px solid var(--border);
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--rule);
   background: var(--surface);
   box-shadow: none;
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -228,7 +215,7 @@
 .db .home-card:hover {
   border-color: var(--border-strong);
   border-top-color: var(--gold);
-  background: #fbfaf8;
+  background: var(--surface-2);
 }
 
 .db .home-card-value {
@@ -248,13 +235,13 @@
 }
 
 .db .mc-cell.today .mc-num {
-  background: var(--ink);
-  color: #f3f1ec;
+  background: var(--fill);
+  color: var(--on-fill);
   border-radius: 0;
 }
 
 .db .mc-cell.selected {
-  box-shadow: inset 0 0 0 1px var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 
 .dv-nav,
@@ -284,13 +271,13 @@
 /* ---------- Phones: solid top bar and tab bar ---------- */
 @media (max-width: 899px) {
   .db-topbar {
-    background: #3c1018;
-    box-shadow: 0 1px 0 rgba(176, 123, 128, 0.25);
+    background: var(--raised);
+    box-shadow: 0 1px 0 rgba(214, 178, 106, 0.25);
   }
 
   .db-side {
-    background: #3c1018;
-    box-shadow: 0 -1px 0 rgba(176, 123, 128, 0.25);
+    background: var(--raised);
+    box-shadow: 0 -1px 0 rgba(214, 178, 106, 0.25);
   }
 
   .db-nav {
@@ -346,9 +333,9 @@
   margin-bottom: 24px;
   border: 0;
   border-radius: var(--r);
-  color: #ecebe6;
-  background: var(--ink);
-  outline: 1px solid rgba(176, 123, 128, 0.55);
+  color: var(--on-fill);
+  background: var(--fill);
+  outline: 1px solid rgba(214, 178, 106, 0.55);
   outline-offset: -10px;
 }
 
@@ -357,7 +344,7 @@
 }
 
 .db .db-pagehead.is-hero h1 {
-  color: #f3f1ec;
+  color: var(--ink);
 }
 
 .db .db-pagehead.is-hero .db-date {
@@ -379,25 +366,25 @@
 .db .db-pagehead.is-hero .button {
   background: var(--gold-bright);
   border-color: var(--gold-bright);
-  color: var(--ink);
+  color: var(--on-gold);
 }
 
 .db .db-pagehead.is-hero .button:hover:not(:disabled) {
-  background: #e0c487;
-  border-color: #e0c487;
+  background: var(--gold);
+  border-color: var(--gold);
   box-shadow: none;
 }
 
 .db .db-pagehead.is-hero .button.secondary {
   background: transparent;
   border-color: rgba(236, 235, 230, 0.4);
-  color: #ecebe6;
+  color: var(--ink);
 }
 
 .db .db-pagehead.is-hero .button.secondary:hover:not(:disabled) {
-  background: #ecebe6;
+  background: var(--well);
   color: var(--ink);
-  border-color: #ecebe6;
+  border-color: var(--bg);
 }
 
 @media (max-width: 899px) {
@@ -414,7 +401,7 @@
   display: inline-flex;
   padding: 6px 12px;
   margin: 0 0 18px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule);
   border-radius: var(--r);
   background: transparent;
   letter-spacing: 0.04em;
@@ -431,7 +418,7 @@
 .db .db-pagehead-mark {
   margin: 0;
   padding-right: 28px;
-  border-right: 1px solid rgba(176, 123, 128, 0.45);
+  border-right: 1px solid rgba(214, 178, 106, 0.45);
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
   font-size: clamp(4.6rem, 10vw, 6.6rem);
@@ -479,7 +466,7 @@
 .db .db-next {
   padding: 18px 18px 14px;
   border: 1px solid var(--border);
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--rule);
   background: var(--surface);
 }
 
@@ -516,7 +503,7 @@
 }
 
 .db .op-arrow {
-  border-color: var(--ink);
+  border-color: var(--rule);
   background: transparent;
 }
 
@@ -526,7 +513,7 @@
   line-height: 1.02;
   padding-bottom: 18px;
   margin-bottom: 0;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .settings-nav ul {
@@ -614,7 +601,7 @@
 }
 
 .db .cr-tile.is-warn {
-  border-top-color: #b0761b;
+  border-top-color: var(--warning);
 }
 
 .db .cr-tile.is-fail {
@@ -627,11 +614,11 @@
   flex: none;
   width: 9px;
   height: 9px;
-  background: #3d6b49;
+  background: var(--success);
 }
 
 .cr-dot.warn {
-  background: #b0761b;
+  background: var(--warning);
 }
 
 .cr-dot.fail {
@@ -643,12 +630,12 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #3d6b49;
+  color: var(--success);
   white-space: nowrap;
 }
 
 .cr-word.warn {
-  color: #8a5a10;
+  color: var(--warning);
 }
 
 .cr-word.fail {
@@ -712,11 +699,11 @@
 .cr-meter span {
   display: block;
   height: 100%;
-  background: #3d6b49;
+  background: var(--success);
 }
 
 .cr-meter.warn span {
-  background: #b0761b;
+  background: var(--warning);
 }
 
 .cr-meter.fail span {
@@ -738,7 +725,7 @@
   flex-direction: column;
   gap: 2px;
   padding-top: 10px;
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--rule);
 }
 
 @media (max-width: 599px) {
@@ -752,7 +739,7 @@
   display: flex;
   gap: 0;
   margin: -8px 0 24px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 
 .db .cr-tab {
@@ -910,7 +897,7 @@
   text-transform: uppercase;
   color: var(--muted);
   padding: 8px 10px 8px 4px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   white-space: nowrap;
 }
 
@@ -943,8 +930,8 @@
 }
 
 .cr-step.done {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--fill);
+  border-color: var(--rule);
 }
 
 .cr-feed {
@@ -975,7 +962,7 @@
 }
 
 .cr-feed-kind.signup {
-  color: #3d6b49;
+  color: var(--success);
 }
 
 .cr-feed-when {
@@ -1000,9 +987,9 @@
   gap: 12px 20px;
   margin: 0 0 24px;
   padding: 16px 20px;
-  background: #3c1018;
-  color: #ecebe6;
-  outline: 1px solid rgba(176, 123, 128, 0.5);
+  background: var(--raised);
+  color: var(--ink);
+  outline: 1px solid rgba(214, 178, 106, 0.5);
   outline-offset: -5px;
 }
 
@@ -1019,7 +1006,7 @@
 .db .demo-banner .button {
   background: var(--gold-bright);
   border-color: var(--gold-bright);
-  color: var(--ink);
+  color: var(--on-gold);
 }
 
 .cr-demo-link {
@@ -1028,7 +1015,7 @@
   flex-wrap: wrap;
   gap: 10px 16px;
   padding: 12px 14px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule);
   background: var(--surface-2);
 }
 
@@ -1069,13 +1056,13 @@
 }
 
 .db .type-card:hover {
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 
 .db .type-card.selected {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #f3f1ec;
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
   box-shadow: inset 0 -3px 0 var(--gold-bright);
 }
 
@@ -1109,7 +1096,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--rule);
   background: var(--surface-2);
 }
 
@@ -1455,7 +1442,7 @@
 
 .db .in-stat {
   padding: 14px;
-  background: var(--surface, #fff);
+  background: var(--surface);
 }
 
 .db .in-stat p {
@@ -1510,7 +1497,7 @@
   place-items: center;
   height: 38px;
   font-size: 0.8rem;
-  background: rgba(42, 10, 16, var(--a, 0.08));
+  background: rgba(246, 231, 191, var(--a, 0.08));
 }
 
 .db .in-cell.off {
@@ -1541,7 +1528,7 @@
 .db .in-bar > span {
   display: block;
   height: 100%;
-  background: var(--ink);
+  background: var(--fill);
 }
 
 .db .in-bar-num {
@@ -1644,7 +1631,7 @@
 .db .db-pagehead-actions .button:not(.secondary):not(.ghost) {
   background: var(--gold);
   border-color: var(--gold);
-  color: #f6f5f1;
+  color: var(--on-gold);
 }
 
 .db .db-pagehead-actions .button:not(.secondary):not(.ghost):hover:not(:disabled) {

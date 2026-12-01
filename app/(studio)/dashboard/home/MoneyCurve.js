@@ -141,7 +141,26 @@ export default function MoneyCurve({ month, today, moneyHref = "/dashboard/money
       <p className="hf-sub hf-sub-tight">Earned in {month.label}</p>
       {live && <p className="visually-hidden">{summary}</p>}
       <svg ref={svg} className={`hf-curve${live ? " is-live" : ""}${pick !== null ? " is-on" : ""}`} viewBox={`0 0 ${W} ${H}`} {...slider}>
+        {/* Liquid gold: the line's metal and the wash under it (homeFill.css / gold.css). */}
+        <defs>
+          <linearGradient id="gx-line" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#8c6a2c" />
+            <stop offset="0.55" stopColor="#d6b26a" />
+            <stop offset="1" stopColor="#f6e7bf" />
+          </linearGradient>
+          <linearGradient id="gx-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#d6b26a" stopOpacity="0.32" />
+            <stop offset="1" stopColor="#d6b26a" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {live && (
+          <path
+            className="hf-curve-area"
+            d={`${path(month.points)} L${x(month.points[n - 1].day).toFixed(1)},${H - PAD} L${x(month.points[0].day).toFixed(1)},${H - PAD} Z`}
+          />
+        )}
         {month.lastPoints.length > 1 && <path className="hf-curve-last" d={path(month.lastPoints)} />}
+        {live && <path className="hf-curve-glow" d={path(month.points)} pathLength="1" />}
         {live && <path className="hf-curve-this" d={path(month.points)} pathLength="1" />}
         {live && (
           <g className="hf-mark" aria-hidden="true">

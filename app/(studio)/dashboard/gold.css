@@ -1,0 +1,1754 @@
+/* =========================================================
+   The dashboard in black and liquid gold: the signature layer.
+   Loaded last (after dashboard.css, atelier.css and shell.css), so it
+   sets the final word on the frame, panels, buttons, forms and motion.
+   The homepage (app/(home)/house.css) is the reference: onyx ground,
+   dark glass with a gold hairline and a specular top edge, gold as metal
+   (gradients and sheen, never flat yellow), Bodoni for display.
+
+   Performance: motion is transform and opacity only. Blur (backdrop-filter)
+   is kept to small fixed bars and pop-ups, never on panels that scroll.
+   The pointer light is moved by GoldFx.js with transform; the Home glow
+   only runs while it's on screen. Reduced motion: none of it (bottom).
+   ========================================================= */
+
+/* ---------- Ground: onyx, two pools of gold light, grain ---------- */
+.db::before {
+  background:
+    radial-gradient(70vmax 48vmax at 92% -14%, rgba(214, 178, 106, 0.16), transparent 62%),
+    radial-gradient(60vmax 50vmax at -14% 112%, rgba(140, 106, 44, 0.14), transparent 60%),
+    linear-gradient(180deg, #08080a, #060607 40%);
+}
+
+.db::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.db ::selection {
+  background: rgba(214, 178, 106, 0.4);
+  color: #fffaf0;
+}
+
+.db :focus-visible {
+  outline: 2px solid var(--champ);
+  outline-offset: 3px;
+}
+
+/* Scrollbars on dark. */
+.db {
+  scrollbar-color: rgba(214, 178, 106, 0.35) transparent;
+}
+
+/* ---------- Type ---------- */
+.db h1,
+.db h2,
+.db h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  color: var(--ivory);
+}
+
+.db a {
+  color: var(--gold-text);
+  text-decoration-color: rgba(214, 178, 106, 0.45);
+}
+
+.db a:hover {
+  color: var(--champ);
+  text-decoration-color: var(--champ);
+}
+
+.db .muted,
+.db .small-text.muted {
+  color: var(--muted);
+}
+
+/* Gold metal clipped to the letters, like the homepage's headline. */
+.db .gx-metal,
+.db .db-pagehead h1,
+.db .settings-nav-title {
+  color: var(--gold);
+  background-image: var(--metal);
+  background-size: 250% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The help "?" sits in the title: keep it solid. */
+.db .db-pagehead h1 .gd-help {
+  -webkit-text-fill-color: var(--gold-text);
+  color: var(--gold-text);
+}
+
+/* ---------- Page header ---------- */
+.db .db-pagehead,
+.db .db-pagehead.is-hero {
+  border-bottom: 0;
+  background: none;
+  outline: 0;
+}
+
+.db .db-pagehead::after {
+  height: 1px;
+  bottom: 0;
+  opacity: 1;
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.55), rgba(214, 178, 106, 0.12) 55%, transparent);
+}
+
+.db .db-pagehead h1 {
+  letter-spacing: -0.02em;
+  padding-bottom: 0.06em;
+}
+
+.db .db-date {
+  color: var(--gold-text);
+}
+
+.db .db-date::before {
+  background: linear-gradient(90deg, var(--deep), var(--champ));
+}
+
+.db .db-pagehead-sub {
+  color: var(--muted);
+}
+
+/* Home: the greeting is the showpiece. */
+.db-page:has(.hf-hero) .db-pagehead h1 {
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  line-height: 1;
+}
+
+.db .db-pagehead-mark {
+  color: var(--gold);
+  background-image: var(--metal-flat);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  border-right-color: rgba(214, 178, 106, 0.3);
+}
+
+/* ---------- The frame: sidebar ---------- */
+.sh-side {
+  background:
+    linear-gradient(180deg, rgba(214, 178, 106, 0.06), transparent 22%),
+    rgba(9, 9, 11, 0.97);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-right: 1px solid transparent;
+  border-image: linear-gradient(180deg, rgba(214, 178, 106, 0.4), rgba(214, 178, 106, 0.08) 40%, rgba(214, 178, 106, 0.2)) 1;
+}
+
+.db .sh-brand-name {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--gold);
+  background-image: var(--metal-flat);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sh-brand-mark {
+  color: rgba(242, 237, 227, 0.55);
+}
+
+.sh-group-label {
+  color: rgba(226, 196, 131, 0.62);
+}
+
+.db .sh-link {
+  border-radius: 10px;
+  color: rgba(242, 237, 227, 0.72);
+}
+
+.db .sh-link .sh-icon {
+  color: rgba(242, 237, 227, 0.55);
+  transition: color 0.3s ease;
+}
+
+.db .sh-link:hover {
+  color: var(--ivory);
+  background: rgba(246, 231, 191, 0.05);
+}
+
+.db .sh-link:hover .sh-icon {
+  color: var(--gold-text);
+}
+
+.db .sh-link.active {
+  color: var(--champ);
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.03));
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.14);
+}
+
+.db .sh-link.active .sh-icon {
+  color: var(--gold);
+  filter: drop-shadow(0 0 6px rgba(214, 178, 106, 0.55));
+}
+
+.sh-foot {
+  border-top-color: rgba(214, 178, 106, 0.14);
+}
+
+.sh-email {
+  color: rgba(242, 237, 227, 0.55);
+}
+
+.sh-logout {
+  color: rgba(242, 237, 227, 0.75);
+}
+
+/* The gold marker that glides to the page you're on (GoldFx.js). */
+.gx-mark {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--champ), var(--gold) 50%, var(--deep));
+  box-shadow: 0 0 12px rgba(246, 231, 191, 0.55), 0 0 2px rgba(246, 231, 191, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.gx-mark[data-on="on"] {
+  opacity: 1;
+}
+
+.gx-mark[data-ready="on"] {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.3s ease, opacity 0.3s ease;
+}
+
+/* ---------- Top bar: clear at the top, glass once you scroll ---------- */
+.sh-top {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+  color: var(--ivory);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+.sh-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(8, 8, 10, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.sh-top {
+  isolation: isolate;
+}
+
+.db[data-scrolled="on"] .sh-top {
+  border-bottom-color: rgba(214, 178, 106, 0.16);
+}
+
+.db[data-scrolled="on"] .sh-top::before {
+  opacity: 1;
+}
+
+/* Phones and tablets: the bar carries the name, so it's always glass. */
+@media (max-width: 1023px) {
+  .sh-top::before {
+    opacity: 1;
+    background: rgba(8, 8, 10, 0.9);
+  }
+
+  .sh-top {
+    border-bottom-color: rgba(214, 178, 106, 0.14);
+  }
+
+  .db .sh-top-brand {
+    font-family: var(--display);
+    color: var(--gold);
+    background-image: var(--metal-flat);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Phones: a lighter blur over scrolling content costs frames, so the bar is
+   nearly solid there. */
+@media (max-width: 767px) {
+  .sh-top::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(8, 8, 10, 0.96);
+  }
+}
+
+.db .sh-top-btn {
+  color: var(--ivory);
+}
+
+.sh-pill {
+  background: rgba(242, 237, 227, 0.04);
+  border-color: rgba(214, 178, 106, 0.22);
+  color: rgba(242, 237, 227, 0.66);
+  box-shadow: inset 0 1px 0 rgba(246, 231, 191, 0.06);
+  transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sh-pill:hover {
+  border-color: rgba(246, 231, 191, 0.5);
+  color: var(--ivory);
+  box-shadow: inset 0 1px 0 rgba(246, 231, 191, 0.1), 0 8px 30px -16px rgba(214, 178, 106, 0.6);
+}
+
+.sh-pill .sh-kbd,
+.sh-kbd {
+  background: rgba(242, 237, 227, 0.04);
+  border-color: rgba(214, 178, 106, 0.24);
+  color: rgba(242, 237, 227, 0.66);
+}
+
+/* ---------- Phone tab bar and "+" ---------- */
+@media (max-width: 767px) {
+  .sh-tabs {
+    background: rgba(8, 8, 10, 0.97);
+    border-top: 1px solid rgba(214, 178, 106, 0.18);
+    box-shadow: 0 -18px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  .db .sh-tab {
+    color: rgba(242, 237, 227, 0.68);
+  }
+
+  .db .sh-tab.active {
+    color: var(--champ);
+  }
+
+  .db .sh-tab.active .sh-icon {
+    color: var(--gold);
+    filter: drop-shadow(0 0 6px rgba(214, 178, 106, 0.6));
+  }
+
+  .sh-fab {
+    background: var(--metal-flat);
+    color: var(--on-gold);
+    border: 1px solid rgba(246, 231, 191, 0.6);
+    box-shadow:
+      0 14px 34px -10px rgba(214, 178, 106, 0.6),
+      0 6px 18px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 250, 235, 0.7);
+    overflow: hidden;
+  }
+
+  .sh-fab:active {
+    transform: scale(0.94);
+  }
+}
+
+/* The tab bar's marker: a short gold line over the tab you're on. */
+.gx-tabmark {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gx-tabmark::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--deep), var(--champ), var(--deep));
+  box-shadow: 0 0 10px rgba(246, 231, 191, 0.7);
+}
+
+.gx-tabmark[data-on="on"] {
+  opacity: 1;
+}
+
+.gx-tabmark[data-ready="on"] {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+/* ---------- Pop-ups: quick search, More sheet, slide-overs ---------- */
+.sh-scrim {
+  background: rgba(3, 3, 4, 0.62);
+}
+
+.sh-sheet,
+.sh-quick {
+  background: linear-gradient(160deg, rgba(26, 25, 30, 0.9), rgba(10, 10, 12, 0.94));
+  color: var(--ivory);
+  border: 1px solid rgba(214, 178, 106, 0.22);
+  box-shadow:
+    0 40px 90px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(246, 231, 191, 0.12);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sh-sheet,
+  .sh-quick {
+    background: #121115;
+  }
+}
+
+.sh-handle {
+  background: rgba(214, 178, 106, 0.4);
+}
+
+.sh-quick-search {
+  border-bottom-color: rgba(214, 178, 106, 0.16);
+}
+
+.db .sh-quick .sh-quick-search input,
+.db .sh-quick .sh-quick-search input:focus,
+.db .sh-quick .sh-quick-search input:hover {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ivory);
+  caret-color: var(--gold);
+}
+
+.sh-quick-search:focus-within {
+  border-bottom-color: rgba(214, 178, 106, 0.5);
+}
+
+.sh-quick-search input::placeholder {
+  color: rgba(242, 237, 227, 0.55);
+}
+
+.sh-quick-title,
+.sh-quick-group,
+.sh-quick-group-title,
+.sh-quick-group > h3,
+.sh-quick-group > p:first-child {
+  color: var(--gold-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sh-quick-item {
+  color: var(--ivory);
+  transition: background-color 0.2s ease;
+}
+
+.sh-quick-item:hover,
+.sh-quick-item.active,
+.sh-quick-item[aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.04));
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.18);
+}
+
+.sh-quick-ico {
+  background: rgba(214, 178, 106, 0.1);
+  border-color: rgba(214, 178, 106, 0.24);
+  color: var(--gold);
+}
+
+.sh-quick-item.active .sh-quick-ico,
+.sh-quick-item[aria-selected="true"] .sh-quick-ico {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.6);
+  color: var(--on-gold);
+}
+
+.sh-quick-kind {
+  color: rgba(242, 237, 227, 0.6);
+}
+
+.sh-quick-empty {
+  color: rgba(242, 237, 227, 0.66);
+}
+
+.db .sh-sheet .sh-link {
+  color: var(--ivory);
+}
+
+.db .sh-sheet .sh-link .sh-icon {
+  color: var(--gold);
+}
+
+.db .sh-sheet .sh-link.active {
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.18), rgba(214, 178, 106, 0.04));
+}
+
+.sh-sheet-label {
+  color: var(--gold-text);
+}
+
+.sh-sheet-foot {
+  border-top-color: rgba(214, 178, 106, 0.16);
+}
+
+.sh-sheet-foot .sh-email {
+  color: rgba(242, 237, 227, 0.6);
+}
+
+.sh-sheet-foot .sh-logout {
+  color: var(--ivory);
+}
+
+.so-panel {
+  background: linear-gradient(170deg, rgba(24, 23, 28, 0.97), rgba(9, 9, 11, 0.98));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-left: 1px solid rgba(214, 178, 106, 0.24);
+  box-shadow: -40px 0 90px -30px rgba(0, 0, 0, 0.95), inset 1px 0 0 rgba(246, 231, 191, 0.08);
+}
+
+.so-head {
+  border-bottom-color: rgba(214, 178, 106, 0.16);
+}
+
+@media (max-width: 767px) {
+  .so-panel {
+    border-left: 0;
+    border-top: 1px solid rgba(214, 178, 106, 0.3);
+    box-shadow: 0 -30px 80px -20px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(246, 231, 191, 0.14);
+  }
+}
+
+.sh-toast {
+  background: linear-gradient(160deg, #1c1b20, #0c0c0e);
+  color: var(--ivory);
+  border: 1px solid rgba(214, 178, 106, 0.35);
+  box-shadow: 0 20px 50px -18px rgba(0, 0, 0, 0.9), 0 0 30px -12px rgba(214, 178, 106, 0.45);
+}
+
+/* ---------- Panels: dark glass, gold hairline, specular edge ---------- */
+.db .card,
+.db .stat-tile {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgba(214, 178, 106, 0.16);
+  border-radius: var(--radius);
+  box-shadow:
+    0 40px 80px -48px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(246, 231, 191, 0.08);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.db .card.span-8,
+.db .card.span-4 {
+  overflow: hidden;
+}
+
+/* The specular top edge: light catching the rim. */
+.db .card::before,
+.db .stat-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, rgba(246, 231, 191, 0.5), transparent);
+  pointer-events: none;
+}
+
+/* The light that follows a pointer or finger (GoldFx.js moves it). */
+.db .card::after,
+.db .stat-tile::after {
+  content: "";
+  position: absolute;
+  left: -210px;
+  top: -210px;
+  width: 420px;
+  height: 420px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 231, 191, 0.12), rgba(214, 178, 106, 0.05) 40%, transparent 68%);
+  transform: translate3d(var(--sx, 50%), var(--sy, -200px), 0);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.db .card[data-lit="on"]::after,
+.db .stat-tile[data-lit="on"]::after {
+  opacity: 1;
+}
+
+.db .card[data-lit="on"],
+.db .stat-tile[data-lit="on"] {
+  border-color: rgba(246, 231, 191, 0.28);
+}
+
+.db .card {
+  transition: border-color 0.4s ease;
+}
+
+@media (max-width: 899px) {
+  .db .card,
+  .db .stat-tile {
+    border-radius: 16px;
+  }
+}
+
+/* Numbered section labels ("No. 01"). */
+.db-page .card > h2:first-child::before,
+.db-page .card > header > h2:first-child::before {
+  color: var(--gold-text);
+}
+
+.db .stat-label {
+  color: var(--gold-text);
+}
+
+.db .stat-value,
+.db .home-card-value,
+.db .in-stat-value,
+.db .rp-tile strong {
+  color: var(--ivory);
+}
+
+/* ---------- Buttons ---------- */
+/* Primary: a gold metal pill with a band of light that crosses on
+   hover, focus or press. */
+.db .button,
+.db .button.small {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--metal-flat);
+  border: 1px solid rgba(246, 231, 191, 0.6);
+  color: var(--on-gold);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow:
+    0 12px 32px -14px rgba(214, 178, 106, 0.6),
+    inset 0 1px 0 rgba(255, 250, 235, 0.65);
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.db .button::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255, 252, 240, 0.7), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.9s var(--ease-out);
+  pointer-events: none;
+}
+
+.db .button:hover:not(:disabled)::after,
+.db .button:focus-visible::after,
+.db .button:active::after {
+  transform: translateX(330%) skewX(-18deg);
+}
+
+.db .button:hover:not(:disabled) {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.8);
+  color: var(--on-gold);
+  box-shadow:
+    0 16px 40px -12px rgba(214, 178, 106, 0.8),
+    inset 0 1px 0 rgba(255, 250, 235, 0.7);
+}
+
+.db .button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.db .button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* Secondary: glass with a gold edge. */
+.db .button.secondary {
+  background: rgba(242, 237, 227, 0.04);
+  border-color: rgba(214, 178, 106, 0.42);
+  color: var(--ivory);
+  box-shadow: inset 0 1px 0 rgba(246, 231, 191, 0.1);
+}
+
+.db .button.secondary::after,
+.db .button.ghost::after {
+  background: linear-gradient(100deg, transparent, rgba(246, 231, 191, 0.2), transparent);
+}
+
+.db .button.secondary:hover:not(:disabled) {
+  background: rgba(214, 178, 106, 0.1);
+  border-color: rgba(246, 231, 191, 0.65);
+  color: var(--champ);
+  box-shadow: inset 0 1px 0 rgba(246, 231, 191, 0.16), 0 10px 36px -16px rgba(214, 178, 106, 0.55);
+}
+
+.db .button.ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--gold-text);
+}
+
+.db .button.ghost:hover:not(:disabled) {
+  background: rgba(214, 178, 106, 0.08);
+  color: var(--champ);
+  box-shadow: none;
+}
+
+/* Danger: plain words in red until asked; the final "Yes, ..." is a solid
+   red pill with light text, so it reads on dark. */
+.db .button.danger {
+  background: rgba(255, 154, 139, 0.06);
+  border-color: rgba(255, 154, 139, 0.5);
+  color: #ffb4a8;
+  box-shadow: none;
+}
+
+.db .button.danger:hover:not(:disabled) {
+  background: rgba(255, 154, 139, 0.14);
+  border-color: #ffb4a8;
+  color: #ffd2ca;
+  box-shadow: none;
+}
+
+.db .button.confirm-danger,
+.db .button.confirm-danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #b8463a, #8a2a20);
+  border-color: rgba(255, 190, 178, 0.55);
+  color: #fff7f4;
+  box-shadow: 0 12px 30px -14px rgba(220, 80, 60, 0.7), inset 0 1px 0 rgba(255, 220, 210, 0.35);
+}
+
+.db .button.confirm-danger::after {
+  background: linear-gradient(100deg, transparent, rgba(255, 230, 222, 0.35), transparent);
+}
+
+.db .link-button {
+  color: var(--gold-text);
+  text-decoration-color: rgba(214, 178, 106, 0.45);
+}
+
+.db .link-button:hover {
+  color: var(--champ);
+}
+
+.db .link-button.danger {
+  color: var(--error);
+}
+
+/* Share my link: the brightest gold on the page. */
+.db .button.cta-share,
+.db .button.cta-share:hover:not(:disabled) {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.7);
+  color: var(--on-gold);
+}
+
+/* ---------- Forms ---------- */
+.db input:where(:not([type="checkbox"], [type="radio"], [type="file"], [type="range"], [type="color"])),
+.db select,
+.db textarea {
+  background: rgba(12, 12, 14, 0.9);
+  border: 1px solid rgba(214, 178, 106, 0.24);
+  border-radius: 12px;
+  color: var(--ivory);
+  color-scheme: dark;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.db input:hover:not(:focus),
+.db select:hover:not(:focus),
+.db textarea:hover:not(:focus) {
+  border-color: rgba(214, 178, 106, 0.45);
+}
+
+.db input:focus,
+.db select:focus,
+.db textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(214, 178, 106, 0.22), 0 0 24px -6px rgba(214, 178, 106, 0.45), inset 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.db input::placeholder,
+.db textarea::placeholder {
+  color: rgba(242, 237, 227, 0.5);
+}
+
+.db select option {
+  background: #121115;
+  color: var(--ivory);
+}
+
+.db input[type="checkbox"],
+.db input[type="radio"],
+.db input[type="range"] {
+  accent-color: var(--gold);
+}
+
+.db input:disabled,
+.db select:disabled,
+.db textarea:disabled {
+  color: rgba(242, 237, 227, 0.6);
+  border-style: dashed;
+}
+
+.db .db-label,
+.db label,
+.db legend,
+.db .list-title {
+  color: var(--soft);
+}
+
+/* ---------- Chips, segments, badges ---------- */
+.db .chip,
+.db .badge,
+.db .example-tag {
+  border-radius: 999px;
+}
+
+.db .chip {
+  background: rgba(242, 237, 227, 0.03);
+  border-color: rgba(214, 178, 106, 0.28);
+  color: var(--soft);
+}
+
+.db .chip:hover {
+  border-color: rgba(246, 231, 191, 0.55);
+  color: var(--ivory);
+}
+
+.db .chip.active {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.6);
+  color: var(--on-gold);
+  box-shadow: 0 8px 22px -12px rgba(214, 178, 106, 0.7);
+}
+
+.db .segmented {
+  border-radius: 999px;
+  border: 1px solid rgba(214, 178, 106, 0.26);
+  background: rgba(10, 10, 12, 0.8);
+  padding: 3px;
+}
+
+.db .segment {
+  border-radius: 999px;
+  color: var(--soft);
+}
+
+/* The whole segment lights, not the words inside it. Gold = regulars (and
+   any plain choice), ivory = new / everyone, red = blocked, as before. */
+.db .segment input:checked + span {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.db .segment.checked,
+.db .segment:has(input:checked) {
+  border-radius: 999px;
+  background: var(--metal-flat);
+  color: var(--on-gold);
+  font-weight: 600;
+  box-shadow: 0 6px 18px -8px rgba(214, 178, 106, 0.7), inset 0 1px 0 rgba(255, 250, 235, 0.6);
+}
+
+.db .segment.new.checked,
+.db .segment.new:has(input:checked),
+.db .segment.everyone.checked,
+.db .segment.everyone:has(input:checked) {
+  background: linear-gradient(180deg, #faf6ee, #dcd4c5);
+  color: #1a1307;
+  box-shadow: 0 6px 18px -10px rgba(242, 237, 227, 0.5), inset 0 1px 0 #fff;
+}
+
+.db .segment.blocked.checked,
+.db .segment.blocked:has(input:checked) {
+  background: linear-gradient(135deg, #b8463a, #8a2a20);
+  color: #fff7f4;
+  box-shadow: 0 6px 18px -10px rgba(220, 80, 60, 0.7);
+}
+
+.db .badge {
+  border-color: rgba(242, 237, 227, 0.22);
+  color: var(--soft);
+  background: rgba(242, 237, 227, 0.03);
+}
+
+.db .badge.regular {
+  border-color: rgba(214, 178, 106, 0.55);
+  color: var(--champ);
+  background: rgba(214, 178, 106, 0.1);
+}
+
+.db .badge.new {
+  border-color: rgba(242, 237, 227, 0.3);
+  color: var(--ivory);
+}
+
+.db .badge.paid {
+  border-color: rgba(134, 217, 161, 0.45);
+  background: rgba(134, 217, 161, 0.08);
+  color: var(--success);
+}
+
+.db .badge.unpaid {
+  border-color: rgba(242, 166, 90, 0.5);
+  background: rgba(242, 166, 90, 0.08);
+  color: var(--warning);
+}
+
+.db .badge.blocked {
+  border-color: rgba(255, 154, 139, 0.5);
+  background: rgba(255, 154, 139, 0.08);
+  color: var(--error);
+}
+
+.db .example-tag {
+  border-color: rgba(214, 178, 106, 0.4);
+  background: rgba(214, 178, 106, 0.08);
+  color: var(--gold-text);
+}
+
+/* ---------- Messages ---------- */
+.db .message {
+  border-radius: 12px;
+  background: rgba(242, 237, 227, 0.035);
+  border: 1px solid rgba(242, 237, 227, 0.1);
+  border-left: 3px solid var(--border-strong);
+  color: var(--ivory);
+}
+
+.db .message.info {
+  background: rgba(214, 178, 106, 0.06);
+  border-color: rgba(214, 178, 106, 0.2);
+  border-left-color: var(--gold);
+  color: var(--ivory);
+}
+
+.db .message.success {
+  background: rgba(134, 217, 161, 0.06);
+  border-color: rgba(134, 217, 161, 0.2);
+  border-left-color: var(--success);
+  color: #b9edc8;
+}
+
+.db .message.error {
+  background: rgba(255, 154, 139, 0.07);
+  border-color: rgba(255, 154, 139, 0.22);
+  border-left-color: var(--error);
+  color: #ffc4ba;
+}
+
+.db .message.warning {
+  background: rgba(242, 166, 90, 0.07);
+  border-color: rgba(242, 166, 90, 0.22);
+  border-left-color: var(--warning);
+  color: #f9cf9f;
+}
+
+.db .examples-note {
+  border-radius: 12px;
+  border-color: rgba(214, 178, 106, 0.3);
+  border-left-color: var(--gold);
+  background: rgba(214, 178, 106, 0.06);
+  color: var(--soft);
+}
+
+.db .is-example {
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(214, 178, 106, 0.035) 10px 20px);
+}
+
+/* The demo / help / plan banners: a gold-rimmed strip. */
+.db .demo-banner {
+  border-radius: 16px;
+  background:
+    linear-gradient(100deg, rgba(214, 178, 106, 0.14), rgba(214, 178, 106, 0.03) 60%),
+    #0e0e10;
+  border: 1px solid rgba(214, 178, 106, 0.3);
+  outline: 0;
+  color: var(--ivory);
+  box-shadow: inset 0 1px 0 rgba(246, 231, 191, 0.1);
+}
+
+.db .demo-banner strong {
+  color: var(--champ);
+}
+
+.db .demo-banner.help-banner {
+  background: linear-gradient(100deg, rgba(134, 217, 161, 0.14), rgba(134, 217, 161, 0.03) 60%), #0e0e10;
+  border-color: rgba(134, 217, 161, 0.35);
+  color: var(--ivory);
+}
+
+/* ---------- Rows and lists: a gold sheen on hover and press ---------- */
+.db .client-row,
+.db .booking-row,
+.db .settings-nav-link,
+.db .rq-list > li,
+.db .fold-links a {
+  position: relative;
+}
+
+.db .client-row,
+.db .booking-row,
+.db .settings-nav-link {
+  border-radius: 12px;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.db .client-row:hover,
+.db .booking-row:hover,
+.db .settings-nav-link:hover {
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.1), rgba(214, 178, 106, 0.02) 70%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.14);
+}
+
+.db .client-row:active,
+.db .booking-row:active {
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.04));
+}
+
+.db .settings-nav-link.active {
+  background: linear-gradient(90deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.02));
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.db .settings-nav-link::before {
+  color: var(--gold-text);
+}
+
+.db .client-row-chevron,
+.db .db-row-chevron {
+  color: rgba(214, 178, 106, 0.7);
+}
+
+/* Tabs (Money, Control Room...): gold underline that lights. */
+.db .cr-tab {
+  color: var(--soft);
+  border-color: transparent;
+}
+
+.db .cr-tab:hover {
+  color: var(--ivory);
+}
+
+.db .cr-tab.active {
+  color: var(--champ);
+  border-color: var(--gold);
+  box-shadow: 0 10px 18px -16px rgba(214, 178, 106, 0.9);
+}
+
+.db .cr-tabs {
+  border-color: rgba(214, 178, 106, 0.16);
+}
+
+/* Tables. */
+.db table th {
+  color: var(--gold-text);
+}
+
+.db table td,
+.db table th {
+  border-color: rgba(242, 237, 227, 0.08);
+}
+
+/* ---------- Calendar ---------- */
+.db .mc-grid {
+  border-color: rgba(214, 178, 106, 0.16);
+  border-radius: 16px;
+}
+
+.db .mc-cell,
+.db .mc-weekday {
+  background: rgba(14, 14, 16, 0.9);
+}
+
+.db .mc-cell.off {
+  background: #0a0a0c;
+}
+
+.db .mc-cell.today .mc-num {
+  background: var(--metal-flat);
+  color: var(--on-gold);
+  border-radius: 999px;
+  box-shadow: 0 0 16px -2px rgba(214, 178, 106, 0.6);
+}
+
+.db .mc-cell.selected {
+  box-shadow: inset 0 0 0 1px var(--gold), inset 0 0 24px -8px rgba(214, 178, 106, 0.4);
+}
+
+.dv-booking.regular {
+  background: linear-gradient(180deg, rgba(214, 178, 106, 0.3), rgba(140, 106, 44, 0.22));
+  color: var(--ivory);
+}
+
+.db .op-day.active {
+  box-shadow: inset 0 -2px 0 var(--gold), 0 12px 24px -18px rgba(214, 178, 106, 0.9);
+  color: var(--champ);
+}
+
+/* ---------- Home: the week and the month ---------- */
+.db .hf-hero {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The glow may reach past the page's edge; never let it make the page
+   scroll sideways (clip, unlike hidden, keeps sticky bars working). */
+.db .db-main {
+  overflow-x: clip;
+}
+
+/* A slow pool of gold light behind them (runs only while on screen). */
+.db .hf-hero::before {
+  content: "";
+  position: absolute;
+  inset: -22% -8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.05) 50%, transparent);
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.db .card.hf-card {
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(214, 178, 106, 0.08), transparent 60%),
+    var(--glass-bg);
+  border-color: rgba(214, 178, 106, 0.24);
+  box-shadow:
+    0 50px 100px -50px rgba(0, 0, 0, 0.95),
+    0 0 60px -30px rgba(214, 178, 106, 0.35),
+    inset 0 1px 0 rgba(246, 231, 191, 0.12);
+}
+
+.db .hf-card-head h2 {
+  color: var(--gold-text);
+}
+
+.db .hf-figure {
+  font-family: var(--display);
+  color: var(--gold);
+  background-image: var(--metal);
+  background-size: 250% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.db .hf-figure-unit,
+.db .hf-figure .hf-chip {
+  -webkit-text-fill-color: currentColor;
+}
+
+.db .hf-figure-unit {
+  color: var(--muted);
+}
+
+.db .hf-chip {
+  border-color: rgba(214, 178, 106, 0.35);
+  color: var(--soft);
+}
+
+.db .hf-chip.is-up {
+  background: rgba(134, 217, 161, 0.1);
+  border-color: rgba(134, 217, 161, 0.4);
+  color: var(--success);
+}
+
+/* Molten gold bars. */
+.db .hf-bar-track {
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(246, 231, 191, 0.03), rgba(246, 231, 191, 0.07));
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.1);
+}
+
+.db .hf-bar-fill {
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 235, 0.55), transparent 18%),
+    linear-gradient(180deg, #f6e7bf 0%, #d6b26a 35%, #a07a34 75%, #4a3714 100%);
+  box-shadow: 0 0 22px -4px rgba(214, 178, 106, 0.55), inset 0 1px 0 rgba(255, 250, 235, 0.7);
+}
+
+.db .hf-bar.is-past .hf-bar-fill {
+  opacity: 0.4;
+  box-shadow: none;
+}
+
+.db .hf-bar.is-today .hf-bar-track {
+  box-shadow: inset 0 0 0 1.5px var(--champ), 0 0 20px -6px rgba(246, 231, 191, 0.7);
+}
+
+.db .hf-bar.is-today .hf-bar-track::after {
+  background: rgba(255, 250, 235, 0.85);
+  box-shadow: 0 0 8px rgba(255, 250, 235, 0.9);
+}
+
+.db .hf-bars-mark::after {
+  background: var(--champ);
+  box-shadow: 0 0 10px rgba(246, 231, 191, 0.8);
+}
+
+/* The money line: liquid gold over a gold wash. */
+.db .hf-curve-this {
+  stroke: url(#gx-line);
+  stroke-width: 2.75;
+}
+
+.db .hf-curve-glow {
+  fill: none;
+  stroke: rgba(246, 231, 191, 0.35);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+}
+
+.db .hf-curve-area {
+  fill: url(#gx-fill);
+  stroke: none;
+}
+
+.db .hf-curve-last {
+  stroke: rgba(242, 237, 227, 0.4);
+}
+
+.db .hf-mark-dot {
+  fill: var(--champ);
+  stroke: #0e0e10;
+}
+
+.db .hf-mark-ring {
+  fill: rgba(246, 231, 191, 0.22);
+}
+
+.db .hf-mark-line {
+  stroke: rgba(246, 231, 191, 0.45);
+}
+
+.db .hf-did {
+  border-color: rgba(214, 178, 106, 0.16);
+}
+
+.db .hf-did strong {
+  color: var(--champ);
+}
+
+.db .hf-did h2 {
+  color: var(--gold-text);
+}
+
+/* Fill your book: small glass panels. */
+.db .hf-move {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.db .hf-move::after {
+  content: "";
+  position: absolute;
+  left: -160px;
+  top: -160px;
+  width: 320px;
+  height: 320px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 231, 191, 0.12), rgba(214, 178, 106, 0.04) 40%, transparent 68%);
+  transform: translate3d(var(--sx, 50%), var(--sy, -200px), 0);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.db .hf-move[data-lit="on"]::after {
+  opacity: 1;
+}
+
+.db .home-check {
+  border-color: rgba(214, 178, 106, 0.5);
+  border-radius: 6px;
+}
+
+.db .home-checklist li.done .home-check {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.6);
+  box-shadow: inset 0 0 0 3px #16151a;
+}
+
+.db .home-attention-dot {
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(214, 178, 106, 0.7);
+}
+
+.db .home-setup-lead {
+  border-color: rgba(214, 178, 106, 0.35);
+  box-shadow: 0 0 0 1px rgba(214, 178, 106, 0.12), 0 40px 80px -48px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(246, 231, 191, 0.1);
+}
+
+.db .empty-mini-icon {
+  background: rgba(214, 178, 106, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.25);
+  color: var(--gold);
+}
+
+/* ---------- Picking cards (business type, date and time choices) ---------- */
+.db .type-card {
+  border-radius: 14px;
+  border-color: rgba(214, 178, 106, 0.2);
+  background: rgba(242, 237, 227, 0.025);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.db .type-card:hover {
+  border-color: rgba(246, 231, 191, 0.5);
+}
+
+.db .type-card.selected {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.7);
+  color: var(--on-gold);
+  box-shadow: 0 16px 40px -18px rgba(214, 178, 106, 0.7);
+}
+
+.db .type-card.selected .type-card-name {
+  color: var(--on-gold);
+}
+
+.db .type-card.selected .type-card-blurb,
+.db .type-card.selected .type-card-now {
+  color: rgba(26, 19, 7, 0.78);
+}
+
+.db .choice.selected,
+.db .date-choice.selected,
+.db .time-choice.selected {
+  background: var(--metal-flat);
+  border-color: rgba(246, 231, 191, 0.6);
+  color: var(--on-gold);
+  box-shadow: 0 8px 22px -12px rgba(214, 178, 106, 0.7);
+}
+
+.db .date-choice.selected .small-text {
+  color: rgba(26, 19, 7, 0.75);
+}
+
+.db .op-arrow,
+.db .dv-nav {
+  border-radius: 999px;
+  border-color: rgba(214, 178, 106, 0.35);
+  color: var(--gold-text);
+}
+
+.db .op-day {
+  border-radius: 12px;
+}
+
+.db .swatch,
+.db .mc-swatch {
+  border: 1px solid rgba(214, 178, 106, 0.4);
+}
+
+.db .cal-cell,
+.db .cal-cell.working {
+  border-radius: 10px;
+}
+
+/* Boxes inside panels: soft corners and a gold hairline, like the panels. */
+.db .client-card,
+.db .history-stats,
+.db .db-next,
+.db .cal-details,
+.db .merge-panel,
+.db .dup-notice,
+.db .ib-question,
+.db .rp-tile,
+.db .holiday-switch,
+.db .in-stats,
+.db details.collapsible,
+.db .op-week-fold {
+  border-radius: 14px;
+  border-color: rgba(214, 178, 106, 0.18);
+}
+
+.db .client-card {
+  background: rgba(242, 237, 227, 0.025);
+}
+
+.db .outcome-choice,
+.db .event-day {
+  border-radius: 10px;
+  border-color: rgba(214, 178, 106, 0.28);
+  background: rgba(242, 237, 227, 0.03);
+  color: var(--ivory);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.db .outcome-choice:hover {
+  border-color: rgba(246, 231, 191, 0.6);
+  background: rgba(214, 178, 106, 0.08);
+}
+
+/* ---------- Charts (Money, Insights) ---------- */
+.db .mn-bar {
+  fill: var(--gold);
+}
+
+.db .mn-bar.future {
+  fill: rgba(242, 237, 227, 0.12);
+}
+
+.db .mn-axis {
+  stroke: rgba(214, 178, 106, 0.3);
+}
+
+.db .mn-period a {
+  border-radius: 999px;
+  border-color: rgba(214, 178, 106, 0.35);
+  color: var(--gold-text);
+  background: rgba(242, 237, 227, 0.03);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.db .mn-period a:hover {
+  border-color: var(--champ);
+  background: rgba(214, 178, 106, 0.1);
+}
+
+/* Regulars in gold, everyone else in a quiet ivory: apart in lightness
+   as well as colour. */
+.db .rc-swatch.regular,
+.db .rp-key.regular,
+.db .rc-seg.regular {
+  background: linear-gradient(180deg, #f6e7bf, #d6b26a 40%, #a07a34);
+}
+
+.db .rc-swatch.new,
+.db .rp-key.new,
+.db .rc-seg.new {
+  background: rgba(242, 237, 227, 0.4);
+}
+
+.db .rc-tip {
+  background: linear-gradient(160deg, #1c1b20, #0e0e10);
+  border: 1px solid rgba(214, 178, 106, 0.3);
+  color: var(--ivory);
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.9);
+}
+
+.db .rc-hit.active {
+  background: rgba(214, 178, 106, 0.08);
+}
+
+/* Busy-times grid: the gold deepens with the count; capped so the
+   numbers in it stay readable. */
+.db .in-cell {
+  border-radius: 6px;
+  background: rgba(214, 178, 106, calc(var(--a, 0.08) * 0.5));
+}
+
+.db .in-bar > span,
+.db .pj-bar > span {
+  background: linear-gradient(90deg, var(--deep), var(--gold), var(--champ));
+}
+
+.db .in-stats,
+.db .in-stat {
+  border-color: rgba(214, 178, 106, 0.18);
+}
+
+/* ---------- Control Room status colours on dark ---------- */
+.cr-dot {
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(134, 217, 161, 0.6);
+}
+
+.cr-dot.warn {
+  background: var(--warning);
+  box-shadow: 0 0 8px rgba(242, 166, 90, 0.6);
+}
+
+.cr-dot.fail {
+  background: var(--error);
+  box-shadow: 0 0 8px rgba(255, 154, 139, 0.6);
+}
+
+.cr-word {
+  color: var(--success);
+}
+
+.cr-word.warn {
+  color: var(--warning);
+}
+
+.cr-word.fail {
+  color: var(--error);
+}
+
+.cr-meter span {
+  background: linear-gradient(90deg, var(--deep), var(--gold), var(--champ));
+}
+
+/* ---------- First-visit tips (they live outside .db) ---------- */
+body:has(.db) .gd-card {
+  background: linear-gradient(160deg, rgba(28, 27, 32, 0.98), rgba(10, 10, 12, 0.98));
+  color: var(--ivory, #f2ede3);
+  border: 1px solid rgba(214, 178, 106, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.95), 0 0 40px -18px rgba(214, 178, 106, 0.4), inset 0 1px 0 rgba(246, 231, 191, 0.14);
+}
+
+body:has(.db) .gd-card::before,
+body:has(.db) .gd-layer .gd-dots span.active {
+  background: linear-gradient(90deg, #8c6a2c, #f6e7bf);
+}
+
+body:has(.db) .gd-layer .gd-count {
+  color: #e2c483;
+}
+
+body:has(.db) .gd-layer .gd-title {
+  font-family: var(--font-display), "Bodoni Moda", Georgia, serif;
+  color: #f6e7bf;
+}
+
+body:has(.db) .gd-layer .gd-next {
+  background: linear-gradient(135deg, #f6e7bf 0%, #e2c483 28%, #d6b26a 50%, #a07a34 100%);
+  border-color: rgba(246, 231, 191, 0.6);
+  color: #1a1307;
+}
+
+body:has(.db) .gd-spot {
+  border-color: #d6b26a;
+  box-shadow: 0 0 0 4px rgba(214, 178, 106, 0.2), 0 0 40px -6px rgba(214, 178, 106, 0.5);
+}
+
+body:has(.db) .gd-help.gd-help:hover,
+body:has(.db) .gd-help.gd-help:focus-visible {
+  background: #d6b26a;
+  border-color: #d6b26a;
+  color: #1a1307;
+  -webkit-text-fill-color: #1a1307;
+}
+
+body:has(.db) .gd-layer .gd-actions {
+  border-top-color: rgba(214, 178, 106, 0.18);
+}
+
+/* ---------- Motion ---------- */
+/* Page titles: the light sweeps across the gold as you arrive. */
+@keyframes gx-sweep {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0% 50%;
+  }
+}
+
+/* Panels rise with depth on the first visit of the day (Home's
+   once-a-day entrance, .is-play from useEntrance.js). */
+@keyframes gx-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+}
+
+@keyframes gx-drift {
+  0% {
+    transform: translate3d(-6%, 2%, 0) scale(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(6%, -3%, 0) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-6%, 2%, 0) scale(1);
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db .db-pagehead h1,
+  .db .settings-nav-title {
+    animation: gx-sweep 1.8s cubic-bezier(0.2, 0.7, 0.1, 1) 0.1s both;
+  }
+
+  .db .hf-week.is-play .hf-figure,
+  .db .hf-month.is-play .hf-figure {
+    animation: gx-sweep 2.2s cubic-bezier(0.2, 0.7, 0.1, 1) 0.6s both;
+  }
+
+  .db .hf-week.is-play,
+  .db .hf-month.is-play {
+    animation: gx-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+  }
+
+  .db .hf-month.is-play {
+    animation-delay: 0.12s;
+  }
+
+  .db .hf-hero:has(.is-play) ~ .hf-did,
+  .db .hf-hero:has(.is-play) ~ .hf-moves-wrap {
+    animation: gx-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) 0.28s both;
+  }
+
+  .db .hf-hero:has(.is-play) ~ .g12 {
+    animation: gx-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) 0.4s both;
+  }
+
+  .db .hf-hero[data-glow="on"]::before {
+    animation: gx-drift 14s ease-in-out infinite;
+  }
+
+  .db .hf-month.is-play .hf-curve-area {
+    animation: gx-fade 1.2s ease 1s both;
+  }
+
+  .db .hf-month.is-play .hf-curve-glow {
+    stroke-dasharray: 1;
+    animation: hf-draw 1.5s cubic-bezier(0.45, 0, 0.15, 1) 0.15s both;
+  }
+
+  .sh-side .sh-link,
+  .db .chip,
+  .db .segment {
+    transition: color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  /* Grain moves only with a mouse (wide screens); phones keep it still. */
+  @media (hover: hover) and (pointer: fine) {
+    .db::after {
+      animation: gx-grain 0.9s steps(5) infinite;
+      inset: -60px;
+    }
+  }
+}
+
+@keyframes gx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gx-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-22px, 14px, 0); }
+  40% { transform: translate3d(18px, -26px, 0); }
+  60% { transform: translate3d(-12px, 30px, 0); }
+  80% { transform: translate3d(26px, 8px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .db .button::after,
+  .db .card::after,
+  .db .stat-tile::after,
+  .db .hf-move::after {
+    display: none;
+  }
+
+  .gx-mark,
+  .gx-tabmark,
+  .db .card,
+  .db .button {
+    transition: none !important;
+  }
+
+  .db .hf-hero::before {
+    animation: none;
+  }
+}
+
+/* ---------- Print: dark on white, no glass ---------- */
+@media print {
+  .db {
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #111;
+    --ink: #111;
+    --ivory: #111;
+    --soft: #333;
+    --muted: #444;
+    --gold-text: #5a4210;
+    --border: #ccc;
+    --hair: #ccc;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body:has(.db) {
+    background: #fff !important;
+  }
+
+  .db::before,
+  .db::after,
+  .sh-side,
+  .sh-top,
+  .sh-tabs,
+  .sh-fab,
+  .aw-launcher,
+  .db .card::before,
+  .db .card::after {
+    display: none !important;
+  }
+
+  .db .db-main {
+    margin-left: 0 !important;
+  }
+
+  .db .card,
+  .db .stat-tile {
+    background: #fff !important;
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+  }
+
+  .db .db-pagehead h1,
+  .db .hf-figure,
+  .db .gx-metal,
+  .db .settings-nav-title {
+    background: none !important;
+    -webkit-text-fill-color: #111 !important;
+    color: #111 !important;
+  }
+
+  .db .button {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+}

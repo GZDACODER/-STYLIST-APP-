@@ -1,11 +1,12 @@
 import { displayFont } from "@/lib/fonts";
 import "../dashboard/dashboard.css";
+import "../dashboard/gold.css";
 
 // The wrap-up email's link opens here: the dashboard's look, without the
 // menu (and without logging in; see lib/visitPass.js).
 const display = displayFont;
 
-export const viewport = { themeColor: "#2A0A10" };
+export const viewport = { themeColor: "#060607" };
 
 export default function VisitsLayout({ children }) {
   return (

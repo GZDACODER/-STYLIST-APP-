@@ -25,7 +25,7 @@
   flex-direction: column;
   gap: 6px;
   margin: 0;
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(110, 36, 49, 0.25);
+  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(214, 178, 106, 0.25);
 }
 
 .hf-card-head {
@@ -43,7 +43,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .db .hf-figure,
@@ -56,14 +56,14 @@
   font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
   font-size: clamp(2.6rem, 6vw, 3.6rem);
   line-height: 1;
-  color: var(--ink, #1b1718);
+  color: var(--ink);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .hf-figure-unit {
   font-family: var(--font-sans), sans-serif;
   font-size: 0.95rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-chip {
@@ -73,20 +73,20 @@
   font-family: var(--font-sans), sans-serif;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--ink, #1b1718);
+  color: var(--ink);
 }
 
 .hf-chip.is-up {
-  border-color: rgba(110, 36, 49, 0.45);
-  background: rgba(110, 36, 49, 0.12);
-  color: #6e2431;
+  border-color: rgba(214, 178, 106, 0.45);
+  background: rgba(214, 178, 106, 0.12);
+  color: var(--gold-text);
 }
 
 .db .hf-sub,
 .ln .hf-sub {
   margin: 0;
   font-size: 0.92rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .db .hf-sub-tight,
@@ -99,7 +99,7 @@
   min-height: 1.4em;
   margin: 0;
   font-size: 0.85rem;
-  color: #6e2431;
+  color: var(--gold-text);
 }
 
 /* This week: seven bars, like a page of an appointment book. */
@@ -138,7 +138,7 @@
   height: 2px;
   margin: 0 auto;
   border-radius: 2px;
-  background: #6e2431;
+  background: var(--gold);
 }
 
 .hf-bars.has-tip .hf-bars-mark {
@@ -186,7 +186,7 @@
   gap: 0 14px;
   margin: 0;
   font-size: 0.85rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-visit {
@@ -195,7 +195,7 @@
 
 .hf-visit b {
   font-weight: 600;
-  color: var(--ink, #1b1718);
+  color: var(--ink);
 }
 
 .hf-visit-narrow {
@@ -237,7 +237,7 @@
   position: relative;
   flex: 1;
   border-radius: 8px;
-  background: rgba(42, 10, 16, 0.05);
+  background: rgba(246, 231, 191, 0.07);
   overflow: hidden;
 }
 
@@ -248,12 +248,12 @@
   bottom: 0;
   height: var(--h);
   border-radius: 8px;
-  background: linear-gradient(180deg, #e7d3cf, #6e2431);
+  background: linear-gradient(180deg, var(--gold), var(--gold));
   transform-origin: bottom;
 }
 
 .hf-bar.is-empty .hf-bar-track {
-  background: repeating-linear-gradient(90deg, rgba(42, 10, 16, 0.16) 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat;
+  background: repeating-linear-gradient(90deg, rgba(246, 231, 191, 0.22) 0 4px, transparent 4px 8px) bottom / 100% 2px no-repeat;
 }
 
 .hf-bar.is-past .hf-bar-fill {
@@ -261,7 +261,7 @@
 }
 
 .hf-bar.is-today .hf-bar-track {
-  box-shadow: inset 0 0 0 1.5px #6e2431;
+  box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
 /* "Now": a thin gold hairline across today's bar. */
@@ -272,13 +272,13 @@
   right: 0;
   top: 50%;
   height: 1px;
-  background: #6e2431;
+  background: var(--gold);
 }
 
 .hf-bar.is-tip .hf-bar-track,
 .db .hf-bar:focus-visible .hf-bar-track,
 .ln .hf-bar:focus-visible .hf-bar-track {
-  box-shadow: inset 0 0 0 2px #6e2431;
+  box-shadow: inset 0 0 0 2px var(--gold);
 }
 
 .db .hf-bar:focus-visible,
@@ -292,11 +292,11 @@
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-bar.is-today .hf-bar-label {
-  color: #6e2431;
+  color: var(--gold-text);
 }
 
 /* This month: the curve. */
@@ -309,7 +309,7 @@
 
 .hf-curve-this {
   fill: none;
-  stroke: #6e2431;
+  stroke: var(--gold);
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -317,7 +317,7 @@
 
 .hf-curve-last {
   fill: none;
-  stroke: rgba(42, 10, 16, 0.35);
+  stroke: rgba(246, 231, 191, 0.49);
   stroke-width: 1.5;
   stroke-dasharray: 2 4;
   stroke-linecap: round;
@@ -337,7 +337,7 @@
 
 .db .hf-curve:focus-visible,
 .ln .hf-curve:focus-visible {
-  outline: 2px solid #6e2431;
+  outline: 2px solid var(--gold);
   outline-offset: 6px;
   border-radius: 6px;
 }
@@ -349,29 +349,29 @@
 }
 
 .hf-mark-line {
-  stroke: rgba(110, 36, 49, 0.4);
+  stroke: rgba(214, 178, 106, 0.4);
   stroke-width: 1;
   opacity: 0;
 }
 
 .hf-mark-dot {
-  fill: #6e2431;
-  stroke: #f6f5f1;
+  fill: var(--gold);
+  stroke: var(--bg);
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .hf-mark-ring {
-  fill: rgba(110, 36, 49, 0.18);
+  fill: rgba(214, 178, 106, 0.18);
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .hf-mark-last circle {
-  fill: #f6f5f1;
-  stroke: rgba(42, 10, 16, 0.5);
+  fill: var(--bg);
+  stroke: rgba(246, 231, 191, 0.7);
   stroke-width: 1.5;
 }
 
@@ -438,7 +438,7 @@
   .db .hf-move:hover,
   .ln .hf-move:hover {
     transform: translateY(-2px);
-    box-shadow: var(--glass-shadow), 0 14px 30px -18px rgba(60, 16, 24, 0.35);
+    box-shadow: var(--glass-shadow), 0 14px 30px -18px rgba(0, 0, 0, 0.91);
   }
 }
 
@@ -453,14 +453,14 @@
   font-family: var(--font-display), Georgia, serif;
   font-size: 1.3rem;
   line-height: 1.2;
-  color: var(--ink, #1b1718);
+  color: var(--ink);
 }
 
 .db .hf-move-text,
 .ln .hf-move-text {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-move-actions {
@@ -477,7 +477,7 @@
   margin: auto 0 0;
   padding-top: 8px;
   font-weight: 600;
-  color: #6e2431;
+  color: var(--gold-text);
 }
 
 /* Touch and hover detail, only when motion is welcome: the marker and the
@@ -529,7 +529,7 @@
     animation: hf-ring 1.6s ease-out 1.6s backwards;
   }
   .hf-week.is-play.is-full .hf-figure {
-    background: linear-gradient(100deg, var(--ink, #1b1718) 40%, #e7d3cf 50%, var(--ink, #1b1718) 60%) 0 0 / 300% 100%;
+    background: linear-gradient(100deg, var(--fill) 40%, var(--gold) 50%, var(--fill) 60%) 0 0 / 300% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -604,8 +604,8 @@
   gap: 6px 22px;
   margin: 0 0 24px;
   padding: 14px 4px;
-  border-top: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
-  border-bottom: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
+  border-top: 1px solid var(--glass-line, rgba(214, 178, 106, 0.16));
+  border-bottom: 1px solid var(--glass-line, rgba(214, 178, 106, 0.16));
 }
 
 .db .hf-did h2 {
@@ -615,7 +615,7 @@
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-did ul {
@@ -626,7 +626,7 @@
   padding: 0;
   list-style: none;
   font-size: 0.92rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .hf-did strong {
@@ -634,26 +634,26 @@
   font-size: 1.2rem;
   font-weight: 500;
   font-variant-numeric: lining-nums;
-  color: var(--ink, #1b1718);
+  color: var(--ink);
 }
 
 /* Up next and Needs attention: rows answer a touch. The chevron leans the
    way the row goes, the dot wakes, and a pressed row gives a little. */
 .db .home-rows .client-row:active .home-attention-action,
 .db .home-rows .client-row:focus-visible .home-attention-action {
-  color: var(--ink, #1b1718);
+  color: var(--ink);
 }
 
 .db .home-rows .client-row:active .client-row-chevron {
-  color: #6e2431;
+  color: var(--gold-text);
 }
 
 @media (hover: hover) {
   .db .home-rows .client-row:hover .home-attention-action {
-    color: var(--ink, #1b1718);
+    color: var(--ink);
   }
   .db .home-rows .client-row:hover .client-row-chevron {
-    color: #6e2431;
+    color: var(--gold-text);
   }
 }
 
@@ -691,9 +691,9 @@
 /* The landing page has no .card styles: its live Home cards carry .hf-solo. */
 .hf-solo {
   padding: 26px 28px;
-  border: 1px solid var(--glass-line, rgba(42, 10, 16, 0.09));
+  border: 1px solid var(--glass-line, rgba(214, 178, 106, 0.16));
   border-radius: 14px;
-  background: var(--glass, rgba(246, 245, 241, 0.72));
+  background: var(--glass, rgba(22, 21, 26, 0.72));
 }
 
 @media (max-width: 599px) {

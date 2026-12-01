@@ -1,61 +1,84 @@
 /* =========================================================
-   Stylist dashboard: the same editorial look as the booking page.
-   Warm ivory page, white panels with hairline borders, black for
-   text, the sidebar and main buttons. Gold only for small accents
-   (active nav item, today's date, key numbers, focus rings).
-   Everything here is inside .db, so the booking pages and the
-   home/login pages are untouched.
+   Stylist dashboard: black and liquid gold, the same house as the
+   homepage (app/(home)/house.css). Onyx ground, dark glass panels with
+   gold hairlines, ivory text, gold as light and metal. The signature
+   layer (glass, sheen, motion) is gold.css, loaded last.
+   Everything here is inside .db, so the booking pages (which read
+   globals.css and each pro's own colour) are untouched.
    ========================================================= */
 
 .db {
-  /* The shared colour settings from globals.css, redefined for the dashboard. */
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --surface-2: #ffffff;
-  --input: #ffffff;
-  --text: #2a0a10;
-  --muted: #6e6764;
-  --faint: #a09995;
-  --gold: #8c3a46;
-  --gold-light: #2a0a10; /* used for links and some labels: black on ivory */
-  --gold-dark: #5a1a26;
-  --gold-soft: rgba(140, 58, 70, 0.14);
-  --gold-gradient: #2a0a10; /* main buttons and selected chips: solid black */
-  --on-gold: #f6f5f1;
-  --border: #e0ddd7;
-  --border-strong: #c7c1b9;
-  --divider: #e7e4de;
-  --success: #3d6b49;
-  --success-soft: rgba(61, 107, 73, 0.08);
-  --error: #9b3426;
-  --error-soft: rgba(155, 52, 38, 0.06);
-  --blocked: #9b3426;
-  --warning: #8a5a10;
-  --warning-soft: rgba(138, 90, 16, 0.07);
-  --radius: 0;
-  --radius-sm: 0;
-  --shadow: none;
-  --glow: none;
+  /* The house palette (same values as the homepage). */
+  --onyx: #060607;
+  --raised: #0e0e10;
+  --raised-2: #16151a;
+  --champ: #f6e7bf;
+  --deep: #8c6a2c;
+  --umber: #4a3714;
+  --ivory: #f2ede3;
+  --soft: #c9c2b5;
+  --smoke: #a8a194; /* the homepage's smoke, lightened for small text on glass */
+  --metal: linear-gradient(100deg, #a07a34 0%, #d6b26a 20%, #f6e7bf 34%, #d6b26a 48%, #a07a34 64%, #d6b26a 80%, #f6e7bf 92%, #d6b26a 100%);
+  --metal-flat: linear-gradient(135deg, #f6e7bf 0%, #e2c483 28%, #d6b26a 50%, #a07a34 100%);
+  --glass-bg: linear-gradient(160deg, rgba(30, 28, 34, 0.92), rgba(12, 12, 14, 0.96));
+  --display: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  --ink: #2a0a10;
-  --hair: #e0ddd7;
+  /* The shared colour settings from globals.css, redefined for the dashboard. */
+  --bg: #060607;
+  --surface: #0e0e10;
+  --surface-2: #16151a;
+  --well: #0a0a0c; /* sunken: closed days, empty cells */
+  --input: #0c0c0e;
+  --text: #f2ede3;
+  --muted: #a8a194;
+  --faint: #948d80;
+  --gold: #d6b26a;
+  --gold-text: #e2c483; /* gold words and links on onyx */
+  --gold-bright: #f6e7bf;
+  --gold-light: #e2c483; /* links and some labels */
+  --gold-dark: #8c6a2c;
+  --gold-soft: rgba(214, 178, 106, 0.12);
+  --gold-gradient: var(--metal-flat); /* main buttons and selected chips */
+  --on-gold: #1a1307;
+  --fill: var(--metal-flat); /* what used to be solid ink: selected, primary */
+  --on-fill: #1a1307;
+  --border: rgba(214, 178, 106, 0.16);
+  --border-strong: rgba(214, 178, 106, 0.34);
+  --divider: rgba(242, 237, 227, 0.08);
+  --rule: rgba(214, 178, 106, 0.42); /* what used to be an ink line */
+  --success: #86d9a1;
+  --success-soft: rgba(134, 217, 161, 0.1);
+  --error: #ff9a8b;
+  --error-soft: rgba(255, 154, 139, 0.1);
+  --blocked: #ff9a8b;
+  --warning: #f2a65a;
+  --warning-soft: rgba(242, 166, 90, 0.1);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(246, 231, 191, 0.08);
+  --glow: 0 0 0 1px var(--border-strong), 0 10px 40px -16px rgba(214, 178, 106, 0.5);
+
+  --ink: #f2ede3;
+  --hair: rgba(214, 178, 106, 0.16);
   --side: 232px;
 
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  color-scheme: light;
-  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+  font-family: var(--font-sans), "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 body:has(.db) {
-  background: #f6f5f1;
+  background: #060607;
 }
 
 .db ::selection {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .db a {
@@ -130,8 +153,8 @@ body:has(.db) {
   width: var(--side);
   display: flex;
   flex-direction: column;
-  background: var(--ink);
-  color: #ecebe6;
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .db-brand {
@@ -147,7 +170,7 @@ body:has(.db) {
   font-size: 1.55rem;
   font-weight: 500;
   line-height: 1.1;
-  color: #ecebe6;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
@@ -188,12 +211,12 @@ body:has(.db) {
 }
 
 .db .db-nav-item:hover {
-  color: #ecebe6;
+  color: var(--ink);
 }
 
 /* The active item: white text and a gold bar on the left. */
 .db .db-nav-item.active {
-  color: #ecebe6;
+  color: var(--ink);
 }
 
 .db-nav-item.active::before {
@@ -304,8 +327,8 @@ body:has(.db) {
     justify-content: space-between;
     gap: 16px;
     padding: 14px 20px;
-    background: var(--ink);
-    color: #ecebe6;
+    background: var(--fill);
+    color: var(--on-fill);
   }
 
   .db-topbar .db-brand-name {
@@ -351,9 +374,9 @@ body:has(.db) {
 /* ---------- Buttons ---------- */
 .db .button {
   border-radius: 0;
-  background: var(--ink);
-  color: var(--bg);
-  border: 1px solid var(--ink);
+  background: var(--fill);
+  color: var(--on-fill);
+  border: 1px solid var(--rule);
   box-shadow: none;
   font-family: var(--font-sans), sans-serif;
   font-size: 0.75rem;
@@ -374,8 +397,8 @@ body:has(.db) {
 }
 
 .db .button.secondary:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .db .button:active,
@@ -413,7 +436,7 @@ body:has(.db) {
 .db select,
 .db textarea {
   border-radius: 0;
-  background: #fff;
+  background: var(--surface-2);
   border-color: var(--border-strong);
 }
 
@@ -442,19 +465,19 @@ body:has(.db) {
 }
 
 .db .badge.blocked {
-  border-color: rgba(155, 52, 38, 0.45);
+  border-color: rgba(255, 143, 128, 0.45);
   color: var(--error);
   background: transparent;
 }
 
 .db .badge.paid {
-  border-color: rgba(61, 107, 73, 0.45);
+  border-color: rgba(127, 212, 155, 0.45);
   color: var(--success);
   background: transparent;
 }
 
 .db .badge.unpaid {
-  border-color: rgba(138, 90, 16, 0.45);
+  border-color: rgba(240, 165, 74, 0.45);
   color: var(--warning);
   background: transparent;
 }
@@ -472,15 +495,15 @@ body:has(.db) {
 }
 
 .db .chip.active {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--fill);
+  color: var(--on-fill);
+  border-color: var(--rule);
 }
 
 .db .segmented {
   border-radius: 0;
   border-color: var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .db .segment {
@@ -489,8 +512,8 @@ body:has(.db) {
 
 .db .segment.checked,
 .db .segment input:checked + span {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .db .regular-star {
@@ -508,7 +531,7 @@ body:has(.db) {
   border-radius: 0;
   border: 0;
   border-left: 2px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--ink);
 }
 
@@ -530,7 +553,7 @@ body:has(.db) {
 .db .message.info {
   border-left-color: var(--gold);
   color: var(--ink);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 /* ---------- Lists: thin divider lines ---------- */
@@ -542,7 +565,7 @@ body:has(.db) {
 
 .db .client-card {
   border-radius: 0;
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--hair);
 }
 
@@ -566,29 +589,29 @@ body:has(.db) {
 /* ---------- Availability calendar ---------- */
 .db .cal-cell {
   border-radius: 0;
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--divider);
 }
 
 .db .cal-cell.working {
-  background: #fff;
+  background: var(--surface-2);
   border-color: var(--border-strong);
   color: var(--ink);
 }
 
 .db .cal-cell.off,
 .db .cal-cell.unset {
-  background: #ebe9e4;
+  background: var(--well);
   color: var(--faint);
 }
 
 .db .cal-cell.blocked {
   background: repeating-linear-gradient(
     135deg,
-    rgba(155, 52, 38, 0.05),
-    rgba(155, 52, 38, 0.05) 6px,
-    rgba(155, 52, 38, 0.11) 6px,
-    rgba(155, 52, 38, 0.11) 12px
+    rgba(255, 143, 128, 0.05),
+    rgba(255, 143, 128, 0.05) 6px,
+    rgba(255, 143, 128, 0.11) 6px,
+    rgba(255, 143, 128, 0.11) 12px
   );
   color: var(--error);
 }
@@ -608,13 +631,13 @@ body:has(.db) {
 }
 
 .db .cal-cell.selected {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--rule);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 
 .db .cal-details {
   border-radius: 0;
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .db .swatch {
@@ -622,12 +645,12 @@ body:has(.db) {
 }
 
 .db .swatch.working {
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--border-strong);
 }
 
 .db .swatch.off {
-  background: #e7e1d5;
+  background: var(--well);
 }
 
 /* ---------- Today page ---------- */
@@ -664,7 +687,7 @@ body:has(.db) {
   gap: 0;
   margin: 0 0 48px;
   border: 1px solid var(--hair);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .db-stat {
@@ -743,7 +766,7 @@ body:has(.db) {
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   margin-bottom: 4px;
 }
 
@@ -800,7 +823,7 @@ body:has(.db) {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--fill);
 }
 
 .db-slot.past .db-slot-body::before {
@@ -931,7 +954,7 @@ body:has(.db) {
 
 .db input[type="checkbox"],
 .db input[type="radio"] {
-  accent-color: var(--ink);
+  accent-color: var(--gold);
 }
 
 /* Calendar weekday names: quiet, not gold. */
@@ -964,7 +987,7 @@ body:has(.db) {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   margin-bottom: 14px;
-  background: var(--ink, #2a0a10);
+  background: var(--fill);
 }
 
 .db .cover-photo .row-links {
@@ -1053,14 +1076,14 @@ body:has(.db) {
 
 .db .button.confirm-danger {
   background: transparent;
-  color: #8a3a30;
-  border: 1px solid rgba(138, 58, 48, 0.55);
+  color: var(--error);
+  border: 1px solid rgba(255, 143, 128, 0.55);
 }
 
 .db .button.confirm-danger:hover:not(:disabled) {
-  background: #8a3a30;
-  color: #fff;
-  border-color: #8a3a30;
+  background: var(--error);
+  color: var(--ink);
+  border-color: var(--error);
 }
 
 /* Cancelled bookings: "Deposit kept · $20.00", neutral outline. */
@@ -1517,7 +1540,7 @@ body:has(.db) {
   min-height: 42px;
   padding: 8px 10px;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--ink);
   font: inherit;
   font-size: 0.82rem;
@@ -1527,13 +1550,13 @@ body:has(.db) {
 }
 
 .db .outcome-choice:hover {
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 
 .db .outcome-choice.checked {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--on-gold);
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
 }
 
 .db .outcome-choice.completed_owed.checked {
@@ -1617,13 +1640,13 @@ body:has(.db) {
 }
 
 .db .client-row:active {
-  background: #fff;
+  background: var(--surface-2);
   border-left-color: var(--gold);
 }
 
 @media (hover: hover) {
   .db .client-row:hover {
-    background: #fff;
+    background: var(--surface-2);
     border-left-color: var(--gold);
   }
 }
@@ -1742,7 +1765,7 @@ body:has(.db) {
 .db .dup-notice {
   margin: 0 0 16px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--hair);
   border-left: 2px solid var(--gold);
 }
@@ -1801,7 +1824,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .client-sheet::backdrop {
-  background: rgba(42, 10, 16, 0.55);
+  background: rgba(4, 4, 5, 0.6);
 }
 
 .db .client-sheet-inner {
@@ -1848,7 +1871,7 @@ body:has(dialog.client-sheet[open]) {
     max-height: 100dvh;
     border: 0;
     border-left: 2px solid var(--gold);
-    box-shadow: -24px 0 60px rgba(42, 10, 16, 0.22);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.57);
     animation: db-sheet-in 0.22s ease-out;
   }
 
@@ -1876,7 +1899,7 @@ body:has(dialog.client-sheet[open]) {
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--hair);
   border-left: 2px solid var(--gold);
 }
@@ -2013,7 +2036,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .merge-option.checked {
-  border-color: var(--ink);
+  border-color: var(--rule);
   box-shadow: inset 3px 0 0 var(--gold);
 }
 
@@ -2022,7 +2045,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 0;
   padding: 0;
   flex-shrink: 0;
-  accent-color: var(--ink);
+  accent-color: var(--gold);
 }
 
 .db .merge-summary .merge-label {
@@ -2346,7 +2369,7 @@ body:has(dialog.client-sheet[open]) {
   color: var(--gold-dark);
   border-right: 1px solid var(--hair);
   border-bottom: 1px solid var(--hair);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .db .mc-cell {
@@ -2362,7 +2385,7 @@ body:has(dialog.client-sheet[open]) {
   border-right: 1px solid var(--hair);
   border-bottom: 1px solid var(--hair);
   border-radius: 0;
-  background: #fff;
+  background: var(--surface-2);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -2376,16 +2399,16 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .mc-cell.off {
-  background: #ebe9e4;
+  background: var(--well);
 }
 
 .db .mc-cell.blocked {
   background: repeating-linear-gradient(
     135deg,
-    rgba(155, 52, 38, 0.04),
-    rgba(155, 52, 38, 0.04) 6px,
-    rgba(155, 52, 38, 0.1) 6px,
-    rgba(155, 52, 38, 0.1) 12px
+    rgba(255, 143, 128, 0.04),
+    rgba(255, 143, 128, 0.04) 6px,
+    rgba(255, 143, 128, 0.1) 6px,
+    rgba(255, 143, 128, 0.1) 12px
   );
 }
 
@@ -2401,7 +2424,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .mc-cell.selected {
-  box-shadow: inset 0 0 0 2px var(--ink);
+  box-shadow: inset 0 0 0 2px var(--rule);
 }
 
 .db .mc-cell:focus-visible {
@@ -2423,7 +2446,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .mc-cell.today .mc-num {
   background: var(--gold);
-  color: #fff;
+  color: var(--on-gold);
   border-radius: 50%;
 }
 
@@ -2490,8 +2513,8 @@ body:has(dialog.client-sheet[open]) {
     padding: 0 5px;
     font-size: 0.66rem;
     font-weight: 600;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--fill);
+    color: var(--on-fill);
   }
 
   .db .mc-cell.past .mc-count {
@@ -2537,11 +2560,11 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .mc-swatch.off {
-  background: #ebe9e4;
+  background: var(--well);
 }
 
 .db .mc-swatch.blocked {
-  background: repeating-linear-gradient(135deg, rgba(155, 52, 38, 0.08), rgba(155, 52, 38, 0.08) 3px, rgba(155, 52, 38, 0.2) 3px, rgba(155, 52, 38, 0.2) 6px);
+  background: repeating-linear-gradient(135deg, rgba(255, 143, 128, 0.08), rgba(255, 143, 128, 0.08) 3px, rgba(255, 143, 128, 0.2) 3px, rgba(255, 143, 128, 0.2) 6px);
 }
 
 .db .mc-day .day-heading {
@@ -2605,7 +2628,7 @@ body:has(dialog.client-sheet[open]) {
   flex-direction: column;
   gap: 4px;
   padding: 16px;
-  background: #fff;
+  background: var(--surface-2);
   min-width: 0;
 }
 
@@ -2683,13 +2706,13 @@ body:has(dialog.client-sheet[open]) {
 .db .rc-swatch.regular,
 .db .rp-key.regular,
 .db .rc-seg.regular {
-  background: #a8790f;
+  background: var(--gold);
 }
 
 .db .rc-swatch.new,
 .db .rp-key.new,
 .db .rc-seg.new {
-  background: #3d3a35;
+  background: var(--raised);
 }
 
 .db .rc {
@@ -2775,7 +2798,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .rc-hit:hover,
 .db .rc-hit.active {
-  background: rgba(42, 10, 16, 0.035);
+  background: rgba(246, 231, 191, 0.05);
 }
 
 .db .rc-hit:focus-visible {
@@ -2844,9 +2867,9 @@ body:has(dialog.client-sheet[open]) {
   gap: 2px;
   min-width: 150px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--surface-2);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 24px rgba(42, 10, 16, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.31);
   font-size: 0.82rem;
   color: var(--ink);
   pointer-events: none;
@@ -2924,7 +2947,7 @@ body:has(dialog.client-sheet[open]) {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  background: #ebe9e4;
+  background: var(--well);
   border: 1px solid var(--hair);
 }
 
@@ -2951,7 +2974,7 @@ body:has(dialog.client-sheet[open]) {
   min-height: 36px;
   padding: 0;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
@@ -3070,7 +3093,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--hair);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .db .ib-row {
@@ -3161,7 +3184,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .mc-event {
   border-left: 2px solid var(--muted);
-  background: #f1eee8;
+  background: var(--well);
 }
 
 .db .mc-event b {
@@ -3314,12 +3337,15 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw {
-  --aw-ink: #2a0a10;
-  --aw-paper: #f6f5f1;
-  --aw-bot: #ebe9e4;
-  --aw-gold: #8c3a46;
-  --aw-muted: #6e6764;
-  --aw-line: #e0ddd7;
+  --aw-ink: #f2ede3;
+  --aw-paper: #0e0e10;
+  --aw-bot: #16151a;
+  --aw-gold: #d6b26a;
+  --aw-muted: #a8a194;
+  --aw-line: rgba(214, 178, 106, 0.2);
+  --aw-deep: #141317; /* the launcher and the panel's head */
+  --aw-fill: linear-gradient(135deg, #f6e7bf 0%, #e2c483 28%, #d6b26a 50%, #a07a34 100%);
+  --aw-on-fill: #1a1307;
   --aw-bottom: 24px;
   font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
 }
@@ -3340,19 +3366,20 @@ body:has(dialog.client-sheet[open]) {
   height: 56px;
   border: 0;
   border-radius: 50%;
-  background: var(--aw-ink);
+  background: var(--aw-deep);
   color: var(--aw-gold);
+  border: 1px solid rgba(214, 178, 106, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(42, 10, 16, 0.28), 0 2px 6px rgba(42, 10, 16, 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.73), 0 2px 6px rgba(0, 0, 0, 0.47);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .aw-launcher:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(42, 10, 16, 0.32), 0 3px 8px rgba(42, 10, 16, 0.2);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.83), 0 3px 8px rgba(0, 0, 0, 0.52);
 }
 
 .aw-launcher:focus-visible {
@@ -3361,7 +3388,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-launcher.open {
-  color: #fff;
+  color: var(--ink);
 }
 
 /* A change is waiting for Confirm: a gold dot on the button. */
@@ -3374,7 +3401,7 @@ body:has(dialog.client-sheet[open]) {
   height: 12px;
   border-radius: 50%;
   background: var(--aw-gold);
-  border: 2px solid var(--aw-ink);
+  border: 2px solid var(--aw-deep);
 }
 
 .aw-panel {
@@ -3386,10 +3413,10 @@ body:has(dialog.client-sheet[open]) {
   height: min(620px, calc(100vh - var(--aw-bottom) - 100px));
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface-2);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(42, 10, 16, 0.24), 0 4px 14px rgba(42, 10, 16, 0.12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.31);
   animation: aw-in 0.2s ease-out;
 }
 
@@ -3427,15 +3454,16 @@ body:has(dialog.client-sheet[open]) {
   align-items: center;
   gap: 12px;
   padding: 14px 12px 14px 16px;
-  background: var(--aw-ink);
-  color: #fff;
+  background: var(--aw-deep);
+  color: var(--ink);
+  border-bottom: 1px solid var(--aw-line);
 }
 
 .aw-avatar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(140, 58, 70, 0.18);
+  background: rgba(214, 178, 106, 0.18);
   color: var(--aw-gold);
   display: inline-flex;
   align-items: center;
@@ -3458,7 +3486,7 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-title span {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(242, 237, 227, 0.62);
 }
 
 .aw-icon-btn {
@@ -3467,7 +3495,7 @@ body:has(dialog.client-sheet[open]) {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(242, 237, 227, 0.8);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3475,8 +3503,8 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(22, 21, 26, 0.1);
+  color: var(--ink);
 }
 
 .aw-log {
@@ -3503,14 +3531,14 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-bubble.you {
   align-self: flex-end;
-  background: var(--aw-ink);
-  color: #fff;
+  background: var(--aw-fill);
+  color: var(--aw-on-fill);
   border-bottom-right-radius: 6px;
 }
 
 .aw-bubble.bot {
   align-self: flex-start;
-  background: #fff;
+  background: var(--surface-2);
   color: var(--aw-ink);
   border: 1px solid var(--aw-line);
   border-bottom-left-radius: 6px;
@@ -3561,7 +3589,7 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-chip {
   border: 1px solid var(--aw-line);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--aw-ink);
   border-radius: 999px;
   padding: 8px 14px;
@@ -3572,7 +3600,7 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-chip:hover {
   border-color: var(--aw-gold);
-  background: rgba(140, 58, 70, 0.08);
+  background: rgba(214, 178, 106, 0.08);
 }
 
 .aw-confirm {
@@ -3580,9 +3608,9 @@ body:has(dialog.client-sheet[open]) {
   margin-top: 4px;
   padding: 14px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--surface-2);
   border: 1.5px solid var(--aw-gold);
-  box-shadow: 0 6px 18px rgba(140, 58, 70, 0.15);
+  box-shadow: 0 6px 18px rgba(214, 178, 106, 0.15);
 }
 
 .aw-confirm-label {
@@ -3610,7 +3638,7 @@ body:has(dialog.client-sheet[open]) {
 .aw-btn {
   flex: 1;
   border: 1px solid var(--aw-line);
-  background: #fff;
+  background: var(--surface-2);
   color: var(--aw-ink);
   border-radius: 999px;
   padding: 9px 14px;
@@ -3621,9 +3649,9 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-btn.primary {
-  background: var(--aw-ink);
-  border-color: var(--aw-ink);
-  color: #fff;
+  background: var(--aw-fill);
+  border-color: var(--aw-gold);
+  color: var(--aw-on-fill);
 }
 
 .aw-btn:hover {
@@ -3638,13 +3666,13 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-note.ok {
-  background: rgba(61, 107, 73, 0.1);
-  color: #2f5a3b;
+  background: rgba(127, 212, 155, 0.1);
+  color: var(--success);
 }
 
 .aw-note.err {
-  background: rgba(155, 52, 38, 0.08);
-  color: #9b3426;
+  background: rgba(255, 143, 128, 0.08);
+  color: var(--error);
 }
 
 .aw form.aw-input {
@@ -3654,7 +3682,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 8px;
   padding: 10px 12px 12px;
   border-top: 1px solid var(--aw-line);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .aw .aw-input textarea {
@@ -3676,10 +3704,10 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw .aw-input textarea:focus {
-  box-shadow: 0 0 0 3px rgba(140, 58, 70, 0.15);
+  box-shadow: 0 0 0 3px rgba(214, 178, 106, 0.15);
   outline: none;
   border-color: var(--aw-gold);
-  background: #fff;
+  background: var(--surface-2);
 }
 
 .aw-send {
@@ -3688,8 +3716,8 @@ body:has(dialog.client-sheet[open]) {
   flex: none;
   border: 0;
   border-radius: 50%;
-  background: var(--aw-ink);
-  color: #fff;
+  background: var(--aw-fill);
+  color: var(--aw-on-fill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3697,7 +3725,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-send:disabled {
-  background: #c7c1b9;
+  background: var(--well);
   cursor: default;
 }
 
@@ -3752,16 +3780,16 @@ body:has(dialog.client-sheet[open]) {
   min-width: 44px;
   padding: 8px 6px;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
   font-size: 0.82rem;
   color: var(--ink);
   cursor: pointer;
 }
 
 .db .event-day.checked {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
 }
 
 .db .event-day input,
@@ -3788,7 +3816,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .event-swatch.checked {
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 
 .db .event-day:focus-within,
@@ -3835,7 +3863,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 8px;
   flex: none;
   border: 1px solid var(--border-strong);
-  background: #fff;
+  background: var(--surface-2);
   padding: 4px 10px 4px 4px;
   border-radius: 999px !important;
   cursor: pointer;
@@ -4233,7 +4261,7 @@ body:has(dialog.client-sheet[open]) {
 /* Leads Home until a client could book: same gold edge as the Home cards. */
 .db .home-setup-lead {
   margin: 0 0 20px;
-  box-shadow: inset 0 0 0 1px rgba(110, 36, 49, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.25);
 }
 
 .home-checklist {
@@ -4262,8 +4290,8 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .home-checklist li.done .home-check {
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--fill);
+  border-color: var(--rule);
   box-shadow: inset 0 0 0 3px var(--surface);
 }
 
@@ -4304,15 +4332,15 @@ body:has(dialog.client-sheet[open]) {
   gap: 8px;
   margin: 12px 0 0;
   padding: 10px 12px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 
 .db .op-bulk .button {
   margin: 0;
   background: transparent;
   color: var(--bg);
-  border-color: rgba(250, 247, 242, 0.4);
+  border-color: rgba(242, 237, 227, 0.4);
 }
 
 .db .op-bulk .link-button {
@@ -4384,9 +4412,9 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .op-day.active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
 }
 
 .db .op-day.active strong {
@@ -4519,7 +4547,7 @@ body:has(dialog.client-sheet[open]) {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 28px rgba(42, 10, 16, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
 }
 
 .db .op-menu-list button {
@@ -4548,7 +4576,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .op-bulk .op-danger {
-  color: #f0b4aa;
+  color: var(--error);
 }
 
 .op-check {
@@ -4626,7 +4654,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .is-example {
-  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(140, 58, 70, 0.05) 10px 20px);
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(214, 178, 106, 0.05) 10px 20px);
 }
 
 .db .examples-note {
@@ -4730,9 +4758,9 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .feedback-choice input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--bg);
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
 }
 
 .db .feedback-choice input:focus-visible + span {
@@ -4763,7 +4791,7 @@ body:has(dialog.client-sheet[open]) {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8a8377;
+  color: var(--muted);
 }
 
 .aw-example-list {
@@ -4824,7 +4852,7 @@ body:has(dialog.client-sheet[open]) {
   font-size: 1.05rem;
   word-break: break-all;
   padding: 12px 14px;
-  background: var(--paper-2, #f6f3ec);
+  background: var(--paper-2);
   border-radius: 8px;
   margin: 0;
 }
@@ -4842,9 +4870,9 @@ body:has(dialog.client-sheet[open]) {
 .share-kit-item img {
   width: 100%;
   height: auto;
-  border: 1px solid rgba(42, 10, 16, 0.12);
+  border: 1px solid rgba(214, 178, 106, 0.22);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface-2);
 }
 .share-kit-item img.is-square {
   aspect-ratio: 1;
@@ -4864,7 +4892,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 18px;
 }
 .share-messages li + li {
-  border-top: 1px solid rgba(42, 10, 16, 0.1);
+  border-top: 1px solid rgba(214, 178, 106, 0.18);
   padding-top: 18px;
 }
 .share-message-head {
@@ -4919,7 +4947,7 @@ body:has(dialog.client-sheet[open]) {
 .rp-top li::before {
   content: counter(rp-top);
   font-family: var(--font-display), Georgia, serif;
-  color: #a88a4d;
+  color: var(--gold-text);
   width: 18px;
 }
 .rp-top-name {
@@ -4970,7 +4998,7 @@ body:has(dialog.client-sheet[open]) {
 
 /* Running late notices (Today) */
 .late-notices {
-  border-left: 3px solid #b07b80;
+  border-left: 3px solid var(--gold);
 }
 .late-notice {
   display: flex;
@@ -5018,7 +5046,7 @@ body:has(dialog.client-sheet[open]) {
   padding: 0;
 }
 .rp-stars {
-  color: #b07b80;
+  color: var(--gold-text);
   letter-spacing: 2px;
 }
 
@@ -5045,7 +5073,7 @@ body:has(dialog.client-sheet[open]) {
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .dv-nav:hover {
-  border-color: var(--ink);
+  border-color: var(--rule);
 }
 .dv-date {
   display: flex;
@@ -5103,9 +5131,9 @@ body:has(dialog.client-sheet[open]) {
 }
 .dv-chip.closed,
 .dv-chip.blocked {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ecebe6;
+  background: var(--fill);
+  border-color: var(--rule);
+  color: var(--on-fill);
 }
 .dv-chip.off {
   color: var(--muted);
@@ -5122,7 +5150,7 @@ body:has(dialog.client-sheet[open]) {
   position: absolute;
   left: var(--dv-gutter);
   right: 0;
-  background: repeating-linear-gradient(135deg, rgba(42, 10, 16, 0.035) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(135deg, rgba(246, 231, 191, 0.05) 0 6px, transparent 6px 12px);
 }
 .dv-hour {
   position: absolute;
@@ -5166,21 +5194,21 @@ body:has(dialog.client-sheet[open]) {
 }
 .dv-block:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(42, 10, 16, 0.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.31);
 }
 .dv-block:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
 .dv-booking {
-  background: linear-gradient(180deg, #f3f1ec, #f6eedb);
+  background: linear-gradient(180deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.06));
   border-left: 3px solid var(--gold);
   color: var(--ink);
 }
 .dv-booking.regular {
-  background: linear-gradient(180deg, #14120f, #2a0a10);
+  background: linear-gradient(180deg, var(--raised), var(--raised));
   border-left-color: var(--gold);
-  color: #ecebe6;
+  color: var(--ink);
 }
 .dv-booking.regular .dv-meta {
   color: rgba(236, 235, 230, 0.7);
@@ -5189,14 +5217,14 @@ body:has(dialog.client-sheet[open]) {
   opacity: 0.55;
 }
 .dv-event {
-  background: color-mix(in srgb, var(--ev) 14%, #fff);
+  background: color-mix(in srgb, var(--ev) 14%, var(--surface-2));
   border-left: 3px solid var(--ev);
   color: var(--ink);
 }
 .dv-event.blocks {
-  background: repeating-linear-gradient(135deg, #1b1915 0 7px, #26231d 7px 14px);
+  background: repeating-linear-gradient(135deg, var(--raised) 0 7px, var(--raised) 7px 14px);
   border-left-color: var(--ev);
-  color: #ecebe6;
+  color: var(--ink);
 }
 .dv-event.blocks .dv-meta {
   color: rgba(236, 235, 230, 0.7);
@@ -5239,7 +5267,7 @@ body:has(dialog.client-sheet[open]) {
   color: var(--success);
 }
 .dv-booking.regular .dv-tag.paid {
-  color: #c8e6c9;
+  color: var(--success);
 }
 .dv-tag.warn {
   color: var(--warning);
@@ -5425,7 +5453,7 @@ body:has(dialog.client-sheet[open]) {
 }
 .db .lw-sent,
 .db .lw-nudged {
-  color: var(--gold-deep, #6e2431);
+  color: var(--gold-deep);
 }
 @media (max-width: 720px) {
   .db .lw-send,
@@ -5472,14 +5500,14 @@ body:has(dialog.client-sheet[open]) {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: left;
-  color: var(--muted, #6e6764);
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .ap-table td {
   padding: 12px 16px;
   vertical-align: top;
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .ap-table tr:last-child td {
@@ -5488,7 +5516,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .ap-name {
   font-weight: 600;
-  color: var(--ink, #2a0a10);
+  color: var(--ink);
 }
 
 .db .ap-sub {
@@ -5496,11 +5524,11 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .ap-plan.is-paying {
-  color: #2f6b3f;
+  color: var(--success);
 }
 
 .db .ap-plan.is-ended {
-  color: #9a3b2e;
+  color: var(--error);
 }
 
 .db .ap-stuck {
@@ -5530,11 +5558,11 @@ body:has(dialog.client-sheet[open]) {
   grid-template-columns: 9.5rem minmax(0, 1fr);
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .ap-facts dt {
-  color: var(--muted, #6e6764);
+  color: var(--muted);
   font-size: 0.88rem;
 }
 
@@ -5553,7 +5581,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 0;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .ap-action p {
@@ -5600,13 +5628,13 @@ body:has(dialog.client-sheet[open]) {
 
 .db .ap-log li {
   padding: 8px 0;
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .ap-log-when {
   display: inline-block;
   min-width: 7.5rem;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
   font-size: 0.86rem;
 }
 
@@ -5642,7 +5670,7 @@ body:has(dialog.client-sheet[open]) {
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .db .am-tile .am-v {
@@ -5678,13 +5706,13 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .button.danger {
-  color: #9a3b2e;
-  border-color: #9a3b2e;
+  color: var(--error);
+  border-color: var(--error);
 }
 
 .db .badge.ap-paused {
-  background: #f4dcd6;
-  color: #9a3b2e;
+  background: var(--well);
+  color: var(--error);
 }
 
 /* ---------- Services → Import from another app (services/import) ---------- */
@@ -5707,7 +5735,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 8px;
   margin: 16px 0;
   padding: 32px 16px;
-  border: 2px dashed var(--line, #d8ccb4);
+  border: 2px dashed var(--line);
   border-radius: 14px;
   text-align: center;
 }
@@ -5726,7 +5754,7 @@ body:has(dialog.client-sheet[open]) {
   aspect-ratio: 9 / 16;
   border-radius: 10px;
   overflow: hidden;
-  background: #eee6d8;
+  background: var(--well);
 }
 
 .db .si-thumbs img {
@@ -5744,8 +5772,8 @@ body:has(dialog.client-sheet[open]) {
   height: 30px;
   border: 0;
   border-radius: 50%;
-  background: rgba(42, 10, 16, 0.75);
-  color: #fff;
+  background: rgba(4, 4, 5, 0.75);
+  color: var(--ink);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -5768,8 +5796,8 @@ body:has(dialog.client-sheet[open]) {
   width: 36px;
   height: 36px;
   margin-bottom: 8px;
-  border: 3px solid rgba(110, 36, 49, 0.25);
-  border-top-color: var(--gold, #6e2431);
+  border: 3px solid rgba(214, 178, 106, 0.25);
+  border-top-color: var(--gold);
   border-radius: 50%;
   animation: si-spin 0.9s linear infinite;
 }
@@ -5798,14 +5826,14 @@ body:has(dialog.client-sheet[open]) {
   gap: 8px;
   align-items: start;
   padding: 10px 0;
-  border-bottom: 1px solid var(--line, #dfdcd6);
+  border-bottom: 1px solid var(--line);
 }
 
 .db .si-head {
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .db .si-cell {
@@ -5822,8 +5850,8 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .si-cell input.is-missing {
-  border-color: #c08a2e;
-  background: #fdf6e7;
+  border-color: var(--warning);
+  background: var(--surface-2);
 }
 
 .db .si-label {
@@ -5831,7 +5859,7 @@ body:has(dialog.client-sheet[open]) {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted, #6e6764);
+  color: var(--muted);
 }
 
 .db .si-flags {
@@ -5847,20 +5875,20 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .si-flag.is-warn {
-  background: #fbecd0;
-  color: #7a5310;
+  background: var(--well);
+  color: var(--warning);
 }
 
 .db .si-flag.is-dup {
-  background: #e9e3f4;
-  color: #4b3c78;
+  background: var(--well);
+  color: #cbbdf2;
 }
 
 .db .si-del {
   min-height: 40px;
   border: 0;
   background: none;
-  color: #9a3b2e;
+  color: var(--error);
   font: inherit;
   font-size: 0.86rem;
   text-decoration: underline;
@@ -5868,13 +5896,13 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .si-row.has-error {
-  background: #fbefec;
+  background: var(--well);
 }
 
 .db .si-row-error {
   grid-column: 1 / -1;
   margin: 0;
-  color: #9a3b2e;
+  color: var(--error);
   font-size: 0.86rem;
 }
 
@@ -5919,8 +5947,8 @@ body:has(dialog.client-sheet[open]) {
 
 /* ---------- Help mode (settings/HelpModeCard, admin/help, layout banners) ---------- */
 .db .demo-banner.help-banner {
-  background: #1d2a22;
-  color: #eef3ee;
+  background: var(--raised);
+  color: var(--ink);
 }
 
 .db .demo-banner.help-banner a:not(.button) {
@@ -5953,7 +5981,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .br-on {
-  background: rgba(110, 36, 49, 0.1);
+  background: rgba(214, 178, 106, 0.1);
 }
 
 .db .br-body {
@@ -5967,7 +5995,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 8px 0 12px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(110, 36, 49, 0.1);
+  background: rgba(214, 178, 106, 0.1);
   font-size: 0.86rem;
   overflow-wrap: anywhere;
   user-select: all;
@@ -5977,18 +6005,18 @@ body:has(dialog.client-sheet[open]) {
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #eee8dc;
-  color: #5f574c;
+  background: var(--well);
+  color: var(--muted);
 }
 
 .db .pl-status.is-paid {
-  background: #dcefe2;
-  color: #2f6b3f;
+  background: var(--well);
+  color: var(--success);
 }
 
 .db .pl-status.is-cancelled {
-  background: #f1e3e0;
-  color: #9a3b2e;
+  background: var(--well);
+  color: var(--error);
 }
 
 .db .pl-row-actions {
@@ -6004,7 +6032,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 6px 0 10px;
   padding: 8px;
   border-radius: 8px;
-  background: repeating-conic-gradient(#ecebe6 0 25%, #fff 0 50%) 0 0 / 14px 14px;
+  background: repeating-conic-gradient(var(--well) 0 25%, var(--surface-2) 0 50%) 0 0 / 14px 14px;
 }
 .db .accent-form {
   margin-top: 18px;
@@ -6015,7 +6043,7 @@ body:has(dialog.client-sheet[open]) {
   width: 48px;
   height: 36px;
   padding: 2px;
-  border: 1px solid rgba(42, 10, 16, 0.2);
+  border: 1px solid rgba(214, 178, 106, 0.36);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface-2);
 }
