@@ -1,7 +1,8 @@
 "use client";
 
-// "Refund deposit": asks first ("Refund Taura's $20.00 deposit?"), then
-// refunds it on Stripe and says how it went.
+// "Refund deposit": a small secondary button that asks first ("Refund
+// Taura's $20.00 deposit?"), then refunds it on Stripe and says how it went.
+// Used on a booking's details, the Cancelled list and Money → Refunds.
 import { useActionState, useState } from "react";
 import { refundBookingDeposit } from "./actions";
 import SubmitButton from "@/components/SubmitButton";
@@ -19,7 +20,7 @@ export default function RefundDepositButton({ id, clientName, depositCents, stil
 
   if (!asking) {
     return (
-      <button type="button" className="link-button quiet-link" onClick={() => setAsking(true)}>
+      <button type="button" className="button small secondary" onClick={() => setAsking(true)}>
         Refund deposit
       </button>
     );
