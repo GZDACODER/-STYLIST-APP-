@@ -1,84 +1,204 @@
 /* =========================================================
-   Stylist dashboard: black and liquid gold, the same house as the
-   homepage (app/(home)/house.css). Onyx ground, dark glass panels with
-   gold hairlines, ivory text, gold as light and metal. The signature
-   layer (glass, sheen, motion) is gold.css, loaded last.
-   Everything here is inside .db, so the booking pages (which read
-   globals.css and each pro's own colour) are untouched.
+   Stylist dashboard: Stone. Warm stone paper, charcoal for the
+   sidebar, ink for words, brass only for small details (the active
+   nav rule, the regular ring, the one primary button, a hairline).
+   Panels are ruled sections on the page, not boxes. Schibsted
+   Grotesk for headings and the interface, Newsreader for the voice:
+   sub-lines, dates, captions and big figures.
+   Dark mode follows the device, or Settings > Appearance
+   (html[data-db-theme], set before paint by ThemeScript.js).
+   The motion layer is stone.css, loaded last.
+   Everything here is inside .db (and .au for sign-in), so the
+   booking pages (globals.css and each pro's colour) are untouched.
    ========================================================= */
 
 .db {
-  /* The house palette (same values as the homepage). */
-  --onyx: #060607;
-  --raised: #0e0e10;
-  --raised-2: #16151a;
-  --champ: #f6e7bf;
-  --deep: #8c6a2c;
-  --umber: #4a3714;
-  --ivory: #f2ede3;
-  --soft: #c9c2b5;
-  --smoke: #a8a194; /* the homepage's smoke, lightened for small text on glass */
-  --metal: linear-gradient(100deg, #a07a34 0%, #d6b26a 20%, #f6e7bf 34%, #d6b26a 48%, #a07a34 64%, #d6b26a 80%, #f6e7bf 92%, #d6b26a 100%);
-  --metal-flat: linear-gradient(135deg, #f6e7bf 0%, #e2c483 28%, #d6b26a 50%, #a07a34 100%);
-  --glass-bg: linear-gradient(160deg, rgba(30, 28, 34, 0.92), rgba(12, 12, 14, 0.96));
-  --display: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  /* Stone, light. */
+  --stone: #ede8e0;
+  --tint: #e3ddd2;
+  --charcoal: #2b2a28;
+  --brass: #9c7a45;
+  --scrim: #161514;
 
-  /* The shared colour settings from globals.css, redefined for the dashboard. */
-  --bg: #060607;
-  --surface: #0e0e10;
-  --surface-2: #16151a;
-  --well: #0a0a0c; /* sunken: closed days, empty cells */
-  --input: #0c0c0e;
-  --text: #f2ede3;
-  --muted: #a8a194;
-  --faint: #948d80;
-  --gold: #d6b26a;
-  --gold-text: #e2c483; /* gold words and links on onyx */
-  --gold-bright: #f6e7bf;
-  --gold-light: #e2c483; /* links and some labels */
-  --gold-dark: #b08a45; /* deep gold for small text: 4.7:1 or more on every dark surface */
-  --gold-soft: rgba(214, 178, 106, 0.12);
-  --gold-gradient: var(--metal-flat); /* main buttons and selected chips */
-  --on-gold: #1a1307;
-  --fill: var(--metal-flat); /* what used to be solid ink: selected, primary */
-  --on-fill: #1a1307;
-  --border: rgba(214, 178, 106, 0.16);
-  --border-strong: rgba(214, 178, 106, 0.34);
-  --divider: rgba(242, 237, 227, 0.08);
-  --rule: rgba(214, 178, 106, 0.42); /* what used to be an ink line */
-  --success: #86d9a1;
-  --success-soft: rgba(134, 217, 161, 0.1);
-  --error: #ff9a8b;
-  --error-soft: rgba(255, 154, 139, 0.1);
-  --blocked: #ff9a8b;
-  --warning: #f2a65a;
-  --warning-soft: rgba(242, 166, 90, 0.1);
-  --radius: 18px;
-  --radius-sm: 12px;
-  --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(246, 231, 191, 0.08);
-  --glow: 0 0 0 1px var(--border-strong), 0 10px 40px -16px rgba(214, 178, 106, 0.5);
+  --bg: #ede8e0;
+  --surface: #ede8e0;
+  --surface-2: #e3ddd2;
+  --well: #e3ddd2;
+  --input: #f5f2ec;
+  --text: #161514;
+  --ink: #161514;
+  --muted: #625e56;
+  --faint: #625e56;
+  --bar: #2b2a28; /* chart bars and the month line */
+  --bar-open: #cfc8bc; /* open time, not yet booked */
+  --gold: #9c7a45; /* brass: marks and rules, never words */
+  --gold-text: #6e552e; /* brass words: 5.6:1 on stone */
+  --gold-bright: #9c7a45;
+  --gold-light: #161514;
+  --gold-dark: #6e552e;
+  --gold-soft: rgba(156, 122, 69, 0.14);
+  --gold-gradient: #2b2a28; /* main buttons and selected chips: charcoal */
+  --on-gold: #ede8e0;
+  --fill: #2b2a28;
+  --on-fill: #ede8e0;
+  --cta: #9c7a45; /* the one brass button, with ink words */
+  --on-cta: #161514;
+  --border: #cfc8bc;
+  --border-strong: #aea597;
+  --divider: #d9d3c8;
+  --rule: #161514; /* the strong rule under a page title */
+  --hair: #cfc8bc;
+  --success: #33613f;
+  --success-soft: rgba(51, 97, 63, 0.09);
+  --error: #973021;
+  --error-soft: rgba(151, 48, 33, 0.08);
+  --blocked: #973021;
+  --warning: #7d5210;
+  --warning-soft: rgba(125, 82, 16, 0.09);
+  --radius: 2px;
+  --radius-sm: 2px;
+  --shadow: none;
+  --glow: none;
+  --lift: 0 24px 48px -30px rgba(22, 21, 20, 0.42);
 
-  --ink: #f2ede3;
-  --hair: rgba(214, 178, 106, 0.16);
+  /* The sidebar and the phone's top bar: charcoal in both modes. */
+  --side-bg: #2b2a28;
+  --on-side: #ede8e0;
+  --on-side-muted: #b5aea2;
+  --side-rule: #45433f;
+
+  /* Old names some rules still use. */
+  --raised: var(--surface-2);
+  --glass-bg: var(--surface);
+  --metal: var(--fill);
+  --metal-flat: var(--fill);
+  --display: var(--font-display), Georgia, serif;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --side: 232px;
 
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  color-scheme: dark;
-  font-family: var(--font-sans), "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Stone, dark: charcoal and ink with stone words and the same brass. */
+:root[data-db-theme="dark"] .db {
+  --tint: #262522;
+  --brass: #a8854f;
+  --scrim: #000000;
+  --bg: #1c1b19;
+  --surface: #1c1b19;
+  --surface-2: #262522;
+  --well: #262522;
+  --input: #22211f;
+  --text: #ede8e0;
+  --ink: #ede8e0;
+  --muted: #b5aea2;
+  --faint: #b5aea2;
+  --bar: #c4bcae;
+  --bar-open: #45433f;
+  --gold: #a8854f;
+  --gold-text: #c9a877;
+  --gold-bright: #a8854f;
+  --gold-light: #ede8e0;
+  --gold-dark: #c9a877;
+  --gold-soft: rgba(168, 133, 79, 0.16);
+  --gold-gradient: #ede8e0;
+  --on-gold: #161514;
+  --fill: #ede8e0;
+  --on-fill: #161514;
+  --cta: #a8854f;
+  --on-cta: #161514;
+  --border: #3b3935;
+  --border-strong: #5a5650;
+  --divider: #302e2b;
+  --rule: #b5aea2;
+  --hair: #3b3935;
+  --success: #93c49c;
+  --success-soft: rgba(147, 196, 156, 0.1);
+  --error: #ee9d8f;
+  --error-soft: rgba(238, 157, 143, 0.1);
+  --blocked: #ee9d8f;
+  --warning: #dcaa62;
+  --warning-soft: rgba(220, 170, 98, 0.1);
+  --lift: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+  --side-bg: #141312;
+  --on-side: #ede8e0;
+  --on-side-muted: #b5aea2;
+  --side-rule: #302e2b;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-db-theme="light"]) .db {
+    --tint: #262522;
+    --brass: #a8854f;
+    --scrim: #000000;
+    --bg: #1c1b19;
+    --surface: #1c1b19;
+    --surface-2: #262522;
+    --well: #262522;
+    --input: #22211f;
+    --text: #ede8e0;
+    --ink: #ede8e0;
+    --muted: #b5aea2;
+    --faint: #b5aea2;
+    --bar: #c4bcae;
+    --bar-open: #45433f;
+    --gold: #a8854f;
+    --gold-text: #c9a877;
+    --gold-bright: #a8854f;
+    --gold-light: #ede8e0;
+    --gold-dark: #c9a877;
+    --gold-soft: rgba(168, 133, 79, 0.16);
+    --gold-gradient: #ede8e0;
+    --on-gold: #161514;
+    --fill: #ede8e0;
+    --on-fill: #161514;
+    --cta: #a8854f;
+    --on-cta: #161514;
+    --border: #3b3935;
+    --border-strong: #5a5650;
+    --divider: #302e2b;
+    --rule: #b5aea2;
+    --hair: #3b3935;
+    --success: #93c49c;
+    --success-soft: rgba(147, 196, 156, 0.1);
+    --error: #ee9d8f;
+    --error-soft: rgba(238, 157, 143, 0.1);
+    --blocked: #ee9d8f;
+    --warning: #dcaa62;
+    --warning-soft: rgba(220, 170, 98, 0.1);
+    --lift: 0 24px 48px -28px rgba(0, 0, 0, 0.7);
+    --side-bg: #141312;
+    --on-side: #ede8e0;
+    --on-side-muted: #b5aea2;
+    --side-rule: #302e2b;
+    color-scheme: dark;
+  }
 }
 
 body:has(.db) {
-  background: #060607;
+  background: #ede8e0;
+}
+:root[data-db-theme="dark"] body:has(.db) {
+  background: #1c1b19;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-db-theme="light"]) body:has(.db) {
+    background: #1c1b19;
+  }
 }
 
 .db ::selection {
-  background: var(--fill);
-  color: var(--on-fill);
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .db a {
@@ -91,10 +211,10 @@ body:has(.db) {
 .db h1,
 .db h2,
 .db h3 {
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
   color: var(--ink);
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
 }
 
 .db h1 {
@@ -113,17 +233,17 @@ body:has(.db) {
   font-size: 1.25rem;
 }
 
-/* Small uppercase labels, like the booking page's numbered sections. */
+/* Labels: sentence case, in the interface face. */
 .db .db-label,
 .db label,
 .db legend,
 .db .list-title,
 .db .day-heading strong {
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -162,7 +282,7 @@ body:has(.db) {
   flex-direction: column;
   gap: 6px;
   padding: 32px 26px 28px;
-  border-bottom: 1px solid rgba(236, 235, 230, 0.12);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .db-brand-name {
@@ -180,7 +300,7 @@ body:has(.db) {
   text-transform: lowercase;
   letter-spacing: -0.02em;
   font-size: 1.05rem;
-  color: rgba(236, 235, 230, 0.55);
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
   word-spacing: 0.15em;
 }
 
@@ -196,17 +316,17 @@ body:has(.db) {
   align-items: center;
   gap: 14px;
   padding: 12px 26px;
-  color: rgba(236, 235, 230, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   transition: color 0.15s;
 }
 
 .db .db-nav-item {
-  color: rgba(236, 235, 230, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
   text-decoration: none;
 }
 
@@ -239,12 +359,12 @@ body:has(.db) {
   flex-direction: column;
   gap: 8px;
   padding: 20px 26px 28px;
-  border-top: 1px solid rgba(236, 235, 230, 0.12);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .db-side-email {
   font-size: 0.78rem;
-  color: rgba(236, 235, 230, 0.5);
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
   overflow-wrap: anywhere;
 }
 
@@ -253,12 +373,12 @@ body:has(.db) {
   padding: 0;
   border: 0;
   background: none;
-  color: rgba(236, 235, 230, 0.8);
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -284,7 +404,7 @@ body:has(.db) {
     width: auto;
     height: auto;
     flex-direction: row;
-    border-top: 1px solid rgba(236, 235, 230, 0.12);
+    border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -379,10 +499,10 @@ body:has(.db) {
   border: 1px solid var(--rule);
   box-shadow: none;
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .db .button.secondary {
@@ -465,19 +585,19 @@ body:has(.db) {
 }
 
 .db .badge.blocked {
-  border-color: rgba(255, 143, 128, 0.45);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
   color: var(--error);
   background: transparent;
 }
 
 .db .badge.paid {
-  border-color: rgba(127, 212, 155, 0.45);
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
   color: var(--success);
   background: transparent;
 }
 
 .db .badge.unpaid {
-  border-color: rgba(240, 165, 74, 0.45);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
   color: var(--warning);
   background: transparent;
 }
@@ -579,7 +699,7 @@ body:has(.db) {
 
 .db .opening-time,
 .db .time-range {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .add-client summary::after {
@@ -608,10 +728,10 @@ body:has(.db) {
 .db .cal-cell.blocked {
   background: repeating-linear-gradient(
     135deg,
-    rgba(255, 143, 128, 0.05),
-    rgba(255, 143, 128, 0.05) 6px,
-    rgba(255, 143, 128, 0.11) 6px,
-    rgba(255, 143, 128, 0.11) 12px
+    color-mix(in srgb, var(--error) 5%, transparent),
+    color-mix(in srgb, var(--error) 5%, transparent) 6px,
+    color-mix(in srgb, var(--error) 11%, transparent) 6px,
+    color-mix(in srgb, var(--error) 11%, transparent) 12px
   );
   color: var(--error);
 }
@@ -663,10 +783,10 @@ body:has(.db) {
 }
 
 .db-date {
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -715,7 +835,7 @@ body:has(.db) {
   font-weight: 500;
   line-height: 1;
   color: var(--gold-dark);
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db-stat .db-label {
@@ -969,10 +1089,10 @@ body:has(.db) {
   display: block;
   margin-bottom: 10px;
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1031,10 +1151,10 @@ body:has(.db) {
 /* "Cancel booking" / "Delete client": a quiet grey link, not red. */
 .db .link-button.quiet-link {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
@@ -1077,7 +1197,7 @@ body:has(.db) {
 .db .button.confirm-danger {
   background: transparent;
   color: var(--error);
-  border: 1px solid rgba(255, 143, 128, 0.55);
+  border: 1px solid color-mix(in srgb, var(--error) 55%, transparent);
 }
 
 .db .button.confirm-danger:hover:not(:disabled) {
@@ -1165,10 +1285,10 @@ body:has(.db) {
 }
 
 .db .db-next-when {
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
   margin-bottom: 6px;
 }
@@ -1201,7 +1321,7 @@ body:has(.db) {
   padding: 12px 0;
   border-bottom: 1px solid var(--hair);
   font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db-open-list li span:first-child {
@@ -1254,10 +1374,10 @@ body:has(.db) {
 
 .db .db-plan-banner a {
   flex-shrink: 0;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ink);
 }
 
@@ -1470,9 +1590,9 @@ body:has(.db) {
 }
 
 .db .history-stats dt {
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1492,10 +1612,10 @@ body:has(.db) {
 .db .history-title {
   margin: 6px 0 0;
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1712,10 +1832,10 @@ body:has(.db) {
 }
 
 .db .client-row-next-label {
-  font-size: 0.58rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -1824,7 +1944,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .client-sheet::backdrop {
-  background: rgba(4, 4, 5, 0.6);
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
 }
 
 .db .client-sheet-inner {
@@ -1871,7 +1991,7 @@ body:has(dialog.client-sheet[open]) {
     max-height: 100dvh;
     border: 0;
     border-left: 2px solid var(--gold);
-    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.57);
+    box-shadow: var(--lift);
     animation: db-sheet-in 0.22s ease-out;
   }
 
@@ -1996,10 +2116,10 @@ body:has(dialog.client-sheet[open]) {
 
 .db .merge-label,
 .db .merge-choice legend {
-  font-size: 0.6rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -2075,7 +2195,7 @@ body:has(dialog.client-sheet[open]) {
   display: flex;
   flex-direction: column;
   line-height: 1.25;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .booking-row-time strong {
@@ -2162,10 +2282,10 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .booking-facts dt {
-  font-size: 0.6rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -2297,9 +2417,9 @@ body:has(dialog.client-sheet[open]) {
 
 .db .note-visit-outcome summary {
   cursor: pointer;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
   min-height: 32px;
   display: flex;
@@ -2362,10 +2482,10 @@ body:has(dialog.client-sheet[open]) {
 .db .mc-weekday {
   padding: 8px 4px;
   text-align: center;
-  font-size: 0.62rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
   border-right: 1px solid var(--hair);
   border-bottom: 1px solid var(--hair);
@@ -2405,10 +2525,10 @@ body:has(dialog.client-sheet[open]) {
 .db .mc-cell.blocked {
   background: repeating-linear-gradient(
     135deg,
-    rgba(255, 143, 128, 0.04),
-    rgba(255, 143, 128, 0.04) 6px,
-    rgba(255, 143, 128, 0.1) 6px,
-    rgba(255, 143, 128, 0.1) 12px
+    color-mix(in srgb, var(--error) 4%, transparent),
+    color-mix(in srgb, var(--error) 4%, transparent) 6px,
+    color-mix(in srgb, var(--error) 10%, transparent) 6px,
+    color-mix(in srgb, var(--error) 10%, transparent) 12px
   );
 }
 
@@ -2441,12 +2561,12 @@ body:has(dialog.client-sheet[open]) {
   justify-content: center;
   font-size: 0.85rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .mc-cell.today .mc-num {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--cta);
+  color: var(--on-cta);
   border-radius: 50%;
 }
 
@@ -2564,7 +2684,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .mc-swatch.blocked {
-  background: repeating-linear-gradient(135deg, rgba(255, 143, 128, 0.08), rgba(255, 143, 128, 0.08) 3px, rgba(255, 143, 128, 0.2) 3px, rgba(255, 143, 128, 0.2) 6px);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--error) 8%, transparent), color-mix(in srgb, var(--error) 8%, transparent) 3px, color-mix(in srgb, var(--error) 20%, transparent) 3px, color-mix(in srgb, var(--error) 20%, transparent) 6px);
 }
 
 .db .mc-day .day-heading {
@@ -2638,7 +2758,7 @@ body:has(dialog.client-sheet[open]) {
   font-weight: 500;
   line-height: 1.1;
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 @media (max-width: 720px) {
@@ -2658,7 +2778,7 @@ body:has(dialog.client-sheet[open]) {
 .db .rp-table {
   width: 100%;
   border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .rp-table th,
@@ -2676,10 +2796,10 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .rp-table thead th {
-  font-size: 0.62rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -2766,7 +2886,7 @@ body:has(dialog.client-sheet[open]) {
   font-size: 0.7rem;
   color: var(--muted);
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .rc-cols {
@@ -2798,7 +2918,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .rc-hit:hover,
 .db .rc-hit.active {
-  background: rgba(246, 231, 191, 0.05);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .db .rc-hit:focus-visible {
@@ -2869,7 +2989,7 @@ body:has(dialog.client-sheet[open]) {
   padding: 10px 12px;
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.31);
+  box-shadow: var(--lift);
   font-size: 0.82rem;
   color: var(--ink);
   pointer-events: none;
@@ -2890,9 +3010,9 @@ body:has(dialog.client-sheet[open]) {
 
 .db .rc-table summary {
   cursor: pointer;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
   min-height: 32px;
   display: flex;
@@ -3033,7 +3153,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 6px;
   margin: 8px 0 12px;
   max-width: 360px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .db .plan-sum > div {
@@ -3337,15 +3457,15 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw {
-  --aw-ink: #f2ede3;
-  --aw-paper: #0e0e10;
-  --aw-bot: #16151a;
-  --aw-gold: #d6b26a;
-  --aw-muted: #a8a194;
-  --aw-line: rgba(214, 178, 106, 0.2);
-  --aw-deep: #141317; /* the launcher and the panel's head */
-  --aw-fill: linear-gradient(135deg, #f6e7bf 0%, #e2c483 28%, #d6b26a 50%, #a07a34 100%);
-  --aw-on-fill: #1a1307;
+  --aw-ink: var(--ink);
+  --aw-paper: var(--bg);
+  --aw-bot: var(--surface-2);
+  --aw-gold: var(--brass);
+  --aw-muted: var(--muted);
+  --aw-line: var(--border);
+  --aw-deep: var(--side-bg); /* the launcher and the panel's head */
+  --aw-fill: var(--fill);
+  --aw-on-fill: var(--on-fill);
   --aw-bottom: 24px;
   font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
 }
@@ -3368,18 +3488,18 @@ body:has(dialog.client-sheet[open]) {
   border-radius: 50%;
   background: var(--aw-deep);
   color: var(--aw-gold);
-  border: 1px solid rgba(214, 178, 106, 0.45);
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.73), 0 2px 6px rgba(0, 0, 0, 0.47);
+  box-shadow: var(--lift);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .aw-launcher:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.83), 0 3px 8px rgba(0, 0, 0, 0.52);
+  box-shadow: var(--lift);
 }
 
 .aw-launcher:focus-visible {
@@ -3414,9 +3534,9 @@ body:has(dialog.client-sheet[open]) {
   display: flex;
   flex-direction: column;
   background: var(--surface-2);
-  border-radius: 20px;
+  border-radius: 2px;
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.31);
+  box-shadow: var(--lift);
   animation: aw-in 0.2s ease-out;
 }
 
@@ -3463,7 +3583,7 @@ body:has(dialog.client-sheet[open]) {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(214, 178, 106, 0.18);
+  background: color-mix(in srgb, var(--brass) 18%, transparent);
   color: var(--aw-gold);
   display: inline-flex;
   align-items: center;
@@ -3486,7 +3606,7 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-title span {
   font-size: 0.78rem;
-  color: rgba(242, 237, 227, 0.62);
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
 }
 
 .aw-icon-btn {
@@ -3495,7 +3615,7 @@ body:has(dialog.client-sheet[open]) {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: rgba(242, 237, 227, 0.8);
+  color: color-mix(in srgb, var(--ink) 80%, transparent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3503,7 +3623,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw-icon-btn:hover {
-  background: rgba(22, 21, 26, 0.1);
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -3522,7 +3642,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 0;
   max-width: 82%;
   padding: 10px 14px;
-  border-radius: 18px;
+  border-radius: 2px;
   font-size: 0.93rem;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -3600,25 +3720,25 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-chip:hover {
   border-color: var(--aw-gold);
-  background: rgba(214, 178, 106, 0.08);
+  background: color-mix(in srgb, var(--brass) 8%, transparent);
 }
 
 .aw-confirm {
   align-self: stretch;
   margin-top: 4px;
   padding: 14px;
-  border-radius: 16px;
+  border-radius: 2px;
   background: var(--surface-2);
   border: 1.5px solid var(--aw-gold);
-  box-shadow: 0 6px 18px rgba(214, 178, 106, 0.15);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brass) 15%, transparent);
 }
 
 .aw-confirm-label {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--aw-gold);
   margin-bottom: 6px;
 }
@@ -3661,17 +3781,17 @@ body:has(dialog.client-sheet[open]) {
 .aw-note {
   margin: 2px 0 0;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 2px;
   font-size: 0.85rem;
 }
 
 .aw-note.ok {
-  background: rgba(127, 212, 155, 0.1);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
   color: var(--success);
 }
 
 .aw-note.err {
-  background: rgba(255, 143, 128, 0.08);
+  background: color-mix(in srgb, var(--error) 8%, transparent);
   color: var(--error);
 }
 
@@ -3692,7 +3812,7 @@ body:has(dialog.client-sheet[open]) {
   max-height: 120px;
   resize: none;
   border: 1px solid var(--aw-line);
-  border-radius: 21px;
+  border-radius: 2px;
   padding: 10px 16px;
   font: inherit;
   /* 16px stops iPhones zooming in when the box is tapped. */
@@ -3704,7 +3824,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .aw .aw-input textarea:focus {
-  box-shadow: 0 0 0 3px rgba(214, 178, 106, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 15%, transparent);
   outline: none;
   border-color: var(--aw-gold);
   background: var(--surface-2);
@@ -3759,9 +3879,9 @@ body:has(dialog.client-sheet[open]) {
 
 .db .event-days legend,
 .db .event-colors legend {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
   margin-bottom: 8px;
 }
@@ -4261,7 +4381,7 @@ body:has(dialog.client-sheet[open]) {
 /* Leads Home until a client could book: same gold edge as the Home cards. */
 .db .home-setup-lead {
   margin: 0 0 20px;
-  box-shadow: inset 0 0 0 1px rgba(214, 178, 106, 0.25);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent);
 }
 
 .home-checklist {
@@ -4340,7 +4460,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 0;
   background: transparent;
   color: var(--bg);
-  border-color: rgba(242, 237, 227, 0.4);
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
 }
 
 .db .op-bulk .link-button {
@@ -4547,7 +4667,7 @@ body:has(dialog.client-sheet[open]) {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+  box-shadow: var(--lift);
 }
 
 .db .op-menu-list button {
@@ -4654,7 +4774,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .is-example {
-  background-image: repeating-linear-gradient(135deg, transparent 0 10px, rgba(214, 178, 106, 0.05) 10px 20px);
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--brass) 5%, transparent) 10px 20px);
 }
 
 .db .examples-note {
@@ -4787,10 +4907,10 @@ body:has(dialog.client-sheet[open]) {
 
 .aw-examples-title {
   margin: 0 0 6px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -4853,7 +4973,7 @@ body:has(dialog.client-sheet[open]) {
   word-break: break-all;
   padding: 12px 14px;
   background: var(--paper-2);
-  border-radius: 8px;
+  border-radius: 2px;
   margin: 0;
 }
 .share-kit-grid {
@@ -4870,8 +4990,8 @@ body:has(dialog.client-sheet[open]) {
 .share-kit-item img {
   width: 100%;
   height: auto;
-  border: 1px solid rgba(214, 178, 106, 0.22);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent);
+  border-radius: 2px;
   background: var(--surface-2);
 }
 .share-kit-item img.is-square {
@@ -4892,7 +5012,7 @@ body:has(dialog.client-sheet[open]) {
   gap: 18px;
 }
 .share-messages li + li {
-  border-top: 1px solid rgba(214, 178, 106, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--brass) 18%, transparent);
   padding-top: 18px;
 }
 .share-message-head {
@@ -5026,7 +5146,7 @@ body:has(dialog.client-sheet[open]) {
   width: 120px;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 2px;
   margin: 8px 0;
 }
 .look-pick {
@@ -5081,9 +5201,9 @@ body:has(dialog.client-sheet[open]) {
   min-width: 0;
 }
 .dv-weekday {
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 .dv-date strong {
@@ -5150,7 +5270,7 @@ body:has(dialog.client-sheet[open]) {
   position: absolute;
   left: var(--dv-gutter);
   right: 0;
-  background: repeating-linear-gradient(135deg, rgba(246, 231, 191, 0.05) 0 6px, transparent 6px 12px);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 6px, transparent 6px 12px);
 }
 .dv-hour {
   position: absolute;
@@ -5194,24 +5314,24 @@ body:has(dialog.client-sheet[open]) {
 }
 .dv-block:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.31);
+  box-shadow: var(--lift);
 }
 .dv-block:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
 .dv-booking {
-  background: linear-gradient(180deg, rgba(214, 178, 106, 0.16), rgba(214, 178, 106, 0.06));
+  background: var(--surface-2);
   border-left: 3px solid var(--gold);
   color: var(--ink);
 }
 .dv-booking.regular {
-  background: linear-gradient(180deg, var(--raised), var(--raised));
+  background: var(--surface-2);
   border-left-color: var(--gold);
   color: var(--ink);
 }
 .dv-booking.regular .dv-meta {
-  color: rgba(236, 235, 230, 0.7);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 .dv-booking.past {
   opacity: 0.55;
@@ -5222,12 +5342,12 @@ body:has(dialog.client-sheet[open]) {
   color: var(--ink);
 }
 .dv-event.blocks {
-  background: repeating-linear-gradient(135deg, var(--raised) 0 7px, var(--raised) 7px 14px);
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, var(--bg) 6px 12px);
   border-left-color: var(--ev);
   color: var(--ink);
 }
 .dv-event.blocks .dv-meta {
-  color: rgba(236, 235, 230, 0.7);
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
 }
 .dv-title {
   display: inline-flex;
@@ -5257,9 +5377,9 @@ body:has(dialog.client-sheet[open]) {
   margin-top: 2px;
 }
 .dv-tag {
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   padding: 2px 6px;
   border: 1px solid currentColor;
 }
@@ -5363,8 +5483,8 @@ body:has(dialog.client-sheet[open]) {
 .db .lw-step-label {
   margin: 0;
   font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 .db .lw-step-count {
@@ -5496,9 +5616,9 @@ body:has(dialog.client-sheet[open]) {
 
 .db .ap-table th {
   padding: 12px 16px;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   text-align: left;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
@@ -5667,9 +5787,9 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .am-k {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -5736,7 +5856,7 @@ body:has(dialog.client-sheet[open]) {
   margin: 16px 0;
   padding: 32px 16px;
   border: 2px dashed var(--line);
-  border-radius: 14px;
+  border-radius: 2px;
   text-align: center;
 }
 
@@ -5752,7 +5872,7 @@ body:has(dialog.client-sheet[open]) {
 .db .si-thumbs li {
   position: relative;
   aspect-ratio: 9 / 16;
-  border-radius: 10px;
+  border-radius: 2px;
   overflow: hidden;
   background: var(--well);
 }
@@ -5772,7 +5892,7 @@ body:has(dialog.client-sheet[open]) {
   height: 30px;
   border: 0;
   border-radius: 50%;
-  background: rgba(4, 4, 5, 0.75);
+  background: color-mix(in srgb, var(--scrim) 75%, transparent);
   color: var(--ink);
   font-size: 18px;
   line-height: 1;
@@ -5796,7 +5916,7 @@ body:has(dialog.client-sheet[open]) {
   width: 36px;
   height: 36px;
   margin-bottom: 8px;
-  border: 3px solid rgba(214, 178, 106, 0.25);
+  border: 3px solid color-mix(in srgb, var(--brass) 25%, transparent);
   border-top-color: var(--gold);
   border-radius: 50%;
   animation: si-spin 0.9s linear infinite;
@@ -5830,9 +5950,9 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .si-head {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -5856,9 +5976,9 @@ body:has(dialog.client-sheet[open]) {
 
 .db .si-label {
   display: none;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -5881,7 +6001,7 @@ body:has(dialog.client-sheet[open]) {
 
 .db .si-flag.is-dup {
   background: var(--well);
-  color: #cbbdf2;
+  color: var(--ink);
 }
 
 .db .si-del {
@@ -5981,7 +6101,7 @@ body:has(dialog.client-sheet[open]) {
 }
 
 .db .br-on {
-  background: rgba(214, 178, 106, 0.1);
+  background: color-mix(in srgb, var(--brass) 10%, transparent);
 }
 
 .db .br-body {
@@ -5994,8 +6114,8 @@ body:has(dialog.client-sheet[open]) {
 .db .pl-url {
   margin: 8px 0 12px;
   padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(214, 178, 106, 0.1);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--brass) 10%, transparent);
   font-size: 0.86rem;
   overflow-wrap: anywhere;
   user-select: all;
@@ -6031,7 +6151,7 @@ body:has(dialog.client-sheet[open]) {
   max-width: 220px;
   margin: 6px 0 10px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 2px;
   background: repeating-conic-gradient(var(--well) 0 25%, var(--surface-2) 0 50%) 0 0 / 14px 14px;
 }
 .db .accent-form {
@@ -6043,7 +6163,7 @@ body:has(dialog.client-sheet[open]) {
   width: 48px;
   height: 36px;
   padding: 2px;
-  border: 1px solid rgba(214, 178, 106, 0.36);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--brass) 36%, transparent);
+  border-radius: 2px;
   background: var(--surface-2);
 }

@@ -1,0 +1,1612 @@
+/* =========================================================
+   Stone: the dashboard's finishing layer. Loaded last (after
+   dashboard.css, atelier.css and shell.css; visits/layout.js imports
+   the same four in the same order).
+   The approved board is the reference: warm stone paper, a charcoal
+   sidebar, ink words, brass only for details (the active nav rule, the
+   regular ring, the one Share button, a hairline). Panels are ruled
+   sections separated by hairlines, not boxes with shadows.
+   Motion is purposeful and small: the brass rule glides to where you
+   are, titles settle, hairlines draw in, rows give under a finger,
+   links underline from the left. Transform and opacity only (and SVG
+   stroke on Home's line); all of it is off with reduced motion.
+   ========================================================= */
+
+/* ---------- Type ---------- */
+.db {
+  font-size: 16px;
+  line-height: 1.5;
+  font-feature-settings: "kern";
+}
+
+.db h1 {
+  font-size: clamp(2.25rem, 4.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.db h2 {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.db h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.db .muted,
+.db .small-text.muted {
+  color: var(--muted);
+}
+
+/* The voice: dates, sub-lines and captions in Newsreader. */
+.db .db-date {
+  margin: 0 0 10px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.db .db-date::before,
+.db .db-date::after {
+  content: none;
+}
+
+/* ---------- Page header: date, title, a sub-line, one ink rule ---------- */
+.db .db-pagehead {
+  position: relative;
+  padding-bottom: 28px;
+  margin-bottom: 0;
+  border-bottom: 0;
+  background: none;
+}
+
+.db .db-pagehead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left center;
+}
+
+.db .db-pagehead.is-hero {
+  padding: 0 0 28px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.db .db-pagehead h1,
+.db .db-pagehead.is-hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: clamp(2.25rem, 4.6vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.db .db-pagehead-sub,
+.db .db-pagehead .db-pagehead-sub.muted {
+  margin-top: 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.db .db-pagehead-mark {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* The space under the header rule before the first section. */
+.db .db-pagehead + * {
+  margin-top: 0;
+}
+
+/* ---------- Panels: ruled sections, not boxes ---------- */
+.db .card {
+  position: relative;
+  margin: 0;
+  padding: 26px 0 30px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.db .card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+  transform-origin: left center;
+}
+
+/* The first section under a page title sits on the title's ink rule. */
+.db .db-pagehead + .card::before,
+.db .db-pagehead + * > .card:first-child::before {
+  content: none;
+}
+
+/* Side by side (wide screens): a vertical hairline between columns. */
+@media (min-width: 900px) {
+  .db .g12 {
+    column-gap: 0;
+  }
+  .db .g12 > .card + .card,
+  .db .g12 > .card.span-4,
+  .db .stack-cols > .stack-col + .stack-col {
+    padding-left: 36px;
+    border-left: 1px solid var(--border);
+  }
+  .db .g12 > .card.span-8,
+  .db .g12 > .card:first-child {
+    padding-right: 36px;
+  }
+}
+
+.db .card > h2:first-child,
+.db .card > header > h2:first-child,
+.db .home-section-head h2 {
+  margin-bottom: 14px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.db .card.is-example,
+.db .examples-note {
+  background: none;
+}
+
+/* Inner boxes keep a hairline, never a shadow. */
+.db .card .card {
+  padding: 20px 0;
+}
+
+/* The tint strip, as "Clientele this month" on the board. */
+.db.db .hf-did {
+  margin: 8px 0 28px;
+  padding: 22px 26px;
+  border: 0;
+  background: var(--tint);
+}
+
+/* ---------- Buttons ---------- */
+.db .button,
+.db .button.small {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--fill);
+  border-radius: 2px;
+  background: var(--fill);
+  color: var(--on-fill);
+  box-shadow: none;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
+.db .button.small {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+
+.db .button::before,
+.db .button::after {
+  content: none;
+}
+
+.db .button:hover:not(:disabled) {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+  box-shadow: none;
+  opacity: 0.88;
+}
+
+.db .button.secondary,
+.db .button.ghost {
+  background: transparent;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.db .button.ghost {
+  border-color: var(--border-strong);
+}
+
+.db .button.secondary:hover:not(:disabled),
+.db .button.ghost:hover:not(:disabled) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+
+/* The one brass button: Share my link. */
+.db .button.cta-share,
+.db .sh-share {
+  border-color: var(--cta);
+  border-radius: 2px;
+  background: var(--cta);
+  color: var(--on-cta);
+  box-shadow: none;
+}
+
+.db .button.cta-share:hover:not(:disabled),
+.db .sh-share:hover {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: var(--on-cta);
+  opacity: 0.9;
+}
+
+.db .button.danger,
+.db .button.confirm-danger {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--bg);
+}
+
+/* ---------- Forms ---------- */
+.db input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.db select,
+.db textarea {
+  border-radius: 2px;
+  background: var(--input);
+  border-color: var(--border-strong);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.db input:focus,
+.db select:focus,
+.db textarea:focus {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+
+.db input[type="checkbox"],
+.db input[type="radio"] {
+  accent-color: var(--charcoal);
+}
+
+/* ---------- Keyboard focus: an ink ring (brass would be too faint) ---------- */
+.db :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.db .sh-side :focus-visible,
+.db .sh-tabs :focus-visible,
+.db .sh-top :focus-visible {
+  outline-color: var(--on-side);
+}
+
+/* ---------- Links: a hairline, and an ink rule that draws from the left ---------- */
+.db .home-section-head a,
+.db.db .hf-card-head a,
+.db .wf-link,
+.db .st-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.db .home-section-head a::before,
+.db.db .hf-card-head a::before,
+.db .wf-link::before,
+.db .st-link::before,
+.db .home-section-head a::after,
+.db.db .hf-card-head a::after,
+.db .wf-link::after,
+.db .st-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--border);
+}
+
+.db .home-section-head a::after,
+.db.db .hf-card-head a::after,
+.db .wf-link::after,
+.db .st-link::after {
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.db .home-section-head a:hover,
+.db.db .hf-card-head a:hover,
+.db .wf-link:hover,
+.db .st-link:hover,
+.db .home-section-head a:focus-visible,
+.db.db .hf-card-head a:focus-visible {
+  color: var(--ink);
+}
+
+.db .home-section-head a:hover::after,
+.db.db .hf-card-head a:hover::after,
+.db .wf-link:hover::after,
+.db .st-link:hover::after,
+.db .home-section-head a:focus-visible::after,
+.db.db .hf-card-head a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---------- The frame: a charcoal sidebar ---------- */
+.db .sh-side,
+.db .sh-tabs {
+  --ink: var(--on-side);
+  --text: var(--on-side);
+  --muted: var(--on-side-muted);
+  --border: var(--side-rule);
+  --sh-text: var(--on-side);
+  --sh-soft: var(--on-side-muted);
+  background: var(--side-bg);
+  color: var(--on-side);
+  border-right: 0;
+}
+
+.db .sh-brand {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 30px 28px 30px;
+  border-bottom: 1px solid var(--side-rule);
+}
+
+.db .sh-brand-mark {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--on-side);
+}
+
+.db .sh-brand-name {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--on-side-muted);
+}
+
+.db .sh-groups {
+  gap: 0;
+  padding: 0;
+}
+
+.db .sh-group {
+  gap: 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--side-rule);
+}
+
+.db .sh-group:first-child {
+  border-top: 0;
+}
+
+/* The groups are separated by rules, as on the board; their names stay
+   for screen readers. "More" and "Admin" open and close, so they show. */
+.db .sh-group > p.sh-group-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.db .sh-more > summary.sh-group-label {
+  margin: 0;
+  padding: 6px 28px;
+  min-height: 36px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--on-side-muted);
+}
+
+.db .sh-link {
+  min-height: 38px;
+  padding: 0 28px;
+  border-radius: 0;
+  background: none;
+  color: var(--on-side-muted);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.db .sh-side .sh-icon {
+  display: none;
+}
+
+.db .sh-link:hover {
+  background: none;
+  color: var(--on-side);
+}
+
+.db .sh-link.active {
+  background: none;
+  color: var(--on-side);
+  font-weight: 500;
+}
+
+.db .sh-foot {
+  gap: 2px;
+  padding: 16px 0 26px;
+  border-top: 1px solid var(--side-rule);
+}
+
+/* Sidebar foot only: the phone More sheet (.sh-sheet-foot) sits on stone. */
+.db .sh-foot .sh-email,
+.db .sh-foot .sh-logout {
+  padding: 0 28px;
+  color: var(--on-side-muted);
+}
+
+.db .sh-foot .sh-logout {
+  text-align: left;
+}
+
+/* The brass rule that glides to the page you're on (StoneFx.js). */
+.db .st-rule {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 1px;
+  background: var(--brass);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.db .st-rule[data-on="on"] {
+  opacity: 1;
+}
+
+/* ---------- Top bar ---------- */
+/* Wide screens: a quiet row on the paper with a hairline under it. */
+.db .sh-top {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.db .sh-pill {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.db .sh-pill:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.db .sh-kbd {
+  border-color: var(--border);
+  border-radius: 2px;
+  color: var(--muted);
+}
+
+/* Phones and tablets: a charcoal bar with the name, as on the board. */
+@media (max-width: 1023px) {
+  .db .sh-top {
+    --ink: var(--on-side);
+    --muted: var(--on-side-muted);
+    --border: var(--side-rule);
+    background: var(--side-bg);
+    border-bottom: 0;
+    color: var(--on-side);
+  }
+  .db .sh-top-brand {
+    font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--on-side);
+  }
+}
+
+/* ---------- Phone tab bar ---------- */
+@media (max-width: 767px) {
+  .db .sh-tabs {
+    border-top: 0;
+  }
+  .db .sh-tab {
+    gap: 4px;
+    min-height: 58px;
+    color: var(--on-side-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .db .sh-tab.active {
+    color: var(--on-side);
+    font-weight: 600;
+  }
+  .db .sh-tab .sh-icon {
+    stroke-width: 1.4;
+  }
+  .db .sh-tab.active .sh-icon {
+    color: var(--on-side);
+  }
+  .db .sh-fab {
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--on-fill);
+    box-shadow: 0 0 0 1px var(--bg), var(--lift);
+  }
+}
+
+/* The tab bar's brass rule: over the tab you're on (StoneFx.js). */
+.db .st-tabrule {
+  position: absolute;
+  left: -12px;
+  top: 0;
+  width: 24px;
+  height: 1px;
+  background: var(--brass);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.db .st-tabrule[data-on="on"] {
+  opacity: 1;
+}
+
+/* ---------- Pop-ups: quick search, More sheet, slide-overs ---------- */
+.db .sh-quick,
+.db .sh-sheet,
+.db .so-panel,
+.db .sm-menu {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  box-shadow: var(--lift);
+}
+
+.db .sh-sheet {
+  border-radius: 0;
+  border-width: 1px 0 0;
+}
+
+.db .so-panel {
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+.db .sh-scrim,
+.db .so-scrim {
+  background: color-mix(in srgb, var(--scrim) 42%, transparent);
+}
+
+/* ---------- Banners ---------- */
+.db .demo-banner,
+.db .plan-banner {
+  border: 0;
+  border-top: 1px solid var(--brass);
+  border-radius: 0;
+  background: var(--tint);
+  box-shadow: none;
+}
+
+/* ---------- Rows give a little under a finger ---------- */
+.db .client-row,
+.db .db-row,
+.db .settings-nav-link {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Home: the board's ledger ----------
+   (.db.db: homeFill.css comes with Home's client components and can load
+   after this sheet, so these rules carry one more class.) */
+.db.db .hf-hero {
+  gap: 0;
+  margin: 0 0 8px;
+}
+
+.db.db .card.hf-card {
+  gap: 0;
+  padding: 30px 0 34px;
+}
+
+@media (min-width: 900px) {
+  .db.db .hf-hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .db.db .hf-hero > .hf-card:first-child {
+    padding-right: 40px;
+  }
+  .db.db .hf-hero > .hf-card + .hf-card {
+    padding-left: 40px;
+    border-left: 1px solid var(--border);
+  }
+}
+
+.db.db .hf-card-head h2 {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.db.db .hf-figure {
+  margin-top: 14px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(3.25rem, 6vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+.db.db .hf-figure-unit,
+.db.db .hf-sub {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.db.db .hf-sub-tight {
+  margin-top: 8px;
+}
+
+.db.db .hf-chip {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: none;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.db.db .hf-chip.is-up {
+  border-color: var(--brass);
+  background: none;
+  color: var(--ink);
+}
+
+.db.db .hf-tip {
+  color: var(--ink);
+}
+
+/* This week: open time as an outline, booked time in charcoal, on a
+   baseline in ink. */
+.db.db .hf-bars {
+  margin-top: 26px;
+  height: 150px;
+}
+
+.db.db .hf-bar {
+  gap: 0;
+}
+
+.db.db .hf-bar-track {
+  width: 62%;
+  border: 1px solid var(--bar-open);
+  border-bottom: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.db.db .hf-bar-fill {
+  border-radius: 0;
+  background: var(--bar);
+}
+
+.db.db .hf-bar.is-empty .hf-bar-track {
+  border-style: dashed;
+  background: none;
+}
+
+.db.db .hf-bar.is-past .hf-bar-fill {
+  opacity: 0.55;
+}
+
+.db.db .hf-bar.is-today .hf-bar-track {
+  box-shadow: none;
+}
+
+.db.db .hf-bar.is-today .hf-bar-track::after {
+  content: none;
+}
+
+.db.db .hf-bar.is-tip .hf-bar-track,
+.db.db .hf-bar:focus-visible .hf-bar-track {
+  box-shadow: none;
+  border-color: var(--ink);
+}
+
+.db.db .hf-bar-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.db.db .hf-bar.is-today .hf-bar-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.db.db .hf-bar.is-today .hf-bar-label::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.db.db .hf-bars-mark {
+  bottom: auto;
+  top: -10px;
+}
+
+.db.db .hf-bars-mark::after {
+  width: 16px;
+  height: 1px;
+  margin: 0;
+  border-radius: 0;
+  background: var(--brass);
+}
+
+@media (max-width: 599px) {
+  .db.db .hf-bars {
+    height: 120px;
+  }
+  .db.db .hf-bar-label {
+    font-size: 0.75rem;
+  }
+}
+
+/* This month: the line in charcoal, last month dashed, the dot in brass. */
+.db.db .hf-curve {
+  margin-top: 22px;
+}
+
+.db.db .hf-curve-area,
+.db.db .hf-curve-glow {
+  display: none;
+}
+
+.db.db .hf-curve-this {
+  stroke: var(--bar);
+  stroke-width: 2;
+  stroke-linecap: butt;
+}
+
+.db.db .hf-curve-last {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  stroke-linecap: butt;
+}
+
+.db.db .hf-mark-line {
+  stroke: var(--border-strong);
+}
+
+.db.db .hf-mark-dot {
+  fill: var(--brass);
+  stroke: var(--bg);
+}
+
+.db.db .hf-mark-ring {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 1;
+}
+
+.db.db .hf-mark-last circle {
+  fill: var(--bg);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.db.db .hf-curve:focus-visible {
+  outline: 2px solid var(--ink);
+  border-radius: 0;
+}
+
+/* Clientele this month: the tint strip. */
+.db.db .hf-did h2 {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.db.db .hf-did ul {
+  gap: 10px 32px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.db.db .hf-did strong {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  margin-right: 4px;
+}
+
+/* Fill your book: three ruled notes. */
+.db.db .hf-moves-wrap {
+  position: relative;
+  margin: 0 0 8px;
+  padding-top: 26px;
+}
+
+.db.db .hf-moves-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+  transform-origin: left center;
+}
+
+.db.db .hf-moves-wrap > h2 {
+  font-size: 1.0625rem;
+  margin-bottom: 16px;
+}
+
+.db.db .hf-moves {
+  gap: 0;
+}
+
+.db.db .hf-move {
+  padding: 16px 0 20px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@media (min-width: 900px) {
+  .db.db .hf-move {
+    padding: 0 24px 4px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+  .db.db .hf-move:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (hover: hover) {
+  .db.db .hf-move:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.db.db .hf-move-title {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.db.db .hf-move-text {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.db.db .hf-move-result {
+  color: var(--ink);
+}
+
+/* Up next and Needs attention, as on the board. */
+.db .home-rows .client-row {
+  border-radius: 0;
+  background: none;
+}
+
+.db .home-attention-dot {
+  background: var(--brass);
+}
+
+/* ---------- Settings > Appearance ---------- */
+.db .ap-choices {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.db .ap-choice {
+  display: grid;
+  grid-template-columns: auto 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.db .ap-choice:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.db .ap-swatch {
+  width: 44px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  background: #ede8e0;
+}
+
+.db .ap-swatch-dark {
+  background: #1c1b19;
+}
+
+.db .ap-swatch-device {
+  background: linear-gradient(90deg, #ede8e0 50%, #1c1b19 50%);
+}
+
+.db .ap-text {
+  display: grid;
+  gap: 2px;
+}
+
+.db .ap-label {
+  font-weight: 500;
+}
+
+.db .ap-note {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* The checked radio already marks the choice; no second marker. */
+
+.db .ap-status {
+  margin-top: 12px;
+}
+
+/* ---------- Motion ---------- */
+@keyframes st-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes st-settle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
+@keyframes st-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Titles settle in as you arrive on a page. */
+  .db .db-pagehead-text {
+    animation: st-settle 0.7s var(--ease) backwards;
+  }
+  .db .db-pagehead-actions {
+    animation: st-fade 0.6s ease 0.15s backwards;
+  }
+
+  /* Hairlines draw in from the left with the page; panels further down
+     wait until they're scrolled to (StoneFx.js sets data-wait). */
+  .db .db-pagehead::after {
+    animation: st-draw 0.9s var(--ease) 0.1s backwards;
+  }
+  .db .card::before,
+  .db.db .hf-moves-wrap::before {
+    animation: st-draw 1s var(--ease) 0.2s backwards;
+  }
+  .db .g12 > .card + .card::before,
+  .db.db .hf-hero > .hf-card + .hf-card::before {
+    animation-delay: 0.32s;
+  }
+  .db [data-wait]::before {
+    animation: none;
+    transform: scaleX(0);
+  }
+
+  /* The brass rules glide (StoneFx.js moves them by transform). */
+  .db .st-rule[data-ready="on"],
+  .db .st-tabrule[data-ready="on"] {
+    transition: transform 0.5s var(--ease), opacity 0.3s ease;
+  }
+
+  /* Links underline from the left. */
+  .db .home-section-head a::after,
+  .db.db .hf-card-head a::after,
+  .db .wf-link::after,
+  .db .st-link::after {
+    transition: transform 0.35s var(--ease);
+  }
+
+  /* Rows give a little when pressed. */
+  .db .client-row,
+  .db .db-row,
+  .db .settings-nav-link,
+  .db .ap-choice {
+    transition: transform 0.25s var(--ease), opacity 0.2s ease;
+  }
+  .db .client-row:active,
+  .db .db-row:active,
+  .db .settings-nav-link:active,
+  .db .ap-choice:active {
+    transform: scale(0.99);
+  }
+
+  /* Buttons answer a press. */
+  .db .button {
+    transition: opacity 0.2s ease, transform 0.2s var(--ease), background-color 0.2s ease, color 0.2s ease;
+  }
+  .db .button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /* The nav icon no longer bounces; the rule does the work. */
+  .db .sh-link.active .sh-icon,
+  .db .sh-tab.active .sh-icon {
+    animation: none;
+  }
+
+  /* Home's month: last month's dashed line fades in under the drawing line. */
+  .db.db .hf-month.is-play .hf-curve-last {
+    animation: st-fade 1.2s ease 0.1s backwards;
+  }
+}
+
+/* ---------- Print: dark on white ---------- */
+@media print {
+  /* !important: outweighs the dark tokens whichever theme is on screen. */
+  .db,
+  body:has(.db) {
+    --bg: #ffffff !important;
+    --surface: #ffffff !important;
+    --surface-2: #ffffff !important;
+    --well: #ffffff !important;
+    --tint: #ffffff !important;
+    --input: #ffffff !important;
+    --ink: #000000 !important;
+    --text: #000000 !important;
+    --muted: #333333 !important;
+    --faint: #333333 !important;
+    --bar: #000000 !important;
+    --fill: #000000 !important;
+    --on-fill: #ffffff !important;
+    --gold-text: #000000 !important;
+    --border: #999999 !important;
+    --rule: #000000 !important;
+    color-scheme: light !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .db .sh-side,
+  .db .sh-top,
+  .db .sh-tabs,
+  .db .sh-fab,
+  .db .aw,
+  .db .st-rule,
+  .db .st-tabrule {
+    display: none !important;
+  }
+  .db .db-main {
+    margin: 0 !important;
+  }
+  .db * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.db.db .hf-curve-axis {
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Names and titles in the interface face; figures in Newsreader ---------- */
+.db .client-name,
+.db .service-name,
+.db .db-slot-name,
+.db .db-more .db-more-title,
+.db .db-next-name,
+.db .client-row-name,
+.db .merge-candidate-name,
+.db .note-visit-head,
+.db .plan-line strong,
+.db .db-holiday,
+.db .db-empty-title,
+.db .dv-title,
+.db .db-slot-time,
+.db .op-day strong,
+.db .settings-nav-label,
+.db .type-card-name,
+.db .rq-head,
+.db .cr-demo-link span {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.db .client-name,
+.db .client-row-name,
+.db .db-slot-name,
+.db .merge-candidate-name,
+.db .settings-nav-label,
+.db .type-card-name,
+.db .dv-title {
+  font-size: 1rem;
+}
+
+.db .db-more .db-more-title,
+.db .db-next-name,
+.db .db-empty-title,
+.db .rq-head,
+.db .plan-line strong,
+.db .note-visit-head,
+.db .op-day strong {
+  font-size: 1.0625rem;
+}
+
+/* What's booked, under a name: the voice, muted. */
+.db .client-row-phone,
+.db .db-slot-service,
+.db .settings-nav-note {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Big figures: Newsreader, regular weight, ink. */
+.db .db-stat-number,
+.db .rp-value,
+.db .home-card-value,
+.db .am-tile .am-v,
+.db .rv-big,
+.db .in-stat-value,
+.db .stat-value,
+.db .wf-value {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Home's card heads outweigh homeFill.css whichever loads last. */
+.db.db .hf-card .hf-card-head h2 {
+  margin: 0;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.db.db .hf-card .hf-figure {
+  font-size: clamp(3.25rem, 6vw, 4rem);
+}
+
+.db.db .hf-week .hf-bar.is-past .hf-bar-fill {
+  opacity: 1;
+}
+
+/* ---------- Hero headers (Home, Today): the board's plain header ---------- */
+.db .db-pagehead.is-hero {
+  margin-bottom: 0;
+  border-radius: 0;
+  outline: 0;
+}
+
+.db .db-pagehead.is-hero .db-date,
+.db .db-pagehead.has-mark .db-date {
+  color: var(--muted);
+}
+
+.db .db-pagehead.is-hero .db-pagehead-sub {
+  color: var(--ink);
+}
+
+.db .db-pagehead.is-hero .gd-help,
+.db .gd-help {
+  color: var(--muted);
+  border-color: var(--border-strong);
+}
+
+.db .db-pagehead-mark {
+  border-right-color: var(--border);
+  color: var(--ink);
+}
+
+.db .pro-code-line {
+  border-color: var(--border);
+  letter-spacing: 0;
+}
+
+/* ---------- Tags: words, not boxes (as "Regular" and "$30 deposit paid" on the board) ---------- */
+.db .badge,
+.db .chip.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.db .badge.regular,
+.db .badge.new,
+.db .badge.standing,
+.db .badge.kept {
+  color: var(--ink);
+}
+
+.db .badge.regular::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+}
+
+.db .badge.standing::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+.db .badge.paid {
+  color: var(--success);
+}
+
+.db .badge.unpaid {
+  color: var(--warning);
+}
+
+.db .badge.blocked {
+  color: var(--error);
+}
+
+.db .booking-row-badges {
+  column-gap: 16px;
+}
+
+.db .cal-weekday,
+.db .date-choice .small-text {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Chips and segments: squared, ink when chosen. */
+.db .chip {
+  border-radius: 2px;
+}
+
+.db .segmented {
+  border-radius: 2px;
+}
+
+/* Notices (wrap up, late): a tint strip with a brass hairline. */
+.db .db-wrapup,
+.db .late-banner,
+.db .wrap-banner,
+.db .db-notice {
+  border: 0;
+  border-left: 1px solid var(--brass);
+  border-radius: 0;
+  background: var(--tint);
+}
+
+/* Folded sections at the foot of Home. */
+.db details.card.fold > summary {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Print: lines waiting to draw are simply there. */
+@media print {
+  .db [data-wait]::before {
+    transform: none !important;
+  }
+}
+
+/* ---------- Readable everywhere (AA in light and dark) ---------- */
+.db .gd-help {
+  opacity: 1;
+}
+
+/* Past days and visits: muted words instead of faded ones. */
+.db .op-day.past,
+.db .dv-booking.past {
+  opacity: 1;
+}
+
+.db .op-day.past,
+.db .op-day.past strong,
+.db .dv-booking.past .dv-title,
+.db .dv-booking.past .dv-meta,
+.db .dv-booking.past .dv-tag {
+  color: var(--muted);
+}
+
+.db .dv-booking.past {
+  background: var(--bg);
+}
+
+.db .rv-stars {
+  color: var(--gold-text);
+}
+
+.db .type-card.selected {
+  box-shadow: none;
+}
+
+.db .type-card.selected .type-card-blurb,
+.db .type-card.selected .type-card-now {
+  color: color-mix(in srgb, var(--on-fill) 80%, var(--fill));
+}
+
+.db .type-card-now {
+  color: var(--gold-text);
+}
+
+/* The Regular mark: the board's brass ring, in place of the star. */
+.db .regular-star {
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+.db .regular-star path {
+  display: none;
+}
+
+.db .badge.regular:has(.regular-star)::before {
+  content: none;
+}
+
+/* ---------- First-visit tips (GuideTour portals them into .db) ---------- */
+.db .gd-dim,
+.db .gd-shade {
+  background: rgba(22, 21, 20, 0.55);
+}
+
+.db .gd-spot {
+  border-radius: 2px;
+  border: 1px solid var(--brass);
+  box-shadow: none;
+}
+
+.db .gd-card {
+  padding: 22px 22px 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--side-bg);
+  color: var(--on-side);
+  box-shadow: var(--lift);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+.db .gd-card::before {
+  left: 22px;
+  width: 16px;
+  height: 1px;
+  background: var(--brass);
+}
+
+.db .gd-layer .gd-count {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--on-side-muted);
+}
+
+.db .gd-layer .gd-title {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--on-side);
+}
+
+.db .gd-layer .gd-text {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--on-side);
+}
+
+.db .gd-layer .gd-dots span {
+  background: var(--side-rule);
+}
+
+.db .gd-layer .gd-dots span.active {
+  width: 16px;
+  height: 1px;
+  margin-top: 2px;
+  border-radius: 0;
+  background: var(--brass);
+}
+
+.db .gd-layer .gd-actions {
+  border-top: 1px solid var(--side-rule);
+}
+
+.db .gd-layer .gd-actions button {
+  border-radius: 2px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.db .gd-layer .gd-skip {
+  color: var(--on-side-muted);
+}
+
+.db .gd-layer .gd-skip:hover {
+  color: var(--on-side);
+}
+
+.db .gd-layer .gd-back {
+  border-color: var(--side-rule);
+  color: var(--on-side);
+}
+
+.db .gd-layer .gd-next {
+  border-color: var(--on-side);
+  background: var(--on-side);
+  color: #161514;
+}
+
+.db .gd-layer .gd-actions button:focus-visible {
+  outline-color: var(--on-side);
+}
+
+.db .booking-row-badges .badge,
+.db .note-visit-head .badge,
+.db .badge.standing {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.db .st-tabrule {
+  height: 2px;
+}
+
+.db .sh-top .sh-kbd {
+  background: none;
+}
+
+/* Home's lists, as on the board: flush rows, the action on the right. */
+.db .home-rows .client-row {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.db .home-rows .client-row.home-attention {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+}
+
+.db .home-rows .home-attention .client-row-main {
+  min-width: 0;
+}
+
+.db .home-rows .home-attention-dot {
+  align-self: center;
+}
+
+.db .home-rows .home-attention-action {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  padding-bottom: 1px;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The wrap-up link's page (visits/): no sidebar, so no room kept for one. */
+.db.db-solo .db-main {
+  margin-left: 0;
+}
+
+.db.db-solo .db-page {
+  margin-left: auto;
+  margin-right: auto;
+}

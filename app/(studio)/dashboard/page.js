@@ -543,7 +543,7 @@ export default async function HomePage() {
           <div className="home-section-head">
             <h2>Up next</h2>
             <Link href="/dashboard/today" className="small-text">
-              Today →
+              Today
             </Link>
           </div>
           {upNext.length === 0 ? (

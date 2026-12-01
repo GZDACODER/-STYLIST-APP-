@@ -1,32 +1,23 @@
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import Logo from "@/components/Logo";
 import "./auth.css";
 
-const display = displayFont;
+export const viewport = { themeColor: "#2b2a28" };
 
-export const viewport = { themeColor: "#060607" };
-
-// Log in, sign up and password pages: a dark glass plate framed in gold
-// beside the form on onyx, in the black and gold of the homepage and the
-// dashboard they lead to.
+// Log in, sign up and password pages: a charcoal panel beside the form on
+// warm stone, in the Stone look of the dashboard they lead to.
 export default function SiteLayout({ children }) {
   return (
-    <div className={`au ${display.variable}`}>
+    <div className={`au ${stoneFonts}`}>
       <aside className="au-plate">
         <div className="au-frame">
           <Logo />
           <p className="au-tag">Booking and business tools for independent pros</p>
-          <ol className="au-list">
-            <li>
-              <span>01</span>Online booking and deposits
-            </li>
-            <li>
-              <span>02</span>Regulars, openings and a waitlist
-            </li>
-            <li>
-              <span>03</span>Every client, remembered
-            </li>
-          </ol>
+          <ul className="au-list">
+            <li>Online booking and deposits</li>
+            <li>Regulars, openings and a waitlist</li>
+            <li>Every client, remembered</li>
+          </ul>
         </div>
       </aside>
       <main className="au-main">

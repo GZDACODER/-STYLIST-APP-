@@ -15,7 +15,7 @@ const Mail = () => <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 export default function HelpPage() {
   return (
-    <LegalShell title="Help" kicker="Support">
+    <LegalShell title="Help" kicker="For clients who booked, and for pros">
       <p className="hm-legal-lede">
         {BRAND_NAME} is booking software used by independent pros. If you booked an appointment, your
         appointment is with that pro. Here&apos;s how to manage it, and how to reach us.

@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/supabase/user";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/auth/actions";
 import PlanBanner from "./PlanBanner";
@@ -25,17 +25,22 @@ import { JoinShopForm } from "./shop/ShopForms";
 import "./dashboard.css";
 import "./atelier.css";
 import "./shell/shell.css";
-import "./gold.css";
-import GoldFx from "./GoldFx";
+import "./stone.css";
+import StoneFx from "./StoneFx";
+import { ThemeScript } from "./theme";
 
-// The same serif as the public booking page.
-const display = displayFont;
+// The browser's bar matches the charcoal sidebar and top bar.
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2b2a28" },
+    { media: "(prefers-color-scheme: dark)", color: "#141312" },
+  ],
+};
 
-export const viewport = { themeColor: "#060607" };
-
-// The dashboard's frame: a slim black sidebar (a bottom tab bar on phones
-// and iPad portrait) and the page on onyx, in black and liquid gold
-// (gold.css; GoldFx.js adds the pointer light and the gliding nav marker).
+// The dashboard's frame, in Stone: a charcoal sidebar (a charcoal top bar
+// and a bottom tab bar on phones and iPad portrait) and the page on warm
+// stone, light or dark (theme.js). stone.css is the motion layer; StoneFx.js
+// glides the brass nav rule and draws the hairlines in.
 export default async function DashboardLayout({ children }) {
   const supabase = await createClient();
   const user = await getUser();
@@ -67,7 +72,9 @@ export default async function DashboardLayout({ children }) {
   // profile. They don't belong in the dashboard.
   if (!stylist) {
     return (
-      <div className={`db ${display.variable}`}>
+      <>
+      <ThemeScript />
+      <div className={`db ${stoneFonts}`}>
         <main className="db-main">
           <div className="db-page stack">
             <h1>Finish setting up your business</h1>
@@ -87,6 +94,7 @@ export default async function DashboardLayout({ children }) {
           </div>
         </main>
       </div>
+      </>
     );
   }
 
@@ -163,9 +171,11 @@ export default async function DashboardLayout({ children }) {
   return (
     <TemplateProvider value={tplValue}>
     <GuideProvider mode="pro" scope={user.id} initialSeen={isDemo(user) ? null : guidesSeen}>
-    <div className={`db ${display.variable}`}>
+    {/* Before the frame, so it is never painted in the wrong light or dark. */}
+    <ThemeScript />
+    <div className={`db ${stoneFonts}`}>
       {/* The frame: grouped nav, drawer, phone tab bar, quick actions. */}
-      <GoldFx />
+      <StoneFx />
       <AppShell businessName={stylist.business_name} slug={stylist.slug} email={user.email} logout={logout} assistant={assistantOn} admin={isAdmin(user)} />
 
       <main className="db-main">

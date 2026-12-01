@@ -1,104 +1,92 @@
 /* =========================================================
    The pages that share the homepage's layout: Switch, Help, Terms and
-   Privacy. Black and gold to match the homepage (house.css): onyx
-   ground, ivory text, gold as light. Everything is inside .hm.
+   Privacy. Stone, to match the homepage (home.css): warm stone paper,
+   ink type, charcoal footer, brass only for small details. Schibsted
+   Grotesk for headings and interface, Newsreader for the voice.
+   Everything is inside .hm (the homepage itself is .st inside .hm).
    ========================================================= */
 
 .hm {
-  --bg: #060607;
-  --bg-2: #0e0e10;
-  --text: #f2ede3;
-  --text-soft: #b9b2a6;
-  --text-faint: #8e877b;
-  --hair: rgba(214, 178, 106, 0.16);
-  --hair-strong: rgba(214, 178, 106, 0.34);
-  --gold: #d6b26a;
-  --gold-light: #e2c483; /* text gold: 10:1 on onyx */
-  --gutter: 16px;
+  --stone: #ede8e0;
+  --tint: #e3ddd2;
+  --charcoal: #2b2a28;
+  --ink: #161514;
+  --brass: #9c7a45;
+  --muted: #625e56;
+  --muted-dark: #b5aea2;
+  --rule: #cfc8bc;
+  --rule-dark: #45433f;
+  --hm-sans: var(--st-sans), "Helvetica Neue", Arial, sans-serif;
+  --hm-serif: var(--st-serif), Georgia, "Times New Roman", serif;
+  --gutter: 20px;
   --max: 1200px;
 
   min-height: 100vh;
-  position: relative;
-  isolation: isolate;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  background: var(--stone);
+  color: var(--ink);
+  font-family: var(--hm-sans);
   font-size: 16px;
-  line-height: 1.6;
-  color-scheme: dark;
+  line-height: 1.55;
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
 
-/* No scroll-behavior: smooth on <html>: in-page links scroll smoothly from
-   SmoothAnchors.js instead, which also moves focus to where they land (a
-   section, so no ring around it). */
+body:has(.hm) {
+  background: #ede8e0;
+}
+
+/* In-page links scroll smoothly from SmoothAnchors.js, which also moves
+   focus to where they land (a section, so no ring around it). */
 .hm [tabindex="-1"]:focus {
   outline: none;
 }
 
-/* The gold glow on a fixed, screen-sized layer (cheap to paint), not the
-   whole page. The homepage draws its own (house.css). */
-.hm:not(:has(.cx))::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(90vmax 65vmax at 88% -8%, rgba(214, 178, 106, 0.12), transparent 62%),
-    radial-gradient(75vmax 60vmax at -12% 75%, rgba(140, 106, 44, 0.12), transparent 60%);
-}
-
-body:has(.hm) {
-  background: #060607;
-}
-
-.hm a {
+.hm :where(a) {
   color: inherit;
 }
 
-.hm h1,
-.hm h2,
-.hm h3 {
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+.hm :where(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--hm-sans);
   font-weight: 500;
-  color: var(--text);
-  letter-spacing: -0.015em;
-  margin: 0;
+  color: inherit;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.hm h1 em,
-.hm h2 em {
+/* An emphasised phrase in a heading: the serif's italic, in ink. */
+.hm :where(h1, h2) em {
+  font-family: var(--hm-serif);
   font-style: italic;
-  color: var(--gold-light);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
-.hm p {
+.hm :where(p) {
   margin: 0;
-}
-
-.hm .regular-star {
-  display: inline-block;
-  vertical-align: -1px;
-  fill: var(--gold);
 }
 
 .hm :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-/* ---------- Top bar: thin ---------- */
+.hm .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Top bar ---------- */
 .hm-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(6, 6, 7, 0.72);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--rule);
 }
 
 .hm-nav-inner {
@@ -107,55 +95,42 @@ body:has(.hm) {
   justify-content: space-between;
   gap: 16px;
   max-width: var(--max);
+  min-height: 64px;
   margin: 0 auto;
   padding: 10px var(--gutter);
 }
 
 .hm-logo {
-  font-family: var(--font-script), Didot, serif;
-  text-transform: lowercase;
-  letter-spacing: -0.02em;
-  font-size: 1.9rem;
-  line-height: 1.1;
-  color: var(--gold-light);
+  font: 600 21px/1 var(--hm-sans);
+  letter-spacing: -0.03em;
   text-decoration: none;
-  padding: 0 0.15em;
-  white-space: nowrap;
 }
 
 .hm-logo-small {
-  font-size: 1.6rem;
+  font-size: 24px;
 }
 
 .hm-nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
-  font-size: 0.88rem;
+  gap: 22px;
+  font-size: 15px;
 }
 
 .hm-nav-links > a:not(.hm-button) {
-  color: var(--text-soft);
   text-decoration: none;
+  padding: 6px 0;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 .hm-nav-links > a:not(.hm-button):hover {
-  color: var(--text);
+  background-size: 100% 1px;
 }
 
 @media (max-width: 640px) {
   .hm-hide-phone {
     display: none;
-  }
-
-  .hm-nav-links {
-    gap: 14px;
-  }
-}
-
-@media (min-width: 900px) {
-  .hm-nav-inner {
-    padding: 10px 32px;
   }
 }
 
@@ -164,123 +139,128 @@ body:has(.hm) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
+  min-height: 52px;
   padding: 0 26px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #f6e7bf 0%, #d6b26a 42%, #8c6a2c 100%);
-  color: #1a1307 !important;
-  font-weight: 600;
-  font-size: 0.95rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--charcoal);
+  color: var(--stone);
+  font: 500 16px/1 var(--hm-sans);
   text-decoration: none;
-  white-space: nowrap;
-  border: 1px solid var(--gold);
-  transition: background 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    transform 0.12s ease;
 }
 
 .hm-button:hover {
-  background: linear-gradient(135deg, #fbf0d2 0%, #e2c483 45%, #a07a34 100%);
-  border-color: var(--gold-light);
+  background: var(--ink);
+}
+
+.hm-button:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .hm-button-small {
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 16px;
-  font-size: 0.85rem;
+  font-size: 14px;
 }
 
 .hm-button-ghost {
   background: transparent;
-  color: var(--text) !important;
-  border-color: var(--hair-strong);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
 .hm-button-ghost:hover {
-  background: rgba(214, 178, 106, 0.08);
-  border-color: var(--text-soft);
-}
-
-/* ---------- Shared type ---------- */
-.hm-kicker {
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-  margin-bottom: 20px !important;
-}
-
-.hm-fine {
-  font-size: 0.85rem;
-  color: var(--text-faint);
-}
-
-.hm-lede {
-  margin-top: 28px !important;
-  max-width: 30em;
-  font-size: clamp(1.05rem, 2.4vw, 1.25rem);
-  color: var(--text-soft);
+  background: var(--ink);
+  color: var(--stone);
 }
 
 .hm-cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 36px 0 16px;
+  gap: 14px;
+  margin-top: 32px;
 }
 
-/* ---------- Sections ---------- */
+.hm-fine {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hm-fine a {
+  color: var(--ink);
+}
+
+/* A line of voice under a title: the date on Terms, what Help covers. */
+.hm-kicker {
+  font: italic 400 17px/1.4 var(--hm-serif);
+  color: var(--muted);
+}
+
+.hm-lede,
+.hm-section-lede,
+.hm-legal-lede {
+  font: 400 21px/1.45 var(--hm-serif);
+  max-width: 30em;
+}
+
+/* ---------- Sections (Switch) ---------- */
+.hm main {
+  display: block;
+}
+
 .hm-section {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 80px var(--gutter);
-  border-top: 1px solid var(--hair);
-  scroll-margin-top: 58px;
+  padding: 72px var(--gutter);
+  border-top: 1px solid var(--rule);
 }
 
 .hm-section h2 {
-  font-size: clamp(2.3rem, 7vw, 4.4rem);
-  line-height: 1.02;
-  font-weight: 400;
-  max-width: 14em;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 16em;
 }
 
 .hm-section-lede {
-  margin-top: 24px !important;
-  max-width: 34em;
-  font-size: 1.1rem;
-  color: var(--text-soft);
+  margin-top: 18px;
+  font-size: 19px;
 }
 
-@media (min-width: 900px) {
-  .hm-section {
-    padding: 140px 32px;
-  }
+.hm-section-lede a {
+  text-underline-offset: 3px;
 }
 
-/* Regulars First: three quiet cards. */
+/* Three things side by side, as ruled columns (not boxes). */
 .hm-cards {
-  list-style: none;
-  margin: 56px 0 0;
-  padding: 0;
   display: grid;
-  gap: 16px;
   grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .hm-cards li {
-  padding: 28px 26px 30px;
-  border: 1px solid var(--hair);
-  border-radius: 16px;
-  background: linear-gradient(180deg, var(--bg-2), var(--bg));
+  padding: 18px 0 22px;
+  border-top: 1px solid var(--rule);
 }
 
 .hm-cards h3 {
-  font-size: 1.75rem;
-  margin: 14px 0 10px;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .hm-cards p {
-  color: var(--text-soft);
+  margin-top: 6px;
+  font: 400 17px/1.45 var(--hm-serif);
+  color: var(--muted);
 }
 
 @media (min-width: 720px) {
@@ -289,143 +269,190 @@ body:has(.hm) {
   }
 }
 
-/* ---------- Final call ---------- */
+/* ---------- Questions ---------- */
+.hm-faq {
+  margin-top: 32px;
+  border-bottom: 1px solid var(--rule);
+  max-width: 48em;
+}
+
+.hm-faq details {
+  border-top: 1px solid var(--rule);
+}
+
+.hm-faq summary {
+  position: relative;
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 40px 20px 0;
+  font: 500 18px/1.35 var(--hm-sans);
+  letter-spacing: -0.01em;
+}
+
+.hm-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.hm-faq summary::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 14px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 14px no-repeat;
+}
+
+.hm-faq details[open] summary::after {
+  background: linear-gradient(currentColor, currentColor) center / 14px 1px no-repeat;
+}
+
+.hm-faq details p {
+  padding: 0 40px 24px 0;
+  font: 400 18px/1.5 var(--hm-serif);
+  max-width: 34em;
+}
+
+/* ---------- Last word ---------- */
 .hm-final {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 100px var(--gutter) 110px;
-  border-top: 1px solid var(--hair);
+  padding: 96px var(--gutter);
+  background: var(--charcoal);
+  color: var(--stone);
   text-align: center;
-  background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(214, 178, 106, 0.1), transparent 70%);
 }
 
 .hm-final h2 {
-  font-size: clamp(2.6rem, 8vw, 5.2rem);
+  font-size: clamp(38px, 5vw, 64px);
   line-height: 1;
-  font-weight: 400;
+  letter-spacing: -0.04em;
 }
 
 .hm-final p {
-  margin: 22px 0 34px !important;
-  color: var(--text-soft);
-  font-size: 1.1rem;
+  margin: 18px auto 32px;
+  font: 400 20px/1.45 var(--hm-serif);
+  color: var(--muted-dark);
 }
 
-@media (min-width: 900px) {
-  .hm-final {
-    padding: 170px 32px 180px;
-  }
+.hm-final .hm-button {
+  background: var(--brass);
+  color: var(--ink);
+}
+
+.hm-final .hm-button:hover {
+  background: #a8874f;
+}
+
+.hm-final :focus-visible {
+  outline-color: var(--stone);
 }
 
 /* ---------- Footer ---------- */
 .hm-footer {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 32px var(--gutter) 40px;
-  border-top: 1px solid var(--hair);
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
-  font-size: 0.88rem;
-  color: var(--text-faint);
+  align-items: baseline;
+  gap: 16px 32px;
+  padding: 48px max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  background: var(--charcoal);
+  color: var(--muted-dark);
+  font-size: 15px;
+}
+
+
+.hm-footer .hm-logo {
+  color: var(--stone);
 }
 
 .hm-footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 24px;
+  gap: 10px 22px;
 }
 
 .hm-footer nav a {
-  color: var(--text-soft);
+  color: var(--stone);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
 
 .hm-footer nav a:hover {
-  color: var(--text);
+  background-size: 100% 1px;
 }
 
-@media (min-width: 900px) {
-  .hm-footer {
-    padding: 36px 32px 48px;
-  }
+.hm-footer p {
+  margin-left: auto;
 }
 
-/* ---------- Switching from another app? ---------- */
-.hm .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.hm-footer :focus-visible {
+  outline-color: var(--stone);
 }
-.hm-icon {
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  margin-top: 4px;
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* ---------- Terms and Privacy ---------- */
+
+/* ---------- Terms, Privacy, Help: a readable column ---------- */
 .hm-legal {
-  max-width: 760px;
+  max-width: 44em;
   margin: 0 auto;
-  padding: 56px var(--gutter) 96px;
-  color: var(--text-soft);
-  font-size: 1rem;
-  line-height: 1.75;
+  padding: 64px var(--gutter) 96px;
 }
 
 .hm-legal h1 {
-  font-size: clamp(2.6rem, 8vw, 4rem);
-  font-weight: 400;
-  line-height: 1.02;
-  margin-bottom: 28px;
+  font-size: clamp(42px, 6vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.hm-legal > .hm-kicker {
+  margin-top: 14px;
+  padding-bottom: 32px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid var(--rule);
 }
 
 .hm-legal h2 {
-  font-size: 1.6rem;
-  margin: 44px 0 12px;
-  color: var(--text);
+  margin: 56px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
-/* Help page sub-questions: room above each, close to their answer. */
 .hm-legal h3 {
-  font-size: 1.2rem;
-  margin: 28px 0 6px;
-  color: var(--text);
+  margin: 30px 0 8px;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.hm-legal p,
+.hm-legal li {
+  font: 400 18px/1.6 var(--hm-serif);
 }
 
 .hm-legal p + p {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .hm-legal-lede {
-  font-size: 1.1rem;
-  color: var(--text);
+  font-size: 21px !important;
+  line-height: 1.45 !important;
 }
 
 .hm-legal ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+}
+
+.hm-legal li + li {
+  margin-top: 6px;
 }
 
 .hm-legal li::marker {
-  color: var(--gold-light);
+  color: var(--brass);
 }
 
 .hm-legal ul + p {
@@ -433,79 +460,118 @@ body:has(.hm) {
 }
 
 .hm-legal strong {
-  color: var(--text);
-  font-weight: 600;
+  font-family: var(--hm-sans);
+  font-weight: 500;
+  font-size: 0.94em;
 }
 
 .hm-legal a {
-  color: var(--gold-light);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-@media (min-width: 900px) {
-  .hm-legal {
-    padding: 96px 32px 140px;
-  }
-}
+/* ---------- Switch ---------- */
 .hm-sw-hero {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 64px var(--gutter) 80px;
-  background: radial-gradient(ellipse 60% 70% at 20% 30%, rgba(214, 178, 106, 0.08), transparent 70%);
+  padding: 72px var(--gutter) 64px;
 }
 
 .hm-sw-hero h1 {
-  font-size: clamp(3rem, 10vw, 6.2rem);
+  font-size: clamp(44px, 7vw, 88px);
   line-height: 0.98;
-  font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.045em;
   max-width: 11em;
 }
 
-.hm-sw-why h3 {
-  margin-top: 16px;
+.hm-sw-hero .hm-lede {
+  margin-top: 26px;
+}
+
+.hm-sw-from {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  max-width: 44em;
+}
+
+.hm-sw-from p {
+  font: italic 400 17px/1.4 var(--hm-serif);
+  color: var(--muted);
+}
+
+.hm-sw-from ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+
+/* Commas between the names, set by CSS so the list reads as one line. */
+.hm-sw-from li:not(:last-child)::after {
+  content: ",";
+  margin-right: 0.4em;
 }
 
 .hm-sw-more {
-  margin-top: 24px !important;
+  margin-top: 24px;
 }
 
 .hm-sw-more a {
-  color: var(--gold-light);
+  color: var(--ink);
+  text-underline-offset: 3px;
 }
 
 .hm-sw-lists {
-  margin-top: 48px;
   display: grid;
-  gap: 40px;
   grid-template-columns: minmax(0, 1fr);
+  gap: 32px 24px;
+  margin-top: 36px;
 }
 
 .hm-sw-lists h3 {
-  font-size: 1.9rem;
-  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 18px;
 }
 
 .hm-sw-check,
 .hm-sw-dash {
-  list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: var(--text-soft);
+  list-style: none;
 }
 
+.hm-sw-check li,
+.hm-sw-dash li {
+  position: relative;
+  padding: 14px 0 14px 26px;
+  border-bottom: 1px solid var(--rule);
+  font: 400 17px/1.45 var(--hm-serif);
+}
+
+/* Comes over: the brass ring. Stays behind: a short rule. */
 .hm-sw-check li::before {
-  content: "✓";
-  color: var(--gold-light);
-  margin-right: 10px;
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 21px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--brass);
+  border-radius: 50%;
 }
 
 .hm-sw-dash li::before {
-  content: "–";
-  color: var(--text-faint);
-  margin-right: 10px;
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 26px;
+  width: 12px;
+  height: 1px;
+  background: var(--muted);
 }
 
 @media (min-width: 760px) {
@@ -514,193 +580,152 @@ body:has(.hm) {
   }
 }
 
-.hm-sw-steps {
-  list-style: none;
-  margin: 48px 0 0;
+.hm-sw-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+  margin: 36px 0 0;
   padding: 0;
-  border-top: 1px solid var(--hair);
+  list-style: none;
+}
+
+.hm-sw-timeline li {
+  position: relative;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.hm-sw-timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 40px;
+  height: 1px;
+  background: var(--brass);
+}
+
+.hm-sw-timeline strong {
+  display: block;
+  font: 500 17px/1.3 var(--hm-sans);
+}
+
+.hm-sw-timeline p {
+  margin-top: 6px;
+  font: 400 17px/1.45 var(--hm-serif);
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .hm-sw-timeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Seven steps, in order. */
+.hm-sw-steps {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
 }
 
 .hm-sw-steps li {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   gap: 4px 16px;
-  padding: 26px 0;
-  border-bottom: 1px solid var(--hair);
+  padding: 22px 0;
+  border-top: 1px solid var(--rule);
 }
 
 .hm-sw-num {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.6rem;
-  line-height: 1.1;
-  color: var(--gold-light);
+  font: 400 26px/1 var(--hm-serif);
+  font-variant-numeric: lining-nums;
 }
 
 .hm-sw-steps h3 {
-  font-size: 1.7rem;
-  line-height: 1.15;
+  font-size: 18px;
+  line-height: 1.3;
 }
 
 .hm-sw-steps p {
-  margin: 8px 0 0 !important;
-  color: var(--text-soft);
-  max-width: 42em;
+  margin-top: 6px;
+  font: 400 17px/1.5 var(--hm-serif);
+  color: var(--muted);
+  max-width: 36em;
 }
 
 .hm-sw-time {
   grid-column: 2;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+  font: italic 400 15px/1.3 var(--hm-serif);
+  color: var(--muted);
 }
 
 @media (min-width: 760px) {
   .hm-sw-steps li {
     grid-template-columns: 72px minmax(0, 1fr) 90px;
-    align-items: baseline;
   }
 
   .hm-sw-num {
-    font-size: 2.2rem;
+    font-size: 34px;
   }
 
   .hm-sw-time {
     grid-column: 3;
     text-align: right;
+    padding-top: 4px;
   }
 }
 
+/* The message to send clients, and its Copy button. */
 .hm-message {
-  margin-top: 36px;
-  max-width: 680px;
-  padding: 28px 26px;
-  border: 1px solid var(--gold);
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(214, 178, 106, 0.08), transparent 85%);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
+  margin-top: 32px;
+  max-width: 44em;
+  padding: 28px 28px 24px;
+  background: var(--tint);
+  border-left: 1px solid var(--brass);
 }
 
 .hm-message-text {
-  margin: 0 !important;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  color: var(--text);
+  font: italic 400 20px/1.5 var(--hm-serif);
 }
 
-.hm-faq {
-  margin-top: 40px;
-  max-width: 760px;
-  border-top: 1px solid var(--hair);
+.hm-message .hm-button {
+  margin-top: 20px;
 }
 
-.hm-faq details {
-  border-bottom: 1px solid var(--hair);
+@media (min-width: 900px) {
+  .hm {
+    --gutter: 48px;
+  }
 }
 
-.hm-faq summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 22px 36px 22px 0;
-  position: relative;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.45rem;
-  line-height: 1.25;
-  color: var(--text);
+@media (prefers-reduced-motion: reduce) {
+  .hm *,
+  .hm *::before,
+  .hm *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
-.hm-faq summary::-webkit-details-marker {
-  display: none;
-}
+@media print {
+  .hm,
+  .hm-final,
+  .hm-footer,
+  .hm-message {
+    background: #fff !important;
+    color: #000 !important;
+  }
 
-.hm-faq summary::after {
-  content: "+";
-  position: absolute;
-  right: 4px;
-  top: 20px;
-  color: var(--gold-light);
-  font-size: 1.5rem;
-}
+  .hm-nav-links,
+  .hm-cta-row,
+  .hm-message .hm-button {
+    display: none !important;
+  }
 
-.hm-faq details[open] summary::after {
-  content: "–";
+  .hm-footer nav a,
+  .hm-footer .hm-logo {
+    color: #000 !important;
+  }
 }
-
-.hm-faq summary:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-.hm-faq details p {
-  margin: 0 0 22px !important;
-  color: var(--text-soft);
-  max-width: 40em;
-}
-
-/* =========================================================
-   Compact homepage (Nov 2026): switch line, feature tabs,
-   switching strip, pricing with a Monthly/Yearly switch.
-/* ---------- Make the Switch: coming from, side by side ---------- */
-.hm-sw-from {
-  margin-top: 28px;
-}
-
-.hm-sw-from p {
-  margin: 0 0 10px;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
-
-.hm-sw-from ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.hm-sw-from li {
-  padding: 6px 14px;
-  border: 1px solid var(--hair-strong);
-  border-radius: 999px;
-  font-size: 0.85rem;
-  color: var(--text-soft);
-}
-
-.hm-sw-timeline {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0 0 0 22px;
-  border-left: 1px solid var(--gold);
-}
-
-.hm-sw-timeline li {
-  position: relative;
-  padding: 0 0 22px;
-}
-
-.hm-sw-timeline li::before {
-  content: "";
-  position: absolute;
-  left: -27px;
-  top: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gold);
-}
-
-.hm-sw-timeline strong {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.3rem;
-  font-weight: 500;
-}
-
-.hm-sw-timeline p {
-  margin: 4px 0 0;
