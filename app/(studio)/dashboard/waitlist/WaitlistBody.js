@@ -81,7 +81,8 @@ export default async function WaitlistBody() {
         textOk: e.text_ok,
         status: e.client_status,
         service: e.service?.name || "A service",
-        wishes: describeWishes(e.days, e.times),
+        // "Mon, Sat, Mornings" (the booking page's wording, with a comma).
+        wishes: describeWishes(e.days, e.times).replace(" · ", ", "),
         joined: whenText(e.created_at),
         toldCount: told.length,
         lastTold: lastTold ? whenText(lastTold) : null,
@@ -148,7 +149,7 @@ export default async function WaitlistBody() {
             items={booked.map((e) => ({
               key: e.id,
               title: e.name,
-              sub: `${e.service?.name || "A service"} · booked ${whenText(e.ended_at)}`,
+              sub: `${e.service?.name || "A service"}, booked ${whenText(e.ended_at)}`,
               badge: <span className="badge paid row-badge">Booked</span>,
             }))}
           />

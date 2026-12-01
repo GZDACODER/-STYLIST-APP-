@@ -66,13 +66,13 @@ export default async function ActivityPage({ searchParams }) {
             <li key={i} className="mn-row">
               <p className="rq-head">
                 <span>
-                  <strong>{r.who}</strong> · {r.what}
+                  <strong>{r.who}</strong>: {r.what}
                 </span>
                 <span className={r.kind === "support" ? "badge unpaid" : "badge"}>{r.kind === "support" ? "Support" : r.kind === "you" ? "You" : "Client"}</span>
               </p>
               <p className="muted small-text">
-                {when(r.at)}
-                {r.detail ? ` · ${r.detail}` : ""}
+                {when(r.at)}.
+                {r.detail ? ` ${r.detail}` : ""}
               </p>
             </li>
           ))}

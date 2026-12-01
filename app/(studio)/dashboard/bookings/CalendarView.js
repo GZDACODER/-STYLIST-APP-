@@ -372,7 +372,7 @@ export default function CalendarView({
 
           <div className="mc-day">
             <div className="day-heading">
-              <strong>{selected === today ? `Today · ${formatDate(selected)}` : formatDate(selected)}</strong>
+              <strong>{selected === today ? `Today, ${formatDate(selected)}` : formatDate(selected)}</strong>
               <button type="button" className="link-button small-text" onClick={() => setView("day")}>
                 Day view
               </button>
@@ -384,8 +384,8 @@ export default function CalendarView({
               <div key={h.name}>
                 <p className="mc-day-holiday">
                   {closedOn(selected)?.key === h.key ? `Closed – ${h.name}` : h.name}
-                  {h.federal && <span className="muted small-text"> · Federal holiday</span>}
-                  {closedOn(selected)?.key === h.key && <span className="muted small-text"> · no bookings this day</span>}
+                  {h.federal && <span className="muted small-text">. A federal holiday{closedOn(selected)?.key === h.key ? "" : "."}</span>}
+                  {closedOn(selected)?.key === h.key && <span className="muted small-text">. No bookings this day.</span>}
                 </p>
                 {h.key && events && (
                   <HolidayDayControls
@@ -419,7 +419,7 @@ export default function CalendarView({
                           {e.example && <ExampleTag />}
                         </span>
                         <span className="client-row-phone">
-                          {e.repeats !== "none" ? "Repeats · " : ""}
+                          {e.repeats !== "none" ? "Repeats. " : ""}
                           {e.blocks_bookings ? "Bookings blocked" : "Reminder"}
                         </span>
                       </span>
@@ -477,7 +477,7 @@ export default function CalendarView({
           <ExampleCard
             title={openBooking.client_name}
             facts={[
-              ["What", `${openBooking.service_name} · ${formatPrice(openBooking.price_cents)}`],
+              ["What", `${openBooking.service_name}, ${formatPrice(openBooking.price_cents)}`],
               ["When", `${formatDate(openBooking.booking_date)}, ${clockTime(openBooking.start_time)} – ${clockTime(openBooking.end_time)}`],
               ["Status", openBooking.label],
               ["Deposit", openBooking.deposit_cents ? `${formatPrice(openBooking.deposit_cents)} ${openBooking.deposit_status === "paid" ? "paid" : "due"}` : "None"],

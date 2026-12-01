@@ -69,24 +69,25 @@ export default async function GiftCardsBody() {
         ) : (
           <>
             <p className="muted small-text">
-              {all.length} sold for {formatPrice(sold)} · {formatPrice(outstanding)} still to be used.
+              {all.length} sold for {formatPrice(sold)}. {formatPrice(outstanding)} still to be used.
             </p>
             <ul className="rq-list">
               {all.map((c) => (
                 <li key={c.id} className="mn-row">
                   <p className="rq-head">
                     <span>
-                      {c.code} · for {c.recipient_name}
+                      {c.code}, for {c.recipient_name}
                     </span>
                     <strong>{formatPrice(c.balance_cents)} left</strong>
                   </p>
                   <p className="muted small-text">
-                    {formatPrice(c.amount_cents)} from {c.buyer_name} · {c.paid_at ? day(c.paid_at) : ""} · {STATUS[c.status]}
+                    {formatPrice(c.amount_cents)} from {c.buyer_name}
+                    {c.paid_at ? `, ${day(c.paid_at)}` : ""}. {STATUS[c.status]}.
                   </p>
                   {(redsOf[c.id] || []).map((r, i) => (
                     <p key={i} className="muted small-text">
                       − {formatPrice(r.amount_cents)} on {day(r.created_at)}
-                      {r.note ? ` · ${r.note}` : ""}
+                      {r.note ? `. ${r.note}` : ""}
                     </p>
                   ))}
                 </li>

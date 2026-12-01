@@ -213,7 +213,7 @@ export default async function TodayPage() {
             .order("start_time");
           const kept = (all || []).filter((x) => x.status === "confirmed" && x.outcome !== "no_show");
           const n = kept.findIndex((x) => x.id === r.id) + 1;
-          projectOf[r.id] = { id: r.project.id, label: `${r.project.title} · session ${n || "?"}${r.project.sessions_planned ? ` of ${r.project.sessions_planned}` : ""}` };
+          projectOf[r.id] = { id: r.project.id, label: `${r.project.title}, session ${n || "?"}${r.project.sessions_planned ? ` of ${r.project.sessions_planned}` : ""}` };
         })
     );
   };
@@ -223,7 +223,7 @@ export default async function TodayPage() {
     if (!ids.length) return;
     const { data: pk } = await supabase.from("client_packages").select("client_id, name, sessions_total, sessions_used").in("client_id", ids).eq("status", "active");
     const left = {};
-    for (const k of pk || []) left[k.client_id] = `${k.name} · ${k.sessions_total - k.sessions_used} of ${k.sessions_total} left`;
+    for (const k of pk || []) left[k.client_id] = `${k.name}: ${k.sessions_total - k.sessions_used} of ${k.sessions_total} left`;
     for (const w of who || []) if (left[w.client_id]) packageOf[w.id] = left[w.client_id];
   };
   const loadPhotos = async () => {
@@ -274,26 +274,30 @@ export default async function TodayPage() {
   });
 
 
-  // The day in one line, under the title.
+  // The day in a few short sentences, under the title.
   const realToday = appointments.filter((b) => !b.example);
   const upcomingToday = appointments.filter((b) => b.start_time.slice(0, 5) > nowTime);
+  const count = appointments.length;
   const daySummary = [
-    `${appointments.length} ${appointments.length === 1 ? "appointment" : "appointments"} today`,
-    upcomingToday.length > 0 && upcomingToday.length < appointments.length
-      ? `${upcomingToday.length} still to come`
-      : null,
-    upcomingToday.length > 0 && realToday.length > 0 ? `next at ${clockTime(upcomingToday[0].start_time)}` : null,
-    `${openTimes.length} open ${openTimes.length === 1 ? "time" : "times"} left this week`,
+    count === 0
+      ? "No appointments today."
+      : `${count} ${count === 1 ? "appointment" : "appointments"} today${
+          upcomingToday.length > 0 && upcomingToday.length < count ? `, ${upcomingToday.length} still to come` : ""
+        }.`,
+    upcomingToday.length > 0 && realToday.length > 0 ? `The next is at ${clockTime(upcomingToday[0].start_time)}.` : null,
+    openTimes.length === 0
+      ? "No open times left this week."
+      : `${openTimes.length} open ${openTimes.length === 1 ? "time" : "times"} left this week.`,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" ");
 
   return (
     <>
       <PageHeader
         hero
         mark={Number(today.slice(8))}
-        eyebrow={dateLine.replace(/,? \d+$/, "").replace(", ", " · ")}
+        eyebrow={dateLine.replace(/,? \d+$/, "")}
         title="Today"
         guide="today"
         subtitle={daySummary}
@@ -321,7 +325,7 @@ export default async function TodayPage() {
               <li key={a.id}>
                 <strong>{a.client_name || "A client"}</strong> {ACTION_WORDS[a.action] || a.action}
                 {a.detail ? ` (${a.detail})` : ""}
-                <span className="muted small-text"> · {agoShort(a.created_at)}</span>
+                <span className="muted small-text">, {agoShort(a.created_at)}.</span>
               </li>
             ))}
           </ul>
@@ -361,8 +365,8 @@ export default async function TodayPage() {
 
         {todaysHolidays.length > 0 && (
           <p className="db-holiday">
-            {todaysHolidays.map((h) => h.name).join(" · ")}
-            {todaysHolidays.some((h) => h.federal) && <span className="muted small-text"> · Federal holiday</span>}
+            {todaysHolidays.map((h) => h.name).join(", ")}.
+            {todaysHolidays.some((h) => h.federal) && <span className="muted small-text"> A federal holiday.</span>}
           </p>
         )}
 
@@ -438,7 +442,7 @@ export default async function TodayPage() {
                       {b.service_name}
                       {projectOf[b.id] && (
                         <>
-                          {" · "}
+                          {", "}
                           <Link href={`/dashboard/projects/${projectOf[b.id].id}`}>{projectOf[b.id].label}</Link>
                         </>
                       )}
@@ -482,8 +486,8 @@ export default async function TodayPage() {
           ) : nextUp.data ? (
             <div className="db-next">
               <p className="db-next-when">
-                {nextUp.data.booking_date === today ? "Today" : shortDay(nextUp.data.booking_date)}{" "}
-                · {clockTime(nextUp.data.start_time)}
+                {nextUp.data.booking_date === today ? "Today" : shortDay(nextUp.data.booking_date)} at{" "}
+                {clockTime(nextUp.data.start_time)}
               </p>
               <p className="db-next-name">{nextUp.data.client_name}</p>
               <p className="muted small-text">{nextUp.data.service_name}</p>
@@ -491,7 +495,7 @@ export default async function TodayPage() {
           ) : exampleNext ? (
             <div className="db-next is-example">
               <p className="db-next-when">
-                {shortDay(exampleNext.booking_date)} · {clockTime(exampleNext.start_time)} <ExampleTag />
+                {shortDay(exampleNext.booking_date)} at {clockTime(exampleNext.start_time)} <ExampleTag />
               </p>
               <p className="db-next-name">{exampleNext.client_name}</p>
               <p className="muted small-text">{exampleNext.service_name}</p>

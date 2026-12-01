@@ -195,7 +195,7 @@ export default function DayView({
                   <span className="dv-title">{e.title}</span>
                   <span className="dv-meta">
                     {clockTime(e.start_time)} – {clockTime(e.end_time)}
-                    {e.blocks_bookings ? " · Bookings blocked" : ""}
+                    {e.blocks_bookings ? ". Bookings blocked" : ""}
                   </span>
                   {e.example && <ExampleTag />}
                 </button>
@@ -218,7 +218,7 @@ export default function DayView({
                 </span>
                 <span className="dv-meta">
                   {clockTime(b.start_time)}
-                  {compact ? "" : ` – ${clockTime(b.end_time)}`} · {b.service_name}
+                  {compact ? "" : ` – ${clockTime(b.end_time)}`}, {b.service_name}
                 </span>
                 <span className="dv-tags">
                   {b.deposit_status === "paid" && b.deposit_cents > 0 && <span className="dv-tag paid">Deposit paid</span>}

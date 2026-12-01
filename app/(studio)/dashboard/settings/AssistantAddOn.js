@@ -88,9 +88,9 @@ export default function AssistantAddOn({ plan, canPay }) {
       <div className="plan-line">
         <div>
           <strong>
-            {PLANS.assistant.name} · {formatPrice(PLANS.assistant.monthlyCents)}/mo
+            {PLANS.assistant.name}, {formatPrice(PLANS.assistant.monthlyCents)}/mo
           </strong>
-          <span className="muted small-text"> or {formatPrice(PLANS.assistant.yearlyCents)}/yr · optional add-on</span>
+          <span className="muted small-text"> or {formatPrice(PLANS.assistant.yearlyCents)}/yr. An optional add-on.</span>
           <p className="muted small-text">{PLANS.assistant.description}</p>
         </div>
         <span className={on ? "badge paid" : "badge"}>

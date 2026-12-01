@@ -64,7 +64,7 @@ export default function CalendarSync({ feedUrl }) {
             <button type="button" className="link-button" onClick={reset} disabled={pending}>
               {pending ? "Making..." : "Yes, new link"}
             </button>{" "}
-            ·{" "}
+            or{" "}
             <button type="button" className="link-button" onClick={() => setConfirming(false)} disabled={pending}>
               Keep this one
             </button>

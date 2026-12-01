@@ -12,7 +12,7 @@ export const PHOTOS = {
     file: "beard-trim",
     widths: LANDSCAPE,
     ratio: [1600, 1067],
-    alt: "A barber's hand, with a gold chain bracelet, trims an older client's grey beard with scissors while he sits back with his eyes closed",
+    alt: "A barber's hand trims an older client's grey beard with scissors while he sits back with his eyes closed",
     photographer: "RDNE Stock project",
     page: "https://www.pexels.com/photo/7697315/",
     use: "Hero",

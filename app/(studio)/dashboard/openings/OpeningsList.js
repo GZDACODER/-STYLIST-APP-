@@ -1,12 +1,12 @@
 "use client";
 
-// Openings, compact: filter chips (All · Everyone · Regulars only), a week
+// Openings, compact: filter chips (All, Everyone, Regulars only), a week
 // strip (‹ Nov 16 – 22 › with Mon–Sun chips: tap a day to show just that
 // day), then one slim row per opening:
-//   Tue Nov 17 · 9 AM – 5 PM   [Everyone]   ⋯
+//   Tue Nov 17, 9 AM – 5 PM   [Everyone]   ⋯
 // The pill switches Everyone ⇄ Regulars only in one tap; blocked time shows
 // as a red dot and "4–5 PM blocked" on the row; ⋯ has Edit, Duplicate and
-// Remove. Later weeks are collapsed ("Next week · 5 openings ›"). Select
+// Remove. Later weeks are collapsed ("Next week, 5 openings ›"). Select
 // picks several rows to set Everyone / Regulars only or remove at once.
 import { startTransition, useActionState, useEffect, useMemo, useOptimistic, useState } from "react";
 import { bulkOpenings, deleteOpening, duplicateOpening, setOpeningVisibility, updateOpening } from "./actions";
@@ -147,7 +147,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
         <li key={o.id} className="op-row is-example">
           <button type="button" className="op-main op-example-open" onClick={() => setSheet({ mode: "example", id: o.id })}>
             <span className="op-when">
-              <strong>{rowDate(o.opening_date)}</strong> · {range(o)}
+              <strong>{rowDate(o.opening_date)}</strong>, {range(o)}
             </span>
           </button>
           <span className={`op-pill ${o.visibility}`}>
@@ -171,7 +171,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
         )}
         <span className="op-main" onClick={selecting ? () => togglePick(o.id) : undefined}>
           <span className="op-when">
-            <strong>{rowDate(o.opening_date)}</strong> · {range(o)}
+            <strong>{rowDate(o.opening_date)}</strong>, {range(o)}
           </span>
           {(count > 0 || blocked.length > 0) && (
             <span className="op-meta">
@@ -303,7 +303,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
           >
             ‹
           </button>
-          <strong>{week === firstWeek ? `This week · ${weekLabel(week)}` : weekLabel(week)}</strong>
+          <strong>{week === firstWeek ? `This week, ${weekLabel(week)}` : weekLabel(week)}</strong>
           <button
             type="button"
             className="op-arrow"
@@ -352,7 +352,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
         <details key={w.monday} className="op-later">
           <summary>
             <span>
-              <strong>{w.monday === addDays(firstWeek, 7) ? "Next week" : weekLabel(w.monday)}</strong> ·{" "}
+              <strong>{w.monday === addDays(firstWeek, 7) ? "Next week" : weekLabel(w.monday)}</strong>,{" "}
               {w.openings.length === 1 ? "1 opening" : `${w.openings.length} openings`}
             </span>
             <span className="db-chevron" aria-hidden="true" />
@@ -364,7 +364,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
       {sheetOpening?.example && (
         <Sheet key={sheetOpening.id} label={rowDate(sheetOpening.opening_date)} backLabel="Openings" onClose={() => setSheet(null)}>
           <ExampleCard
-            title={`${rowDate(sheetOpening.opening_date)} · ${range(sheetOpening)}`}
+            title={`${rowDate(sheetOpening.opening_date)}, ${range(sheetOpening)}`}
             facts={[
               ["Who can book", sheetOpening.visibility === "regulars" ? "Regulars only (hidden from everyone else)" : "Everyone"],
               ["How it works", "Clients pick a time inside this opening on your booking page. Tap the tag on a real opening to switch who can book."],
@@ -384,7 +384,7 @@ export default function OpeningsList({ openings, bookingCounts, blockedBy = {}, 
           <div className="client-card">
             <div className="client-top">
               <div className="client-name">
-                {rowDate(sheetOpening.opening_date)} · {range(sheetOpening)}
+                {rowDate(sheetOpening.opening_date)}, {range(sheetOpening)}
               </div>
               <span className={`op-pill ${sheetOpening.visibility}`}>{AUDIENCE[sheetOpening.visibility]}</span>
             </div>

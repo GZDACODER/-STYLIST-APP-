@@ -14,7 +14,7 @@ export function shortDay(text) {
   });
 }
 
-// "Every 2 weeks · Tuesday at 10:00 AM"
+// "Every 2 weeks, Tuesday at 10:00 AM"
 export function repeatLine(series) {
-  return `Every ${series.interval_weeks} weeks · ${dayName(series.weekday)} at ${clockTime(series.start_time)}`;
+  return `Every ${series.interval_weeks} weeks, ${dayName(series.weekday)} at ${clockTime(series.start_time)}`;
 }

@@ -28,7 +28,7 @@ export function HolidaySwitch({ action, fields, on: initial, label, detail, aria
         <input type="hidden" name="closed" value={shown ? "off" : "on"} />
         <span className="holiday-name">
           <strong>{label}</strong>
-          {detail && <span className="muted small-text"> · {detail}</span>}
+          {detail && <span className="muted small-text">, {detail}</span>}
         </span>
         <button
           type="submit"
@@ -63,7 +63,7 @@ export default function HolidaySettings({ closed, today }) {
               fields={{ holiday_key: h.key }}
               on={set.has(h.key)}
               label={h.name}
-              detail={next ? `every year · next ${formatDate(next)}` : "every year"}
+              detail={next ? `every year, next on ${formatDate(next)}` : "every year"}
               ariaLabel={`Closed every year on ${h.name}`}
             />
           </li>

@@ -76,14 +76,14 @@ export default async function ProjectsPage({ searchParams }) {
                 <Link href={`/dashboard/projects/${p.id}`} className="pj-link">
                   <p className="rq-head">
                     <span>
-                      {p.title} · {p.client_name}
+                      {p.title}, for {p.client_name}
                     </span>
                     <span className="badge">{STATUS_LABEL[p.status]}</span>
                   </p>
                   <p className="muted small-text">
-                    {p.placement ? `${p.placement} · ` : ""}
+                    {p.placement ? `${p.placement}. ` : ""}
                     {c.done} {p.sessions_planned ? `of ${p.sessions_planned} ` : ""}
-                    {c.done === 1 && !p.sessions_planned ? "session" : "sessions"} done{c.booked ? ` · ${c.booked} booked` : ""}
+                    {c.done === 1 && !p.sessions_planned ? "session" : "sessions"} done{c.booked ? `, ${c.booked} booked` : ""}.
                   </p>
                   {p.sessions_planned ? (
                     <span className="pj-bar" aria-hidden="true">

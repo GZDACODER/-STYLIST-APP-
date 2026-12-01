@@ -41,12 +41,12 @@ export default async function ClientLooks() {
               )}
               <div>
                 <p className="small-text">
-                  <strong>{r.client_name}</strong> · {r.service_name} · {day(r.booking_date)}
+                  <strong>{r.client_name}</strong>, {r.service_name}, {day(r.booking_date)}
                 </p>
                 <p className="small-text muted">
                   {r.look_consent === "yes"
                     ? r.look_on_profile
-                      ? "They said yes · On your profile"
+                      ? "They said yes. It's on your profile."
                       : "They said yes"
                     : r.look_consent === "no"
                       ? "They'd rather keep it private"

@@ -97,8 +97,8 @@ export function HistorySummary({ history, pending }) {
       )}
       {history.upcoming.length > 0 && (
         <p className="muted small-text">
-          Next: {shortDate(history.upcoming[0].booking_date)} · {clockTime(history.upcoming[0].start_time)} ·{" "}
-          {history.upcoming[0].service_name}
+          Next: {shortDate(history.upcoming[0].booking_date)} at {clockTime(history.upcoming[0].start_time)},{" "}
+          {history.upcoming[0].service_name}.
         </p>
       )}
     </div>
@@ -125,7 +125,7 @@ export function VisitsTab({ history, pending, cardNote, onSaved }) {
             {history.upcoming.map((b) => (
               <li key={b.id}>
                 <span>
-                  {shortDate(b.booking_date)} · {clockTime(b.start_time)}
+                  {shortDate(b.booking_date)} at {clockTime(b.start_time)}
                 </span>
                 <span className="muted">{b.service_name}</span>
               </li>
@@ -142,8 +142,8 @@ export function VisitsTab({ history, pending, cardNote, onSaved }) {
               <li key={b.id}>
                 <span>{shortDate(b.booking_date)}</span>
                 <span className="muted">
-                  {b.service_name} · {formatPrice(b.price_cents)}
-                  {b.outcome && ` · ${outcomeLabel(b.outcome)}`}
+                  {b.service_name}, {formatPrice(b.price_cents)}
+                  {b.outcome && `. ${outcomeLabel(b.outcome)}`}
                 </span>
                 {"visit_note" in b ? (
                   <VisitNoteForm
@@ -169,7 +169,7 @@ export function VisitsTab({ history, pending, cardNote, onSaved }) {
             {history.recentCancelled.map((b) => (
               <li key={b.id}>
                 <span>
-                  {shortDate(b.booking_date)} · {clockTime(b.start_time)}
+                  {shortDate(b.booking_date)} at {clockTime(b.start_time)}
                 </span>
                 <span className="muted">{b.service_name}</span>
               </li>
@@ -205,11 +205,11 @@ export function PaymentsTab({ history, pending }) {
           {history.payments.map((p) => (
             <li key={p.id}>
               <span>
-                {shortDate(p.date)} · <strong>{money(p.amountCents)}</strong>
+                {shortDate(p.date)}, <strong>{money(p.amountCents)}</strong>
               </span>
               <span className="muted">
-                {p.kind === "deposit" ? "Deposit · online" : `${KIND_LABEL[p.kind] || p.kind} · ${METHOD_LABEL[p.method] || p.method}`}
-                {p.note && ` · ${p.note}`}
+                {p.kind === "deposit" ? "Deposit, paid online" : `${KIND_LABEL[p.kind] || p.kind}, ${METHOD_LABEL[p.method] || p.method}`}
+                {p.note && `. ${p.note}`}
               </span>
             </li>
           ))}

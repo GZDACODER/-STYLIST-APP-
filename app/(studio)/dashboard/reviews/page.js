@@ -106,8 +106,14 @@ export default async function ReviewsPage({ searchParams }) {
                 {r.is_public && <span className="badge">On your profile</span>}
               </p>
               <p className="muted small-text">
-                {r.booking?.client_name || "A client"} (shown as {reviewerName(r.booking?.client_name)}) · {r.booking?.service_name} ·{" "}
-                {day(r.created_at)}
+                {[
+                  r.booking?.client_name ? `${r.booking.client_name} (shown as ${reviewerName(r.booking.client_name)})` : "A client",
+                  r.booking?.service_name,
+                  day(r.created_at),
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                .
               </p>
               {r.comment ? <p className="rq-idea">{r.comment}</p> : <p className="muted small-text">Stars only, no written review.</p>}
               {r.reply && <p className="small-text rv-reply">Your reply: {r.reply}</p>}

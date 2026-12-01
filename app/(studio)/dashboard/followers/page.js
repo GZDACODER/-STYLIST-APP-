@@ -16,7 +16,7 @@ const day = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short",
 function wantsText(f, serviceName) {
   if (f.wants === "times") {
     const days = [...(f.days || [])].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => DAY[d]);
-    return [days.join(", "), (f.parts || []).join(", ")].filter(Boolean).join(" · ") || "Any opening";
+    return [days.join(", "), (f.parts || []).join(", ")].filter(Boolean).join("; ") || "Any opening";
   }
   if (f.wants === "services") return (f.service_ids || []).map(serviceName).filter(Boolean).join(", ") || "Any opening";
   return "Any opening";
@@ -77,8 +77,8 @@ export default async function FollowersPage() {
               </p>
               <p className="muted small-text">
                 <a href={`mailto:${f.email}`}>{f.email}</a>
-                {f.phone ? ` · ${f.phone}` : ""} · following since {day(f.created_at)}
-                {f.alerts_sent ? ` · ${f.alerts_sent} ${f.alerts_sent === 1 ? "alert" : "alerts"} sent` : ""}
+                {f.phone ? `, ${f.phone}` : ""}. Following since {day(f.created_at)}.
+                {f.alerts_sent ? ` ${f.alerts_sent} ${f.alerts_sent === 1 ? "alert" : "alerts"} sent.` : ""}
               </p>
             </li>
           ))}

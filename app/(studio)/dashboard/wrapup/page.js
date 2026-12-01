@@ -40,8 +40,8 @@ function daysBefore(date, n) {
 
 function deposit(b) {
   if (!b.deposit_cents) return "";
-  if (b.deposit_status === "paid") return ` · ${formatPrice(b.deposit_cents)} deposit paid`;
-  if (b.deposit_status === "unpaid") return ` · ${formatPrice(b.deposit_cents)} deposit unpaid`;
+  if (b.deposit_status === "paid") return ` ${formatPrice(b.deposit_cents)} deposit paid.`;
+  if (b.deposit_status === "unpaid") return ` ${formatPrice(b.deposit_cents)} deposit unpaid.`;
   return "";
 }
 
@@ -150,7 +150,7 @@ export default async function WrapupPage() {
       </div>
       <div className="client-name">{b.client_name}</div>
       <div className="muted small-text">
-        {b.service_name} · {formatPrice(b.price_cents)}
+        {b.service_name}, {formatPrice(b.price_cents)}.
         {deposit(b)}
       </div>
       <OutcomePicker bookingId={b.id} outcome={b.outcome} clientName={b.client_name} />
@@ -203,7 +203,7 @@ export default async function WrapupPage() {
           {byDay(toMark).map((day) => (
             <li key={day.date} className="day-group">
               <div className="day-heading">
-                <strong>{day.date === today ? `Today · ${formatDate(day.date)}` : formatDate(day.date)}</strong>
+                <strong>{day.date === today ? `Today, ${formatDate(day.date)}` : formatDate(day.date)}</strong>
               </div>
               <ul className="client-list">
                 {day.visits.map((b) => (
@@ -229,17 +229,25 @@ export default async function WrapupPage() {
               <li key={b.id} className="client-card wrapup-visit">
                 <div className="client-top">
                   <span className="opening-time">
-                    {formatDate(b.booking_date)} · {clockTime(b.start_time)} – {clockTime(b.end_time)}
+                    {formatDate(b.booking_date)}, {clockTime(b.start_time)} – {clockTime(b.end_time)}
                   </span>
                   <ExampleTag />
                 </div>
                 <div className="client-name">{b.client_name}</div>
                 <div className="muted small-text">
-                  {b.service_name} · {formatPrice(b.price_cents)}
+                  {b.service_name}, {formatPrice(b.price_cents)}
                 </div>
                 <p>
-                  <strong>{outcomeLabel(b.outcome)}</strong>
-                  {b.owed_cents ? ` · ${formatPrice(b.owed_cents)} owed` : ""}
+                  {b.outcome === "completed_owed" && b.owed_cents ? (
+                    <>
+                      <strong>Balance owed:</strong> {formatPrice(b.owed_cents)}.
+                    </>
+                  ) : (
+                    <>
+                      <strong>{outcomeLabel(b.outcome)}.</strong>
+                      {b.owed_cents ? ` ${formatPrice(b.owed_cents)} owed.` : ""}
+                    </>
+                  )}
                 </p>
                 {b.visit_note && <p className="visit-note-text">{b.visit_note}</p>}
                 {showLook && b.shared_note && <LookEditor bookingId={b.id} note={b.shared_note} example />}

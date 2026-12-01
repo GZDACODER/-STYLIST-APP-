@@ -49,7 +49,7 @@ export default function ChoosePlanForm({ inTrial, assistantAvailable = false, ex
       <div className="plan-line">
         <div>
           <strong>
-            {PLANS.allin.name} · {formatPrice(plan)}
+            {PLANS.allin.name}, {formatPrice(plan)}
             {per}
           </strong>
           <p className="muted small-text">{PLANS.allin.description}</p>
@@ -98,7 +98,7 @@ export default function ChoosePlanForm({ inTrial, assistantAvailable = false, ex
         {inTrial && (
           <span className="muted small-text">
             {" "}
-            · You won&apos;t be charged until your free trial ends.
+            You won&apos;t be charged until your free trial ends.
           </span>
         )}
       </p>

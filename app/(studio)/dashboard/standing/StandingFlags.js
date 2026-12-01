@@ -43,7 +43,7 @@ export default function StandingFlags({ flags }) {
                       ? "Not held"
                       : "Check time"}
                 </span>{" "}
-                <strong>{f.client_name}</strong> · {f.service_name}
+                <strong>{f.client_name}</strong>, {f.service_name}
               </div>
               <p className="muted small-text">
                 {NOT_HELD[f.kind] && NOT_HELD[f.kind](when)}

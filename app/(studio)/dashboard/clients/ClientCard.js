@@ -124,11 +124,11 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
             <p className="small-text">
               <strong>Feedback:</strong> <span className="rp-stars">{"★".repeat(Math.round(client.feedback.average))}</span>{" "}
               {client.feedback.average.toFixed(1)} from {client.feedback.count}{" "}
-              {client.feedback.count === 1 ? "visit" : "visits"}
+              {client.feedback.count === 1 ? "visit" : "visits"}.
               {client.feedback.last?.comment && (
                 <>
                   {" "}
-                  · latest: &ldquo;{client.feedback.last.comment}&rdquo;
+                  The latest: &ldquo;{client.feedback.last.comment}&rdquo;
                 </>
               )}
             </p>
@@ -139,7 +139,7 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
         {client.completed_visits === 1 ? "1 visit" : `${client.completed_visits || 0} visits`}
         {status === "new" &&
           !client.auto_regular &&
-          " · Won't be made a Regular automatically, because you took them off Regular"}
+          ". Won't be made a Regular automatically, because you took them off Regular."}
       </p>
 
       <div className="segmented" role="group" aria-label={`Status for ${client.name}`}>

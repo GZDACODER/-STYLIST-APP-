@@ -45,13 +45,13 @@ export default async function PaymentLinksBody({ stylist, example }) {
                 <p className="rq-head">
                   <span>
                     {l.description}
-                    {l.client_name ? ` · ${l.client_name}` : ""}
+                    {l.client_name ? `, for ${l.client_name}` : ""}
                   </span>
                   <strong>{formatLinkAmount(l.amount_cents)}</strong>
                 </p>
                 <p className="muted small-text">
-                  <span className={`pl-status is-${l.status}`}>{STATUS[l.status]}</span> · made {when(l.created_at)}
-                  {l.paid_at ? ` · paid ${when(l.paid_at)}` : ""}
+                  <span className={`pl-status is-${l.status}`}>{STATUS[l.status]}.</span> Made {when(l.created_at)}
+                  {l.paid_at ? `, paid ${when(l.paid_at)}` : ""}.
                 </p>
                 {l.status === "open" && (
                   <div className="row pl-row-actions">

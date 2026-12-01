@@ -491,7 +491,11 @@ export default async function HomePage() {
         guide="home"
         eyebrow={dateLine}
         title={name ? `${greeting(tz)}, ${name}` : greeting(tz)}
-        subtitle={`${todayCount} ${todayCount === 1 ? W.appointment || "appointment" : W.appointments || "appointments"} today · ${stylist.business_name}`}
+        subtitle={
+          todayCount === 0
+            ? `No ${W.appointments || "appointments"} today.`
+            : `${todayCount} ${todayCount === 1 ? W.appointment || "appointment" : W.appointments || "appointments"} today.`
+        }
         actions={
           <>
             {proCode && <CopyLinkButton link={proCode} label={`Pro ID ${proCode}`} className="button small ghost" />}
@@ -617,12 +621,12 @@ export default async function HomePage() {
       <details className="card fold">
         <summary>More</summary>
         <p className="fold-stats">
-          New {W.clients || "clients"} this month: <strong>{newCount}</strong>
+          <strong>{newCount}</strong> new {newCount === 1 ? W.client || "client" : W.clients || "clients"} this month.
           {tpl.modules.waitlist !== false && (
             <>
-              {" · "}
+              {" "}
               <Link href="/dashboard/openings?tab=waitlist">
-                Waiting on your waitlist: <strong>{waitCount}</strong>
+                <strong>{waitCount}</strong> waiting on your waitlist.
               </Link>
             </>
           )}

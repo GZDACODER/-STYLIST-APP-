@@ -171,7 +171,7 @@ export default async function BookingsPage({ searchParams }) {
         title="Calendar"
         subtitle={
           <>
-            Times are in {timeZoneLabel(stylist.timezone)} time. ·{" "}
+            Times are in {timeZoneLabel(stylist.timezone)} time.{" "}
             <Link href="/dashboard/availability">Working hours &amp; days off</Link>
           </>
         }
@@ -231,11 +231,11 @@ export default async function BookingsPage({ searchParams }) {
             items={awaitingPayment.map((b) => ({
               key: b.id,
               title: b.client_name,
-              sub: `${formatDate(b.booking_date)} · ${clockTime(b.start_time)} · ${b.service_name}`,
+              sub: `${formatDate(b.booking_date)} at ${clockTime(b.start_time)}, ${b.service_name}`,
               badge: <span className="badge unpaid row-badge">Unpaid</span>,
               panel: (
                 <p className="muted">
-                  {formatPrice(b.deposit_cents)} deposit · held until {holdUntil(b)}. If they don&apos;t pay by then,
+                  {formatPrice(b.deposit_cents)} deposit, held until {holdUntil(b)}. If they don&apos;t pay by then,
                   the time opens up again.
                 </p>
               ),
@@ -252,7 +252,7 @@ export default async function BookingsPage({ searchParams }) {
               key: b.id,
               example: true,
               title: b.client_name,
-              sub: `${formatDate(b.booking_date)} · ${clockTime(b.start_time)} · ${b.service_name}`,
+              sub: `${formatDate(b.booking_date)} at ${clockTime(b.start_time)}, ${b.service_name}`,
               badge: <ExampleTag />,
               fullPanel: (
                 <ExampleCard
@@ -282,7 +282,7 @@ export default async function BookingsPage({ searchParams }) {
             items={cancelled.map((b) => ({
               key: b.id,
               title: b.client_name,
-              sub: `${formatDate(b.booking_date)} · ${clockTime(b.start_time)} · ${b.service_name}`,
+              sub: `${formatDate(b.booking_date)} at ${clockTime(b.start_time)}, ${b.service_name}`,
               badge: <CancelledDepositBadge booking={b} />,
               panel: (
                 <>

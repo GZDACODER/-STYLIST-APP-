@@ -15,14 +15,14 @@ export default function SupportAccessForm({ on, level }) {
           <label className="check-row">
             <input type="radio" name="level" value="view" defaultChecked={level !== "edit"} />
             <span>
-              <strong>View only</strong> · they can look at your settings, services, hours and upcoming bookings to help,
-              but can&apos;t change anything
+              <strong>View only.</strong> They can look at your settings, services, hours and upcoming bookings to help,
+              but can&apos;t change anything.
             </span>
           </label>
           <label className="check-row">
             <input type="radio" name="level" value="edit" defaultChecked={level === "edit"} />
             <span>
-              <strong>View and edit</strong> · they can also fix things for you, like a service&apos;s price or length
+              <strong>View and edit.</strong> They can also fix things for you, like a service&apos;s price or length.
             </span>
           </label>
         </fieldset>

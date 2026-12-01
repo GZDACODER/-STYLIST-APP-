@@ -85,7 +85,7 @@ export default async function ServicesPage() {
                 key: s.id,
                 example: true,
                 title: s.name,
-                sub: `${s.price_cents ? formatPrice(s.price_cents) : "Free"} · ${formatDuration(s.duration_minutes)} · ${s.deposit}`,
+                sub: `${s.price_cents ? formatPrice(s.price_cents) : "Free"}, ${formatDuration(s.duration_minutes)}. ${s.deposit}`,
                 badge: <ExampleTag />,
                 fullPanel: (
                   <ExampleCard
@@ -111,7 +111,7 @@ export default async function ServicesPage() {
             items={services.map((service) => ({
               key: service.id,
               title: service.name,
-              sub: `${service.price_cents ? formatPrice(service.price_cents) : "Free"} · ${formatDuration(service.duration_minutes)}${requestFirstOf?.[service.id] ? " · Request first" : ""}`,
+              sub: `${service.price_cents ? formatPrice(service.price_cents) : "Free"}, ${formatDuration(service.duration_minutes)}${requestFirstOf?.[service.id] ? ". Clients request first" : ""}`,
               panel: (
                 <>
                   <dl className="booking-facts">
