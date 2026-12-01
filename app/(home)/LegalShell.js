@@ -1,5 +1,5 @@
-// The frame for the Terms and Privacy pages: the homepage's thin top bar
-// and footer, around a readable column of text.
+// The frame for the Help, Terms and Privacy pages: the homepage's top bar
+// and footer, in Stone, around a readable column of text.
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/legal";
@@ -22,8 +22,8 @@ export default function LegalShell({ title, children, kicker }) {
       </header>
 
       <main className="hm-legal">
-        <p className="hm-kicker">{kicker || `Last updated ${LEGAL_UPDATED}`}</p>
         <h1>{title}</h1>
+        <p className="hm-kicker">{kicker || `Last updated ${LEGAL_UPDATED}`}</p>
         {children}
       </main>
 
@@ -33,7 +33,7 @@ export default function LegalShell({ title, children, kicker }) {
           <Link href="/help">Help</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`}>Contact · {CONTACT_EMAIL}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>Email {CONTACT_EMAIL}</a>
         </nav>
         <p>© {new Date().getFullYear()} {BRAND_NAME}</p>
       </footer>

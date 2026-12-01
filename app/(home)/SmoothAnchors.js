@@ -14,7 +14,7 @@ export default function SmoothAnchors() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest?.('a[href^="#"]');
       // The skip link keeps the browser's own jump (and focus move).
-      if (!a || a.classList.contains("cx-skip")) return;
+      if (!a || a.classList.contains("st-skip") || a.classList.contains("hm-skip")) return;
       const id = decodeURIComponent(a.getAttribute("href").slice(1));
       const target = id && document.getElementById(id);
       if (!target) return;

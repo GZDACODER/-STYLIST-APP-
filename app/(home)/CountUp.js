@@ -47,14 +47,14 @@ export default function CountUp({ text }) {
   // price wraps and the words after it don't slide about.
   const counting = shown !== null && !!match;
   return (
-    <span ref={el} className="cx-countup" data-on={counting ? "on" : undefined}>
-      <span className="cx-countup-real">{text}</span>
+    <span ref={el} className="st-countup" data-on={counting ? "on" : undefined}>
+      <span className="st-countup-real">{text}</span>
       {counting && (
         // Drawn by CSS from the attributes, so the counting digits are never
         // page text: selecting, copying or reading the price gives the real one.
-        <span className="cx-countup-live" aria-hidden="true">
+        <span className="st-countup-live" aria-hidden="true">
           <span data-t={match[1]} />
-          <span className="cx-countup-num">
+          <span className="st-countup-num">
             <span data-t={match[2]} />
             <span data-t={String(shown)} />
           </span>

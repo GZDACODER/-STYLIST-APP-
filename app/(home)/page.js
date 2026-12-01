@@ -1,30 +1,33 @@
-// The homepage, in black and gold. Built as a launch page: a liquid-gold
-// hero (a hand-written WebGL shader) with a live phone in 3D, a pinned
-// section where scrolling runs one day of the book, the features as living
-// glass panels, the trades, the dashboard, the price list and the FAQ.
+// The homepage, in Stone: warm stone paper, charcoal, ink, and brass kept
+// for small details. Schibsted Grotesk for headlines and interface,
+// Newsreader for the voice. Real photographs of real trades, credited like
+// a magazine (photoCredits.js).
 //
 // Every word on the page is rendered here, on the server, and reads in full
-// without JavaScript. The client components only add motion on top, and
-// none of it plays with reduced motion. Styles: ./house.css (inside .cx).
+// without JavaScript. Motion is added on top and none of it plays with
+// reduced motion:
+//   - the opening: the hero photo is uncovered by a wipe as it settles, and
+//     the headline rises in line by line (CSS, started by the small inline
+//     script below so nothing is hidden when scripts don't run);
+//   - scrolling: photos drift slower than the words, rules and captions draw
+//     in, the prices count once (StoneMotion.js, CountUp.js);
+//   - the day ledger plays a cancellation filling itself (DayLedger.js);
+//   - the trades row swipes and drags (TradeRow.js).
+// Styles: ./home.css (everything inside .st).
 import Link from "next/link";
-import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import { createClient } from "@/lib/supabase/server";
 import { BRAND_NAME } from "@/lib/brand";
 import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
 import { formatPrice } from "@/lib/money";
 import { payLaterAvailable } from "@/lib/payLaterServer";
 import { PAY_LATER_FEE_FIXED_CENTS, PAY_LATER_FEE_PERCENT, payLaterNames } from "@/lib/payLater";
-import GoldShader from "./GoldShader";
-import HeroPhone from "./HeroPhone";
-import DayRuns from "./DayRuns";
-import FeaturePanels from "./FeaturePanels";
-import DashShow from "./DashShow";
+import { PHOTOS, PHOTO_CREDITS, PHOTO_LICENCE } from "./photoCredits";
+import Photo from "./Photo";
 import CountUp from "./CountUp";
-import Atmosphere from "./Atmosphere";
-import "./house.css";
-
-const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--cx-display" });
-const text = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--cx-text" });
+import DayLedger from "./DayLedger";
+import TradeRow from "./TradeRow";
+import StoneMotion from "./StoneMotion";
+import "./home.css";
 
 const TITLE = `${BRAND_NAME}: booking for pros who are booked out.`;
 const DESCRIPTION =
@@ -38,26 +41,33 @@ export const metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-// The homepage's own colour for the browser chrome (the layout's is the same).
-export const viewport = { themeColor: "#060607" };
+// The stone of the page, for the browser chrome.
+export const viewport = { themeColor: "#EDE8E0" };
 
 // Dollars without cents when they're whole ($15, not $15.00).
 const price = (cents) => formatPrice(cents).replace(/\.00$/, "");
 
 const DEMO_PAGE = "/book/maison-demo-1f355e";
 
-// The day that runs itself: a full book. The 3:30 cancels as you scroll and
-// a regular on the waitlist takes it (DayRuns.js); the visitor can tap any
-// other. "deposit" is the dollars the new client pays.
+// Runs while the page is still being read, before the hero is drawn: it
+// turns on the opening motion only when scripts run and the visitor hasn't
+// asked for reduced motion. Without it, everything simply shows.
+const MOTION_FLAG = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.setAttribute("data-st-motion","")}catch(e){}`;
+
+// The headline, one line per mask.
+const HEADLINE = ["Your book,", "kept the way", "you keep", "your chair."];
+
+// A Saturday, fully booked. "deposit" is what the new client pays when the
+// waitlist fills a cancelled time (DayLedger.js).
 const DAY = [
   { time: "10:00", client: "Maya J.", service: "Silk press", note: "Deposit paid", deposit: 30 },
-  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Regular, every 2 weeks", deposit: 15 },
+  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Regular, every 2 weeks", deposit: 15, regular: true },
   { time: "1:00", client: "Rosa L.", service: "Fine-line, forearm", note: "Reference photos sent", deposit: 80 },
   { time: "3:30", client: "Tasha B.", service: "Knotless braids", note: "Booked three weeks ago", deposit: 50 },
   { time: "6:00", client: "Jordan P.", service: "Trim and style", note: "Rebooked from her phone", deposit: 20 },
 ];
 
-// The features, set like a service menu: what it is, and what it costs you.
+// The features, set like a service menu: what it is, and what it does.
 const MENU = [
   {
     title: "For your clients",
@@ -81,63 +91,21 @@ const MENU = [
       ["Clients and notes", "Formulas, photos, history"],
     ],
   },
-  {
-    title: "For your shop",
-    items: [
-      ["Every chair", "Its own page, calendar and payouts"],
-      ["One page for the owner", "The whole floor, today"],
-      ["One bill", "Adjusts when chairs come and go"],
-    ],
-  },
 ];
 
-// The six menu items that get a living panel of their own, and the small
-// animation each one plays (FeaturePanels.js). Words come from MENU.
-const SHOWCASE = [
-  ["Your own booking page", "calendar"],
-  ["Deposits", "deposit"],
-  ["The waitlist", "waitlist"],
-  ["Aftercare and reminders", "reminder"],
-  ["Money", "money"],
-  ["Regulars-only times", "regulars"],
+const SHOP = [
+  ["Every chair", "Its own page, calendar and payouts"],
+  ["One page for the owner", "The whole floor, today"],
+  ["One bill", "Adjusts when chairs come and go"],
 ];
-const lookup = Object.fromEntries(MENU.flatMap((g) => g.items));
-const PANELS = SHOWCASE.map(([name, kind]) => ({ name, kind, what: lookup[name] }));
+
+const PERKS = MENU[1].items.slice(0, 3);
 
 const TRADES = [
-  ["Hair", "Silk presses, color formulas, a deposit on every long service.", "/home/trade-stylist.webp", "A stylist's service menu on a Clientele booking page"],
-  ["Barbering", "Every-two-weeks regulars, booked in one tap. Cash and tips counted.", "/home/trade-barber.webp", "A barber's service menu on a Clientele booking page"],
-  ["Tattoo", "Ideas and reference photos before they book. Waivers with an age check.", "/home/trade-tattoo.webp", "A tattoo artist's service menu on a Clientele booking page"],
-  ["Tutoring", "Packages of sessions, notes after each one, parents kept in the loop.", "/home/trade-tutor.webp", "A tutor's service menu on a Clientele booking page"],
-];
-const MARQUEE = ["Stylists", "Barbers", "Tattoo artists", "Tutors"];
-
-// The dashboard, one screen at a time (DashShow.js).
-const SCREENS = [
-  {
-    key: "today",
-    label: "Today",
-    line: "Who's coming, who's a regular, what's paid and what's still open.",
-    alt: "Today in Clientele: appointments with regular badges, deposits paid and open times",
-  },
-  {
-    key: "clients",
-    label: "Clients",
-    line: "Formulas, photos and history for every client.",
-    alt: "Clients in Clientele: a client list with visits and notes",
-  },
-  {
-    key: "money",
-    label: "Money",
-    line: "Cash, Zelle and tips, all counted.",
-    alt: "Money in Clientele: the month's earnings, deposits and tips",
-  },
-  {
-    key: "insights",
-    label: "Insights",
-    line: "Your month in numbers, and the regulars who keep coming back.",
-    alt: "Insights in Clientele: revenue, visits and how clients come back",
-  },
+  { name: "Hair", line: "Silk presses, color formulas, a deposit on every long service.", photo: PHOTOS.braids, shape: "tall" },
+  { name: "Barbering", line: "Every-two-weeks regulars, booked in one tap. Cash and tips counted.", photo: PHOTOS.barberComb, shape: "wide" },
+  { name: "Tattoo", line: "Ideas and reference photos before they book. Waivers with an age check.", photo: PHOTOS.tattoo, shape: "tall" },
+  { name: "Tutoring", line: "Packages of sessions, notes after each one, parents kept in the loop.", photo: PHOTOS.tutor, shape: "wide" },
 ];
 
 const FAQ = [
@@ -167,21 +135,18 @@ const FAQ = [
   },
 ];
 
-// One endless line of words (two copies, so the loop has no seam).
-function Marquee({ words, layer }) {
+// A ruled list of name and what it does; each rule draws in on scroll.
+function Ruled({ items, className = "" }) {
   return (
-    <div className={`cx-marquee-track ${layer}`}>
-      {[0, 1].map((copy) => (
-        <span key={copy} className="cx-marquee-run">
-          {words.map((w) => (
-            <span key={w} className="cx-marquee-word">
-              {w}
-              <i className="cx-marquee-dot" />
-            </span>
-          ))}
-        </span>
+    <dl className={`st-ruled ${className}`}>
+      {items.map(([name, what], i) => (
+        <div key={name} style={{ "--d": `${i * 70}ms` }}>
+          <span className="st-rule" data-reveal="rule" aria-hidden="true" />
+          <dt>{name}</dt>
+          <dd>{what}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
@@ -204,244 +169,301 @@ export default async function HomePage() {
       ]
     : FAQ;
 
+  const navLinks = (
+    <>
+      <a className="st-link" href="#menu">
+        What&apos;s included
+      </a>
+      <a className="st-link" href="#shops">
+        Shops
+      </a>
+      <a className="st-link" href="#prices">
+        Pricing
+      </a>
+      <Link className="st-link" href="/find">
+        Find your pro
+      </Link>
+    </>
+  );
+
   return (
-    <div className={`cx ${display.variable} ${text.variable}`}>
-      <a href="#main" className="cx-skip">
+    <div className="st">
+      <script dangerouslySetInnerHTML={{ __html: MOTION_FLAG }} />
+      <a href="#main" className="st-skip">
         Skip to the page
       </a>
-      {/* The page-wide effects: gold dust, grain, cursor glow, scroll line,
-          reveals, parallax, magnetic buttons, the header turning to glass. */}
-      <Atmosphere />
-      <div className="cx-progress" aria-hidden="true">
-        <span />
-      </div>
+      <StoneMotion />
 
-      <header className="cx-nav">
-        <div className="cx-frame cx-nav-row">
-          <Link href="/" className="cx-mark" aria-label={`${BRAND_NAME} home`}>
-            clientele
+      <header className="st-head">
+        <div className="st-frame st-head-row">
+          <Link href="/" className="st-wordmark" aria-label={`${BRAND_NAME} home`}>
+            {BRAND_NAME}
           </Link>
-          <nav className="cx-nav-links" aria-label="Main">
-            <a href="#menu">What&apos;s included</a>
-            <a href="#shops">Shops</a>
-            <a href="#prices">Pricing</a>
-            <Link href="/find">Find your pro</Link>
+          <nav className="st-nav" aria-label="Main">
+            {navLinks}
           </nav>
-          <div className="cx-nav-end">
-            <Link href={account.href} className="cx-link">
+          <div className="st-head-end">
+            <Link href={account.href} className="st-link">
               {account.label}
             </Link>
             {!user && (
-              <Link href="/signup?next=import" className="cx-btn cx-btn-small" data-magnetic>
-                <span>Start free</span>
+              <Link href="/signup?next=import" className="st-btn st-btn-small">
+                Start free
               </Link>
             )}
+            {/* Phones and iPad portrait: the same links behind one word. */}
+            <details className="st-menu">
+              <summary>Menu</summary>
+              <nav className="st-menu-list" aria-label="Main, small screens">
+                {navLinks}
+              </nav>
+            </details>
           </div>
         </div>
       </header>
 
       <main id="main">
-        {/* ---------- Hero: liquid gold, and a phone that books itself ---------- */}
-        <section className="cx-hero" aria-labelledby="hero-title">
-          <GoldShader />
-          <div className="cx-hero-scrim" aria-hidden="true" />
-          <div className="cx-frame cx-hero-grid">
-            <div className="cx-hero-copy">
-              <h1 id="hero-title" className="cx-hero-title">
-                <span className="cx-line">
-                  <span>Your book, kept</span>
-                </span>{" "}
-                <span className="cx-line">
-                  <span>the way you keep</span>
-                </span>{" "}
-                <span className="cx-line">
-                  <span>your chair.</span>
+        {/* ---------- Hero ---------- */}
+        <section className="st-hero" aria-labelledby="hero-title">
+          <div className="st-hero-copy">
+            <h1 id="hero-title" className="st-h1">
+              {HEADLINE.map((line, i) => (
+                <span key={line} className="st-line" style={{ "--i": i }}>
+                  <span>{line}</span>{" "}
                 </span>
-              </h1>
-              <p className="cx-hero-sub">
-                Booking, deposits and regulars for stylists, barbers and tattoo artists who are booked out and want to stay that
-                way.
+              ))}
+            </h1>
+            <p className="st-sub st-in" style={{ "--i": 0 }}>
+              Booking, deposits and regulars for stylists, barbers and tattoo artists who are booked out and want to stay that way.
+            </p>
+            <div className="st-actions st-in" style={{ "--i": 1 }}>
+              <Link href="/signup?next=import" className="st-btn st-btn-brass">
+                Start {TRIAL_DAYS} days free
+              </Link>
+              <Link href={DEMO_PAGE} className="st-textlink">
+                See a booking page
+              </Link>
+            </div>
+            <p className="st-note st-in" style={{ "--i": 2 }}>
+              No card. We move your menu over for you.
+            </p>
+            <dl className="st-terms st-in" style={{ "--i": 3 }}>
+              <span className="st-brass-rule" aria-hidden="true" />
+              <div>
+                <dt>{price(allin.monthlyCents)}</dt>
+                <dd>a month for your chair, everything included</dd>
+              </div>
+              <div>
+                <dt>{price(chair.monthlyCents)}</dt>
+                <dd>a month for each other chair in your shop</dd>
+              </div>
+            </dl>
+          </div>
+          <Photo
+            photo={PHOTOS.beardTrim}
+            className="st-hero-photo"
+            sizes="(max-width: 1100px) 100vw, 60vw"
+            priority
+            drift={0.035}
+          />
+        </section>
+
+        {/* ---------- Regulars come first ---------- */}
+        <section className="st-regulars st-dark" aria-labelledby="regulars-title">
+          <div className="st-frame st-grid">
+            <Photo
+              photo={PHOTOS.barberLaughing}
+              className="st-regulars-photo"
+              sizes="(max-width: 1100px) 100vw, 40vw"
+              drift={0.08}
+            />
+            <div className="st-regulars-copy">
+              <h2 id="regulars-title" className="st-h2" data-reveal>
+                Regulars come first.
+              </h2>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                The clients who keep your book full. Give them times nobody else sees, standing appointments held months ahead,
+                and first pick of new openings.
               </p>
-              <div className="cx-actions">
-                <Link href="/signup?next=import" className="cx-btn" data-magnetic>
-                  <span>Start {TRIAL_DAYS} days free</span>
-                </Link>
-                <Link href={DEMO_PAGE} className="cx-btn cx-btn-glass" data-magnetic>
-                  <span>See a booking page</span>
-                </Link>
-              </div>
-              <p className="cx-small">No card. We move your menu over for you.</p>
+              <Ruled items={PERKS} className="st-perks" />
+              <blockquote className="st-pull" data-reveal>
+                <p>When the 3:30 cancels, a regular on your waitlist takes it before you&apos;ve put the clippers down.</p>
+              </blockquote>
             </div>
-            <HeroPhone />
           </div>
         </section>
 
-        {/* ---------- The day runs itself (pinned, scroll-driven) ---------- */}
-        <DayRuns
-          day={DAY}
-          label="A Saturday in Clientele: five appointments. Cancel one and a regular on the waitlist fills it."
-        />
-
-        {/* ---------- Both sides: the dashboard ---------- */}
-        <section className="cx-sides" aria-labelledby="sides-title">
-          <div className="cx-frame">
-            <div className="cx-head" data-reveal>
-              <h2 id="sides-title" className="cx-gold-type cx-display">
-                One appointment, two sides.
+        {/* ---------- The day runs itself ---------- */}
+        <section className="st-day" aria-labelledby="day-title">
+          <div className="st-frame">
+            <div className="st-section-head">
+              <h2 id="day-title" className="st-h2" data-reveal>
+                The day runs itself.
               </h2>
-              <div className="cx-sides-copy">
-                <p>
-                  <strong>What your client sees.</strong> Your page, your prices, open times and a deposit in one tap. No app to
-                  download.
-                </p>
-                <p>
-                  <strong>What you see.</strong> Today at a glance: who&apos;s coming, who&apos;s a regular, what&apos;s paid and
-                  what&apos;s still open.
-                </p>
-              </div>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                Here is a Saturday, fully booked. Tap any appointment to cancel it and watch what Clientele does next.
+                Nothing is sent; it&apos;s only a sample.
+              </p>
+              <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
-            <DashShow screens={SCREENS} />
+            <div className="st-grid st-day-grid">
+              <DayLedger day={DAY} />
+              <aside className="st-day-aside">
+                <Photo photo={PHOTOS.curling} className="st-day-photo" sizes="(max-width: 1100px) 100vw, 34vw" drift={0.05} />
+                <div className="st-sides">
+                  <p data-reveal>
+                    <strong>What your client sees.</strong> Your page, your prices, open times and a deposit in one tap. No app
+                    to download.
+                  </p>
+                  <p data-reveal style={{ "--d": "80ms" }}>
+                    <strong>What you see.</strong> Today at a glance: who&apos;s coming, who&apos;s a regular, what&apos;s paid
+                    and what&apos;s still open.
+                  </p>
+                </div>
+              </aside>
+            </div>
           </div>
         </section>
 
-        {/* ---------- The menu: living glass panels, then the whole list ---------- */}
-        <section id="menu" className="cx-menu" aria-labelledby="menu-title">
-          <div className="cx-frame">
-            <div className="cx-head" data-reveal>
-              <h2 id="menu-title" className="cx-gold-type cx-display">
-                The menu
+        {/* ---------- The menu ---------- */}
+        <section id="menu" className="st-menu-section" aria-labelledby="menu-title">
+          <div className="st-frame">
+            <div className="st-section-head">
+              <h2 id="menu-title" className="st-h2" data-reveal>
+                What&apos;s included.
               </h2>
-              <p className="cx-lede">Everything below is included in one plan. Nothing is an add-on.</p>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                Everything below comes in one plan. Nothing is an add-on.
+              </p>
+              <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
-            <FeaturePanels panels={PANELS} />
-            <div className="cx-menu-cols">
+            <div className="st-grid st-menu-cols">
               {MENU.map((group) => (
-                <div
-                  key={group.title}
-                  className="cx-menu-group cx-glass"
-                  id={group.title === "For your shop" ? "shops" : undefined}
-                  data-reveal
-                >
-                  <h3>{group.title}</h3>
-                  <dl>
-                    {group.items.map(([name, what]) => (
-                      <div key={name}>
-                        <dt>{name}</dt>
-                        <dd>{what}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                <div key={group.title} className="st-menu-group">
+                  <h3 className="st-h3" data-reveal>
+                    {group.title}
+                  </h3>
+                  <Ruled items={group.items} />
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ---------- Trades: the marquee and the four menus ---------- */}
-        <section className="cx-trades" aria-labelledby="trades-title">
-          <h2 id="trades-title" className="visually-hidden">
-            Made for your trade
-          </h2>
-          {/* Decorative: the same four words are the list below. */}
-          <div className="cx-marquee" aria-hidden="true">
-            <Marquee words={MARQUEE} layer="is-outline" />
-            {/* The gold copy, seen only through a window at the centre. */}
-            <div className="cx-marquee-window">
-              <Marquee words={MARQUEE} layer="is-fill" />
+        {/* ---------- Shops ---------- */}
+        <section id="shops" className="st-shops" aria-labelledby="shops-title">
+          <Photo photo={PHOTOS.barbershop} className="st-shops-photo" sizes="100vw" drift={0.1} wide />
+          <div className="st-frame st-grid st-shops-body">
+            <div className="st-shops-copy">
+              <h2 id="shops-title" className="st-h2" data-reveal>
+                For your shop.
+              </h2>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                Every chair gets its own booking page, calendar and payouts. You see the whole floor, and pay one bill.
+              </p>
+            </div>
+            <Ruled items={SHOP} className="st-shops-list" />
+          </div>
+        </section>
+
+        {/* ---------- Made for your trade ---------- */}
+        <section className="st-trades" aria-labelledby="trades-title">
+          <div className="st-frame">
+            <div className="st-section-head">
+              <h2 id="trades-title" className="st-h2" data-reveal>
+                Made for your trade.
+              </h2>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                Pick your trade when you sign up and Clientele sets itself up for it: the words, the services, the forms.
+              </p>
+              <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
           </div>
-          <div className="cx-frame">
-            <ul className="cx-trade-list">
-              {TRADES.map(([name, line, img, alt], i) => (
-                <li key={name} data-reveal style={{ "--i": i }}>
-                  <div className="cx-trade-shot" data-parallax={[0.06, -0.05, 0.08, -0.04][i]}>
-                    <img src={img} alt={alt} width="620" height="1056" loading="lazy" decoding="async" />
-                  </div>
-                  <div className="cx-trade-copy">
-                    <h3 className="cx-trade">{name}</h3>
-                    <p>{line}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="cx-small cx-trades-note">
-              Pick your trade when you sign up and Clientele sets itself up for it: the words, the services, the forms.
-            </p>
-          </div>
+          <TradeRow>
+            {TRADES.map((t) => (
+              <li key={t.name} className={`st-trade is-${t.shape}`}>
+                <Photo photo={t.photo} className="st-trade-photo" sizes="(max-width: 600px) 80vw, 40vw">
+                  <h3 className="st-trade-name">{t.name}</h3>
+                  <p className="st-trade-line">{t.line}</p>
+                </Photo>
+              </li>
+            ))}
+          </TradeRow>
         </section>
 
         {/* ---------- Price list ---------- */}
-        <section id="prices" className="cx-prices" aria-labelledby="prices-title">
-          <div className="cx-frame">
-            <div className="cx-head" data-reveal>
-              <h2 id="prices-title" className="cx-gold-type cx-display">
-                The price list
+        <section id="prices" className="st-prices st-tint" aria-labelledby="prices-title">
+          <div className="st-frame">
+            <div className="st-section-head">
+              <h2 id="prices-title" className="st-h2" data-reveal>
+                The price list.
               </h2>
-              <p className="cx-lede">One plan with everything. {TRIAL_DAYS} days free, no card. Pay yearly and get two months free.</p>
+              <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
+                One plan with everything. {TRIAL_DAYS} days free, no card. Pay yearly and get two months free.
+              </p>
+              <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
-            <div className="cx-price-cards">
-              <article className="cx-price-card is-main" data-reveal data-tilt>
-                <div className="cx-price-in">
-                  <h3>Your chair, everything included</h3>
-                  <p className="cx-price">
-                    <CountUp text={`${price(allin.monthlyCents)} a month`} />
-                  </p>
-                  <p className="cx-price-note">Every item on the menu. {TRIAL_DAYS} days free, no card.</p>
-                  <Link href="/signup?next=import" className="cx-btn" data-magnetic>
-                    <span>Start {TRIAL_DAYS} days free</span>
-                  </Link>
-                </div>
+            <div className="st-grid st-price-cols">
+              <article className="st-price">
+                <p className="st-figure">
+                  <CountUp text={price(allin.monthlyCents)} />
+                  <span> a month</span>
+                </p>
+                <h3 className="st-h3">Your chair, everything included</h3>
+                <p className="st-price-note">Every item on the menu. {TRIAL_DAYS} days free, no card.</p>
+                <Link href="/signup?next=import" className="st-btn">
+                  Start {TRIAL_DAYS} days free
+                </Link>
               </article>
-              <article className="cx-price-card" data-reveal data-tilt>
-                <div className="cx-price-in">
-                  <h3>Each extra chair in your shop</h3>
-                  <p className="cx-price">
-                    <CountUp text={`${price(chair.monthlyCents)} a month`} />
-                  </p>
-                  <p className="cx-price-note">Its own page, calendar and payouts, on one bill.</p>
-                  <a href="#shops" className="cx-btn cx-btn-glass" data-magnetic>
-                    <span>For your shop</span>
-                  </a>
-                </div>
+              <article className="st-price">
+                <p className="st-figure">
+                  <CountUp text={price(chair.monthlyCents)} />
+                  <span> a month</span>
+                </p>
+                <h3 className="st-h3">Each extra chair in your shop</h3>
+                <p className="st-price-note">Its own page, calendar and payouts, on one bill.</p>
+                <a href="#shops" className="st-textlink">
+                  How it works for a shop
+                </a>
               </article>
+              <table className="st-fees">
+                <caption>Fees and set-up</caption>
+                <tbody>
+                  <tr>
+                    <th scope="row">Deposits and payments online</th>
+                    <td>
+                      {DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Booking fees charged to your clients</th>
+                    <td>None</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Setting up your services</th>
+                    <td>Free, we do it</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <table className="cx-list" data-reveal>
-              <caption className="visually-hidden">Fees and set-up</caption>
-              <tbody>
-                <tr>
-                  <th scope="row">Deposits and payments online</th>
-                  <td>
-                    {DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Booking fees charged to your clients</th>
-                  <td>None</td>
-                </tr>
-                <tr>
-                  <th scope="row">Setting up your services</th>
-                  <td>Free, we do it</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </section>
 
         {/* ---------- Questions ---------- */}
-        <section className="cx-faq" aria-labelledby="faq-title">
-          <div className="cx-frame cx-faq-grid">
-            <div data-reveal>
-              <h2 id="faq-title" className="cx-gold-type cx-display">
-                Questions
-              </h2>
-            </div>
-            <div className="cx-faq-list">
-              {faq.map((f) => (
-                <details key={f.q} data-reveal>
-                  <summary>{f.q}</summary>
-                  <div className="cx-faq-a">
-                    <p>{f.a}</p>
-                  </div>
+        <section className="st-faq" aria-labelledby="faq-title">
+          <div className="st-frame st-grid">
+            <h2 id="faq-title" className="st-h2 st-faq-title" data-reveal>
+              Questions.
+            </h2>
+            <div className="st-faq-list">
+              {faq.map((f, i) => (
+                <details key={f.q}>
+                  <summary>
+                    <span className="st-rule" data-reveal="rule" style={{ "--d": `${i * 60}ms` }} aria-hidden="true" />
+                    {f.q}
+                    <i className="st-plus" aria-hidden="true" />
+                  </summary>
+                  <p>{f.a}</p>
                 </details>
               ))}
             </div>
@@ -449,39 +471,75 @@ export default async function HomePage() {
         </section>
 
         {/* ---------- Last word ---------- */}
-        <section className="cx-final" aria-labelledby="final-title">
-          <div className="cx-frame" data-reveal>
-            <h2 id="final-title" className="cx-gold-type cx-display">
-              Keep your book full.
-            </h2>
-            <div className="cx-actions cx-actions-center">
-              <Link href="/signup?next=import" className="cx-btn" data-magnetic>
-                <span>Start {TRIAL_DAYS} days free</span>
-              </Link>
-              <Link href={DEMO_PAGE} className="cx-btn cx-btn-glass" data-magnetic>
-                <span>See a booking page</span>
-              </Link>
+        <section className="st-final" aria-labelledby="final-title">
+          <div className="st-frame st-grid">
+            <Photo photo={PHOTOS.salon} className="st-final-photo" sizes="(max-width: 1100px) 100vw, 40vw" drift={0.07} />
+            <div className="st-final-copy">
+              <h2 id="final-title" className="st-h1 st-final-title" data-reveal>
+                Keep your book full.
+              </h2>
+              <div className="st-actions" data-reveal style={{ "--d": "80ms" }}>
+                <Link href="/signup?next=import" className="st-btn">
+                  Start {TRIAL_DAYS} days free
+                </Link>
+                <Link href={DEMO_PAGE} className="st-textlink">
+                  See a booking page
+                </Link>
+              </div>
+              <p className="st-note" data-reveal style={{ "--d": "140ms" }}>
+                No card. We move your menu over for you.
+              </p>
             </div>
-            <p className="cx-small">No card. We move your menu over for you.</p>
           </div>
         </section>
       </main>
 
-      <footer className="cx-foot">
-        <div className="cx-frame">
-          <p className="cx-foot-mark cx-gold-type" aria-hidden="true">
-            clientele
-          </p>
-          <div className="cx-foot-row">
-            <p>Booking for stylists, barbers, tattoo artists and tutors.</p>
-            <nav aria-label="Footer">
-              <Link href="/find">Find your pro</Link>
-              <Link href="/switch">Switching</Link>
-              <Link href="/help">Help</Link>
-              <Link href="/terms">Terms</Link>
-              <Link href="/privacy">Privacy</Link>
-              <Link href={account.href}>{account.label}</Link>
+      <footer className="st-foot st-dark">
+        <div className="st-frame">
+          <div className="st-foot-row">
+            <p className="st-foot-mark">{BRAND_NAME}</p>
+            <p className="st-foot-line">Booking for stylists, barbers, tattoo artists and tutors.</p>
+            <nav className="st-foot-nav" aria-label="Footer">
+              <Link className="st-link" href="/find">
+                Find your pro
+              </Link>
+              <Link className="st-link" href="/switch">
+                Switching
+              </Link>
+              <Link className="st-link" href="/help">
+                Help
+              </Link>
+              <Link className="st-link" href="/terms">
+                Terms
+              </Link>
+              <Link className="st-link" href="/privacy">
+                Privacy
+              </Link>
+              <Link className="st-link" href={account.href}>
+                {account.label}
+              </Link>
             </nav>
+          </div>
+          <div className="st-credits">
+            <h2>Photographs</h2>
+            <ul>
+              {PHOTO_CREDITS.map((c) => (
+                <li key={c.page}>
+                  <span>{c.use}:</span>{" "}
+                  <a className="st-link" href={c.page} rel="noopener">
+                    {c.photographer}
+                  </a>
+                  , Pexels
+                </li>
+              ))}
+            </ul>
+            <p>
+              All used under the{" "}
+              <a className="st-link" href={PHOTO_LICENCE.url} rel="noopener">
+                {PHOTO_LICENCE.name}
+              </a>
+              .
+            </p>
           </div>
         </div>
       </footer>

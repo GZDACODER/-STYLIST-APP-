@@ -7,7 +7,6 @@ import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
 import { formatPrice } from "@/lib/money";
-import Icon from "../Icon";
 import CopyMessage from "./CopyMessage";
 import { createClient } from "@/lib/supabase/server";
 
@@ -27,17 +26,14 @@ const price = (cents) => formatPrice(cents).replace(/\.00$/, "");
 
 const WHY = [
   {
-    icon: "star",
     title: "Your regulars come first",
     text: "Regulars-only times, early access to new openings, and their usual time held months ahead.",
   },
   {
-    icon: "shield",
     title: "Your clients stay yours",
     text: "No marketplace, no other businesses on your page, no cut of new clients and no booking fees charged to them.",
   },
   {
-    icon: "chart",
     title: "One price, everything on",
     text: `${price(PLANS.allin.monthlyCents)}/mo with every feature. No add-ons to work out.`,
   },
@@ -60,17 +56,14 @@ const FROM = ["Booksy", "GlossGenius", "Acuity", "Square Appointments", "Vagaro"
 
 const HELP = [
   {
-    icon: "swap",
     title: "Send us your export",
     text: "Email us the client file from your old app and we'll import it for you, with Regulars marked the way you want.",
   },
   {
-    icon: "link",
     title: "Can't find the export?",
     text: "Tell us which app you use and we'll walk you through finding it. A spreadsheet or a list of names and numbers works too.",
   },
   {
-    icon: "bell",
     title: "Set-up questions",
     text: "Services, hours, deposits or openings: reply to any Clientele email or write to us, and a real person answers.",
   },
@@ -191,7 +184,6 @@ export default async function SwitchPage() {
       <main>
         {/* ---------- Hero ---------- */}
         <section className="hm-sw-hero">
-          <p className="hm-kicker">Make the switch</p>
           <h1>
             Bring your book over <em>in an afternoon.</em>
           </h1>
@@ -220,12 +212,10 @@ export default async function SwitchPage() {
 
         {/* ---------- Why ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">Why pros switch</p>
           <h2>Built for a book full of regulars.</h2>
           <ul className="hm-cards hm-sw-why">
             {WHY.map((w) => (
               <li key={w.title}>
-                <Icon name={w.icon} />
                 <h3>{w.title}</h3>
                 <p>{w.text}</p>
               </li>
@@ -238,7 +228,6 @@ export default async function SwitchPage() {
 
         {/* ---------- What comes over ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">What comes with you</p>
           <h2>Your list moves. Your bookings finish where they are.</h2>
           <div className="hm-sw-lists">
             <div>
@@ -262,7 +251,6 @@ export default async function SwitchPage() {
 
         {/* ---------- Help migrating ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">Help migrating</p>
           <h2>We&apos;ll help you move.</h2>
           <p className="hm-section-lede">
             Switching shouldn&apos;t cost you a weekend. Email{" "}
@@ -272,7 +260,6 @@ export default async function SwitchPage() {
           <ul className="hm-cards hm-sw-why">
             {HELP.map((h) => (
               <li key={h.title}>
-                <Icon name={h.icon} />
                 <h3>{h.title}</h3>
                 <p>{h.text}</p>
               </li>
@@ -282,7 +269,6 @@ export default async function SwitchPage() {
 
         {/* ---------- Side by side ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">No big-bang switch</p>
           <h2>
             Run Clientele <em>alongside</em> your old app.
           </h2>
@@ -301,7 +287,6 @@ export default async function SwitchPage() {
 
         {/* ---------- Steps ---------- */}
         <section id="steps" className="hm-section">
-          <p className="hm-kicker">Step by step</p>
           <h2>Seven steps, about an hour.</h2>
           <ol className="hm-sw-steps">
             {STEPS.map((s, i) => (
@@ -321,7 +306,6 @@ export default async function SwitchPage() {
 
         {/* ---------- Message ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">Tell your clients</p>
           <h2>Copy, paste, send.</h2>
           <p className="hm-section-lede">
             Text it, email it, or post it to your stories. Put your own link in, and change the
@@ -332,7 +316,6 @@ export default async function SwitchPage() {
 
         {/* ---------- FAQ ---------- */}
         <section className="hm-section">
-          <p className="hm-kicker">Questions</p>
           <h2>Before you move.</h2>
           <div className="hm-faq">
             {FAQ.map((f) => (
@@ -367,7 +350,7 @@ export default async function SwitchPage() {
           <Link href={account.href}>{account.label}</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
-          <a href={`mailto:${CONTACT_EMAIL}`}>Contact · {CONTACT_EMAIL}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>Email {CONTACT_EMAIL}</a>
         </nav>
         <p>© {new Date().getFullYear()} {BRAND_NAME}</p>
       </footer>
