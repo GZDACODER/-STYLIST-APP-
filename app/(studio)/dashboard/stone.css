@@ -474,13 +474,14 @@
   border-top: 1px solid var(--side-rule);
 }
 
-.db .sh-email,
-.db .sh-logout {
+/* Sidebar foot only: the phone More sheet (.sh-sheet-foot) sits on stone. */
+.db .sh-foot .sh-email,
+.db .sh-foot .sh-logout {
   padding: 0 28px;
   color: var(--on-side-muted);
 }
 
-.db .sh-logout {
+.db .sh-foot .sh-logout {
   text-align: left;
 }
 
@@ -1024,16 +1025,7 @@
   color: var(--muted);
 }
 
-.db .ap-choice.is-on .ap-label::after {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 10px;
-  border: 1.5px solid var(--brass);
-  border-radius: 50%;
-  vertical-align: 1px;
-}
+/* The checked radio already marks the choice; no second marker. */
 
 .db .ap-status {
   margin-top: 12px;

@@ -59,7 +59,7 @@ export const PHOTOS = {
     ratio: [1600, 1067],
     alt: "A barber combs an older man's short grey hair beside a curtained window",
     photographer: "RDNE Stock project",
-    page: "https://www.pexels.com/photo/mature-black-man-getting-haircut-in-barbershop/",
+    page: "https://www.pexels.com/photo/7697661/",
     use: "Made for your trade: barbering",
   },
   tattoo: {
