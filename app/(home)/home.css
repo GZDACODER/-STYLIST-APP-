@@ -790,6 +790,28 @@ button.st-book-btn:focus-visible {
 .st-menu-group .st-h3 {
   margin-bottom: 18px;
 }
+/* A small detail above the line: the photo over the lede, the title
+   bottom-left. */
+.st-menu-head .st-h2,
+.st-menu-head .st-lede {
+  grid-row: 2;
+}
+.st-menu-photo {
+  grid-column: 8 / span 5;
+  grid-row: 1;
+  margin-bottom: 36px;
+}
+.st-menu-photo .st-ph {
+  aspect-ratio: 2 / 1;
+}
+/* These two hold still (no drift), so the picture fills its frame exactly. */
+.st-menu-photo .st-drift,
+.st-price-photo .st-drift {
+  inset: 0;
+}
+.st-menu-photo .st-drift img {
+  object-position: 50% 70%;
+}
 
 /* ---------- Shops ---------- */
 .st-shops-photo {
@@ -1010,6 +1032,23 @@ button.st-book-btn:focus-visible {
 .st-price-extra {
   margin: 56px 0 0;
   max-width: 34em;
+}
+/* The note on the left; a quiet photo under the fees on the right. */
+.st-price-foot {
+  align-items: start;
+}
+.st-price-foot .st-price-extra {
+  grid-column: 1 / span 6;
+}
+.st-price-photo {
+  grid-column: 9 / span 4;
+  margin-top: 56px;
+}
+.st-price-photo .st-ph {
+  aspect-ratio: 4 / 3;
+}
+.st-price-photo .st-drift img {
+  object-position: 30% 50%;
 }
 .st-price .st-btn,
 .st-price .st-textlink {
@@ -1316,6 +1355,18 @@ html:has(body .st) {
     grid-column: 1 / -1;
     margin-top: 56px;
   }
+  .st-price-photo {
+    grid-column: 7 / span 6;
+  }
+  .st-menu-head .st-h2,
+  .st-menu-head .st-lede {
+    grid-row: auto;
+  }
+  .st-menu-photo {
+    grid-column: 1 / span 7;
+    grid-row: auto;
+    margin: 32px 0 0;
+  }
   .st-faq-title,
   .st-faq-list {
     grid-column: 1 / -1;
@@ -1518,6 +1569,20 @@ html:has(body .st) {
   }
   .st-price-extra {
     margin-top: 40px;
+  }
+  .st-price-foot .st-price-extra,
+  .st-price-photo,
+  .st-menu-photo {
+    grid-column: 1 / -1;
+  }
+  .st-price-photo {
+    margin-top: 32px;
+  }
+  .st-menu-photo {
+    margin-top: 28px;
+  }
+  .st-menu-photo .st-ph {
+    aspect-ratio: 3 / 2;
   }
 }
 

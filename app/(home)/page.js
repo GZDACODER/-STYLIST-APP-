@@ -136,7 +136,7 @@ const TRADES = [
   { name: "Hair", line: "Silk presses, color formulas, a deposit on every long service.", photo: PHOTOS.braids, pos: "45% 40%" },
   { name: "Barbering", line: "Every-two-weeks regulars, booked in one tap. Cash and tips counted.", photo: PHOTOS.barberComb, pos: "50% 50%" },
   { name: "Tattoo", line: "Ideas and reference photos before they book. Waivers with an age check.", photo: PHOTOS.tattoo, pos: "50% 45%" },
-  { name: "Tutoring", line: "Packages of sessions, notes after each one, parents kept in the loop.", photo: PHOTOS.tutor, pos: "62% 50%" },
+  { name: "Tutoring", line: "Packages of sessions, notes after each one, parents kept in the loop.", photo: PHOTOS.tutor, pos: "47% 50%" },
 ];
 
 const FAQ = [
@@ -390,13 +390,18 @@ export default async function HomePage() {
         {/* ---------- The menu ---------- */}
         <section id="menu" className="st-menu-section" aria-labelledby="menu-title">
           <div className="st-frame">
-            <div className="st-section-head">
+            <div className="st-section-head st-menu-head">
               <h2 id="menu-title" className="st-h2" data-reveal>
                 What&apos;s included
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
                 Everything below comes in one&nbsp;plan.
               </p>
+              <Photo
+                photo={PHOTOS.scissors}
+                className="st-menu-photo"
+                sizes="(max-width: 600px) 100vw, (max-width: 1100px) 60vw, 34vw"
+              />
               <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
             <div className="st-grid st-menu-cols">
@@ -508,10 +513,17 @@ export default async function HomePage() {
                 </tbody>
               </table>
             </div>
-            <p className="st-price-note st-price-extra">
-              Optional: the Assistant, {price(PLANS.assistant.monthlyCents)} a month. Ask about your schedule and make changes
-              in your own&nbsp;words.
-            </p>
+            <div className="st-grid st-price-foot">
+              <p className="st-price-note st-price-extra">
+                Optional: the Assistant, {price(PLANS.assistant.monthlyCents)} a month. Ask about your schedule and make changes
+                in your own&nbsp;words.
+              </p>
+              <Photo
+                photo={PHOTOS.tip}
+                className="st-price-photo"
+                sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 32vw"
+              />
+            </div>
           </div>
         </section>
 
@@ -539,7 +551,7 @@ export default async function HomePage() {
         {/* ---------- Last word ---------- */}
         <section className="st-final" aria-labelledby="final-title">
           <div className="st-frame st-grid">
-            <Photo photo={PHOTOS.salon} className="st-final-photo" sizes="(max-width: 1100px) 100vw, 40vw" drift={0.07} />
+            <Photo photo={PHOTOS.barberChair} className="st-final-photo" sizes="(max-width: 1100px) 100vw, 40vw" drift={0.07} />
             <div className="st-final-copy">
               <h2 id="final-title" className="st-h1 st-final-title" data-reveal>
                 Keep your book full.
