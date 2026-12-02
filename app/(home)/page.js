@@ -35,7 +35,7 @@ import "./home.css";
 
 const TITLE = `${BRAND_NAME}: booking for pros who are booked out.`;
 const DESCRIPTION =
-  "Booking, deposits, clients and money for hair stylists, barbers, tattoo artists and tutors. Your regulars come first. 14 days free, no card.";
+  "Booking, deposits, clients and money for stylists, barbers, tattoo artists and tutors. Your regulars come first. 14 days free, no card.";
 
 export const metadata = {
   title: TITLE,
@@ -65,7 +65,7 @@ const HEADLINE = ["Your book,", "kept the way", "you keep", "your chair."];
 // waitlist fills a cancelled time (DayLedger.js).
 const DAY = [
   { time: "10:00", client: "Maya J.", service: "Silk press", note: "Deposit paid", deposit: 30 },
-  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Regular, every 2 weeks", deposit: 15, regular: true },
+  { time: "11:30", client: "Dre C.", service: "Taper and beard", note: "Standing, every 2 weeks", deposit: 15, regular: true },
   { time: "1:00", client: "Rosa L.", service: "Fine-line, forearm", note: "Reference photos sent", deposit: 80 },
   { time: "3:30", client: "Tasha B.", service: "Knotless braids", note: "Booked three weeks ago", deposit: 50 },
   { time: "6:00", client: "Jordan P.", service: "Trim and style", note: "Rebooked from her phone", deposit: 20 },
@@ -126,15 +126,17 @@ const APP_SHOTS = [
     height: 1704,
     sizes: "(max-width: 600px) 72vw, (max-width: 1100px) 40vw, 24vw",
     alt: "Clientele's Today screen on an iPhone, with sample data: 5 appointments today with 3 still to come, two visits to wrap up, and the first appointments in time order with regulars marked and a deposit paid",
-    caption: "Today, on an iPhone. Both screens show sample data.",
+    caption: "Today, on an iPhone. Both screens show sample\u00a0data.",
   },
 ];
 
+// Every photo in the row is cut to the same shape (4:5, home.css), so the
+// captions line up; pos keeps each subject in frame.
 const TRADES = [
-  { name: "Hair", line: "Silk presses, color formulas, a deposit on every long service.", photo: PHOTOS.braids, shape: "tall" },
-  { name: "Barbering", line: "Every-two-weeks regulars, booked in one tap. Cash and tips counted.", photo: PHOTOS.barberComb, shape: "wide" },
-  { name: "Tattoo", line: "Ideas and reference photos before they book. Waivers with an age check.", photo: PHOTOS.tattoo, shape: "tall" },
-  { name: "Tutoring", line: "Packages of sessions, notes after each one, parents kept in the loop.", photo: PHOTOS.tutor, shape: "wide" },
+  { name: "Hair", line: "Silk presses, color formulas, a deposit on every long service.", photo: PHOTOS.braids, pos: "45% 40%" },
+  { name: "Barbering", line: "Every-two-weeks regulars, booked in one tap. Cash and tips counted.", photo: PHOTOS.barberComb, pos: "50% 50%" },
+  { name: "Tattoo", line: "Ideas and reference photos before they book. Waivers with an age check.", photo: PHOTOS.tattoo, pos: "50% 45%" },
+  { name: "Tutoring", line: "Packages of sessions, notes after each one, parents kept in the loop.", photo: PHOTOS.tutor, pos: "62% 50%" },
 ];
 
 const FAQ = [
@@ -156,7 +158,7 @@ const FAQ = [
   },
   {
     q: "Does it work for a shop?",
-    a: `Yes. ${price(PLANS.allin.monthlyCents)} a month for your chair and ${price(PLANS.chair.monthlyCents)} for each other one, on one bill. Every chair gets its own booking page, calendar and payouts.`,
+    a: `Yes. ${price(PLANS.allin.monthlyCents)} a month for your chair and ${price(PLANS.chair.monthlyCents)} for each extra chair, on one bill. Every chair gets its own booking page, calendar and payouts.`,
   },
   {
     q: "Can I leave?",
@@ -263,7 +265,7 @@ export default async function HomePage() {
               ))}
             </h1>
             <p className="st-sub st-in" style={{ "--i": 0 }}>
-              Booking, deposits and regulars for stylists, barbers and tattoo artists who are booked out and want to stay that way.
+              Booking, deposits and regulars for stylists, barbers, tattoo artists and tutors who are booked out and want to stay that&nbsp;way.
             </p>
             <div className="st-actions st-in" style={{ "--i": 1 }}>
               <Link href="/signup?next=import" className="st-btn st-btn-brass">
@@ -280,11 +282,11 @@ export default async function HomePage() {
               <span className="st-brass-rule" aria-hidden="true" />
               <div>
                 <dt>{price(allin.monthlyCents)}</dt>
-                <dd>a month for your chair, everything included</dd>
+                <dd>a month for your chair, the whole menu included</dd>
               </div>
               <div>
                 <dt>{price(chair.monthlyCents)}</dt>
-                <dd>a month for each other chair in your shop</dd>
+                <dd>a month for each extra chair in your shop</dd>
               </div>
             </dl>
           </div>
@@ -351,7 +353,7 @@ export default async function HomePage() {
               </p>
               <Ruled items={PERKS} className="st-perks" />
               <blockquote className="st-pull" data-reveal>
-                <p>When the 3:30 cancels, a regular on your waitlist takes it before you&apos;ve put the clippers down.</p>
+                <p>When the 3:30 cancels, a regular on your waitlist takes it before you&apos;ve put the clippers&nbsp;down.</p>
               </blockquote>
             </div>
           </div>
@@ -393,7 +395,7 @@ export default async function HomePage() {
                 What&apos;s included
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
-                Everything below comes in one plan. Nothing is an add-on.
+                Everything below comes in one&nbsp;plan.
               </p>
               <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
@@ -441,8 +443,8 @@ export default async function HomePage() {
           </div>
           <TradeRow>
             {TRADES.map((t) => (
-              <li key={t.name} className={`st-trade is-${t.shape}`}>
-                <Photo photo={t.photo} className="st-trade-photo" sizes="(max-width: 600px) 80vw, 40vw">
+              <li key={t.name} className="st-trade" style={{ "--pos": t.pos }}>
+                <Photo photo={t.photo} className="st-trade-photo" sizes="(max-width: 600px) 80vw, 32vw">
                   <h3 className="st-trade-name">{t.name}</h3>
                   <p className="st-trade-line">{t.line}</p>
                 </Photo>
@@ -459,7 +461,7 @@ export default async function HomePage() {
                 The price list
               </h2>
               <p className="st-lede" data-reveal style={{ "--d": "80ms" }}>
-                One plan with everything. {TRIAL_DAYS} days free, no card. Pay yearly and get two months free.
+                One plan with everything on the menu. {TRIAL_DAYS}&nbsp;days free, no card. Pay yearly and get two months free.
               </p>
               <span className="st-rule st-head-rule" data-reveal="rule" aria-hidden="true" />
             </div>
@@ -469,7 +471,7 @@ export default async function HomePage() {
                   <CountUp text={price(allin.monthlyCents)} />
                   <span> a month</span>
                 </p>
-                <h3 className="st-h3">Your chair, everything included</h3>
+                <h3 className="st-h3">Your chair, the whole menu included</h3>
                 <p className="st-price-note">Every item on the menu. {TRIAL_DAYS} days free, no card.</p>
                 <Link href="/signup?next=import" className="st-btn">
                   Start {TRIAL_DAYS} days free
@@ -487,7 +489,7 @@ export default async function HomePage() {
                 </a>
               </article>
               <table className="st-fees">
-                <caption>Fees and set-up</caption>
+                <caption>Fees and setup</caption>
                 <tbody>
                   <tr>
                     <th scope="row">Deposits and payments online</th>
@@ -506,6 +508,10 @@ export default async function HomePage() {
                 </tbody>
               </table>
             </div>
+            <p className="st-price-note st-price-extra">
+              Optional: the Assistant, {price(PLANS.assistant.monthlyCents)} a month. Ask about your schedule and make changes
+              in your own&nbsp;words.
+            </p>
           </div>
         </section>
 
@@ -580,6 +586,7 @@ export default async function HomePage() {
               </Link>
             </nav>
           </div>
+          <p className="st-foot-legal">© 2026 {BRAND_NAME}</p>
         </div>
       </footer>
     </div>

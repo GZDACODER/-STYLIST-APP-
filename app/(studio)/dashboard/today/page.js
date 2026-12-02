@@ -274,7 +274,9 @@ export default async function TodayPage() {
   });
 
 
-  // The day in a few short sentences, under the title.
+  // The day in a few short sentences, under the title. A time never splits
+  // from its AM/PM, and the last word never sits alone on a line
+  // (non-breaking spaces).
   const realToday = appointments.filter((b) => !b.example);
   const upcomingToday = appointments.filter((b) => b.start_time.slice(0, 5) > nowTime);
   const count = appointments.length;
@@ -284,10 +286,10 @@ export default async function TodayPage() {
       : `${count} ${count === 1 ? "appointment" : "appointments"} today${
           upcomingToday.length > 0 && upcomingToday.length < count ? `, ${upcomingToday.length} still to come` : ""
         }.`,
-    upcomingToday.length > 0 && realToday.length > 0 ? `The next is at ${clockTime(upcomingToday[0].start_time)}.` : null,
+    upcomingToday.length > 0 && realToday.length > 0 ? `The next is at ${clockTime(upcomingToday[0].start_time).replace(" ", "\u00a0")}.` : null,
     openTimes.length === 0
-      ? "No open times left this week."
-      : `${openTimes.length} open ${openTimes.length === 1 ? "time" : "times"} left this week.`,
+      ? "No open times left this\u00a0week."
+      : `${openTimes.length} open ${openTimes.length === 1 ? "time" : "times"} left this\u00a0week.`,
   ]
     .filter(Boolean)
     .join(" ");

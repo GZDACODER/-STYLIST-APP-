@@ -55,6 +55,12 @@
   margin: 0;
   padding: 0;
 }
+/* Body copy, captions and quotes: no single word left alone on the last
+   line (where the browser supports it; the strings that orphaned on iPhone
+   also keep their last two words together with a non-breaking space). */
+:where(.st) :where(p, dd, figcaption, blockquote, summary, th) {
+  text-wrap: pretty;
+}
 :where(.st) :where(ol, ul) {
   list-style: none;
 }
@@ -728,12 +734,14 @@ button.st-book-btn:focus-visible {
   transform: scaleX(1);
 }
 .st-story {
-  min-height: 2.8em;
-  margin-top: 22px;
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.6em;
+  margin-top: 18px;
   font: italic 400 22px/1.3 var(--serif);
 }
 .st-steps {
-  margin-top: 30px;
+  margin-top: 18px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
@@ -766,6 +774,7 @@ button.st-book-btn:focus-visible {
   margin-top: 4px;
   font: 400 15px/1.4 var(--serif);
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 /* ---------- What's included ---------- */
@@ -818,19 +827,27 @@ button.st-book-btn:focus-visible {
 .st-trades .st-section-head {
   margin-bottom: 40px;
 }
+/* Every slide is the same width, and its photo the same shape, so the
+   captions sit level. The gap is wider than the gutter and the row ends with
+   room for the last slide to settle at the start, so the slide before the
+   one in view is always fully off the edge. A slide that isn't mostly in
+   view hides its words (once TradeRow.js marks the one in view), so only
+   the next photo peeks in, never its caption. */
 .st-row-wrap {
+  --row-pad: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  --slide: clamp(280px, 30vw, 420px);
   position: relative;
 }
 .st-row {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 24px;
+  gap: max(24px, calc(var(--gutter) + 4px));
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding-left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
-  padding: 0 max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))) 8px;
+  scroll-padding-left: var(--row-pad);
+  padding: 0 max(var(--row-pad), calc(100% - var(--row-pad) - var(--slide))) 8px var(--row-pad);
   scrollbar-width: none;
   cursor: grab;
   -webkit-user-select: none;
@@ -852,27 +869,34 @@ button.st-book-btn:focus-visible {
 }
 .st-trade {
   flex: 0 0 auto;
+  width: var(--slide);
+  min-width: 0;
+  overflow: hidden;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
-.st-trade.is-tall {
-  width: clamp(250px, 27vw, 380px);
-}
-.st-trade.is-wide {
-  width: clamp(300px, 44vw, 620px);
-}
-.st-trade.is-tall .st-ph {
-  aspect-ratio: 3 / 4;
-}
-.st-trade.is-wide .st-ph {
-  aspect-ratio: 4 / 3;
+.st-trade .st-ph {
+  aspect-ratio: 4 / 5;
 }
 .st-trade .st-drift {
   inset: 0;
 }
+.st-trade .st-drift img {
+  object-position: var(--pos, 50% 50%);
+}
 .st-trade .st-cap {
-  margin-top: 16px;
+  margin-top: 14px;
+  /* Room for the lift on the slide in view, inside the slide's clip. */
+  padding-bottom: 4px;
   font: inherit;
   color: inherit;
+  overflow-wrap: break-word;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.35s ease;
+}
+.st-row[data-ready] .st-trade:not(.is-current) .st-cap {
+  opacity: 0;
 }
 .st-trade-name {
   font-size: 22px;
@@ -896,7 +920,7 @@ button.st-book-btn:focus-visible {
   display: flex;
   align-items: center;
   gap: 32px;
-  margin-top: 28px;
+  margin-top: 16px;
 }
 .st-row-track {
   position: relative;
@@ -982,6 +1006,10 @@ button.st-book-btn:focus-visible {
   font: 400 17px/1.42 var(--serif);
   color: var(--muted);
   max-width: 22em;
+}
+.st-price-extra {
+  margin: 56px 0 0;
+  max-width: 34em;
 }
 .st-price .st-btn,
 .st-price .st-textlink {
@@ -1148,8 +1176,19 @@ button.st-book-btn:focus-visible {
 }
 
 /* ---------- Footer ---------- */
+/* Below the footer (iOS overscroll, a short window) the page is the
+   footer's charcoal, not stone: the canvas takes html's colour, and the
+   body keeps the stone behind everything above the footer. */
+html:has(body .st) {
+  background: #2b2a28;
+}
 .st-foot {
-  padding: 72px 0 56px;
+  padding: 72px 0 calc(40px + env(safe-area-inset-bottom, 0px));
+}
+.st-foot-legal {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--muted-dark);
 }
 .st-foot-row {
   display: grid;
@@ -1429,11 +1468,9 @@ button.st-book-btn:focus-visible {
   .st-trades {
     padding: 72px 0;
   }
-  .st-trade.is-tall {
-    width: 72vw;
-  }
-  .st-trade.is-wide {
-    width: 84vw;
+  .st-row-wrap {
+    /* The next photo peeks in by about 40px. */
+    --slide: calc(100vw - 2 * var(--gutter) - 44px);
   }
   .st-trade-name {
     font-size: 20px;
@@ -1477,7 +1514,10 @@ button.st-book-btn:focus-visible {
     width: 100%;
   }
   .st-foot {
-    padding: 56px 0 44px;
+    padding: 56px 0 calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .st-price-extra {
+    margin-top: 40px;
   }
 }
 
@@ -1626,6 +1666,9 @@ html[data-st-reveal] .st [data-reveal="cap"]:not(.is-in) {
     overflow: visible;
     padding: 0 var(--gutter);
   }
+  .st-trade .st-cap {
+    opacity: 1 !important;
+  }
   .st-hero-photo .st-ph::after {
     display: none;
   }
@@ -1643,7 +1686,8 @@ html[data-st-reveal] .st [data-reveal="cap"]:not(.is-in) {
   .st-note,
   .st-cap,
   .st-ruled dd,
-  .st-foot-line {
+  .st-foot-line,
+  .st-foot-legal {
     color: #333 !important;
   }
   .st section {
