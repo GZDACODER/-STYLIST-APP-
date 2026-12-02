@@ -39,8 +39,15 @@ test("a pastel keeps a charcoal button and ink text; a dark colour fills", () =>
   const dark = accentColors("#141414");
   assert.equal(dark.fill, "#141414");
   assert.equal(dark.onFill, "#f7f4ee");
+  // A bright yellow nearly vanishes on stone (about 1:1), so the button and
+  // thin lines stay charcoal and text stays ink; the colour shows in the tint.
   const yellow = accentColors("#ffd400");
-  assert.equal(yellow.fill, "#ffd400");
-  assert.equal(yellow.onFill, "#161514");
+  assert.equal(yellow.fill, "#2b2a28");
+  assert.equal(yellow.mark, "#2b2a28");
   assert.equal(yellow.text, "#161514");
+  for (const c of ["#ffd400", "#ffe600", "#7fff00", "#00ffcc"]) {
+    const a = accentColors(c);
+    assert.ok(contrast(rgb(a.mark), rgb("#ede8e0")) >= 3, `${c} lines show on stone`);
+    assert.ok(a.fill === "#2b2a28" || contrast(rgb(a.fill), rgb("#ede8e0")) >= 1.5, `${c} button shows on stone`);
+  }
 });
