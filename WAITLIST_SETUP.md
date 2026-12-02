@@ -264,26 +264,21 @@ red note disappears and it says "Told about ... times".
 
 ## Later: text messages too
 
-Waitlist messages are email only for now. Once Twilio has approved your number
-for texting real clients (PHONE_SETUP.md, "Later: going live"), switch texts on:
+Waitlist offers can also go by text. Follow **[TEXTS_SETUP.md](./TEXTS_SETUP.md)**
+(Twilio account, toll-free number and its verification, then three settings in
+Vercel). Once that's done, nothing else changes here:
 
-1. In Vercel (**Settings → Environment Variables**), add these:
+- The waitlist form always shows an unticked **"Text me about this waitlist"**
+  box. Clients who tick it get a text as well as the email.
+- Until Twilio is set up, everyone still needs an email to join, and gets emails
+  only.
+- Clients who joined the waitlist **before** the step 0085 SQL (including anyone
+  who ticked the old "Text me too" box) stay **email only**, because they never
+  saw today's wording. They get texts if they join again and tick the new box.
+- If a client replies STOP, they stop getting texts and keep getting emails.
 
-   | Key | Value |
-   | --- | --- |
-   | `TEXT_MESSAGES` | `on` |
-   | `TWILIO_ACCOUNT_SID` | your Twilio Account SID (starts with `AC`) |
-   | `TWILIO_AUTH_TOKEN` | your Twilio Auth Token |
-   | `TWILIO_FROM` | your Twilio number, like `+15551234567` (or a Messaging Service SID starting with `MG`) |
-
-   These are the same values you put into Supabase in PHONE_SETUP.md, Part 3.
-2. **Redeploy** (Deployments → **⋯** → **Redeploy**).
-
-From then on, the waitlist form shows a **Text me too** box. Clients who tick it
-get a text as well as the email (or just a text, if they leave the email empty).
-Clients who joined before you switched texts on keep getting emails only. Twilio
-handles "STOP" replies for you. To switch texts off again, delete `TEXT_MESSAGES`
-(or set it to `off`) and redeploy.
+(`TEXT_MESSAGES` = `on` is no longer needed. `TEXT_MESSAGES` = `off` switches
+client texts off again without removing the Twilio settings.)
 
 ## How it stays secure
 

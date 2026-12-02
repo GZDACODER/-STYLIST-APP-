@@ -8,11 +8,14 @@ import { PARTS_OF_DAY } from "@/lib/preferences";
 import { formatPhone } from "@/lib/phone";
 import VerifyClient from "./VerifyClient";
 import { maskEmail } from "@/lib/maskEmail";
+import TextConsent from "./TextConsent";
 
 // Join the waitlist for one service: pick days and times of day, confirm
-// your phone number, and we'll email you when a time opens up.
+// your phone number, and we'll email you when a time opens up (and text
+// you, if you tick "Text me" and texts are set up).
 export default function WaitlistForm({
   slug,
+  businessName,
   service,
   verified,
   viewerPhone,
@@ -57,7 +60,7 @@ export default function WaitlistForm({
         email: viewerPhone ? email : "",
         days,
         times,
-        textOk: textsAvailable && textOk,
+        textOk,
       });
       if (result.error) setError(result.error);
       else {
@@ -73,7 +76,7 @@ export default function WaitlistForm({
         <p className="message success">
           {joined.updated ? "Your waitlist spot is updated." : "You're on the waitlist!"}{" "}
           {joined.email
-            ? `We'll email ${maskEmail(joined.email)} as soon as a time you'd like opens up.`
+            ? `We'll email ${maskEmail(joined.email)}${textsAvailable && textOk ? " and text you" : ""} as soon as a time you'd like opens up.`
             : "We'll text you as soon as a time you'd like opens up."}{" "}
           First to claim it gets it.
         </p>
@@ -140,6 +143,7 @@ export default function WaitlistForm({
               ? "First, confirm your mobile number. We'll text you a code."
               : "First, confirm your email. We'll email you a code."}
           </p>
+          <TextConsent kind="waitlist" checked={textOk} onChange={setTextOk} businessName={businessName} />
           <VerifyClient onVerified={onVerified} textCodes={textCodes} />
         </>
       ) : (
@@ -187,13 +191,7 @@ export default function WaitlistForm({
               <p className="muted small-text">We&apos;ll email {maskEmail(viewerEmail)}.</p>
             </>
           )}
-          {textsAvailable && (
-            <label className="check-row">
-              <input type="checkbox" checked={textOk} onChange={(e) => setTextOk(e.target.checked)} />
-              Text me too when a time opens up. Message and data rates may apply. Reply STOP to
-              stop.
-            </label>
-          )}
+          <TextConsent kind="waitlist" checked={textOk} onChange={setTextOk} businessName={businessName} />
           <button type="submit" className="button" disabled={pending}>
             {pending ? "Joining..." : "Join the waitlist"}
           </button>

@@ -1,25 +1,80 @@
-/* =========================================================
-   Public booking pages: an editorial look.
-   Warm black ink on off-white paper, thin rules instead of
-   boxes, Cormorant Garamond for headings, Inter for text, and
-   champagne gold used sparingly (the Regulars' star, a rule or
-   two). A stylist's own accent colour replaces the gold.
-   Everything here is inside .bk, so the dashboard is untouched.
-   ========================================================= */
+/* =========================================================================
+   The client pages, in the Stone look of the homepage, dashboard and sign-in:
+   booking (and every step after it), waitlist, gift cards, deposits, cancel
+   and reschedule, My Pros, Your visits, Manage my appointment, profiles and
+   Find. Warm stone paper, ink words, hairline rules instead of boxes,
+   Schibsted Grotesk for what you read and operate, Newsreader for the voice
+   (taglines, dates, prices). Brass only for small marks.
+
+   The pro's own brand comes first: their cover photo, portfolio and logo
+   lead the page, and their colour (lib/brandAccent.js, set on .bk-brand or
+   .bk-layout) drives the main button, links and the chosen service, date and
+   time, made safe for AA there. Everything is inside .bk, so the dashboard,
+   homepage and sign-in are untouched.
+   ========================================================================= */
 
 .bk {
-  --paper: #ecebe6;
-  --ink: #2a0a10;
-  --ink-soft: #5c5653;
-  --ink-faint: #8a8380;
-  --hair: rgba(42, 10, 16, 0.15);
-  /* The accent: champagne gold, unless the stylist has their own colour. */
-  --accent: #b07b80;
-  --red: #8f2a1f;
+  /* Stone */
+  --stone: #ede8e0;
+  --tint: #e3ddd2;
+  --charcoal: #2b2a28;
+  --ink: #161514;
+  --muted: #625e56;
+  --brass: #9c7a45;
+  --rule: #cfc8bc;
+  --rule-strong: #aea597;
+  --field: #f5f2ec;
+  --red: #973021;
+  --green: #33613f;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: 20px;
 
+  /* The pro's colour (lib/brandAccent.js). These are the Stone defaults:
+     a charcoal button, ink links and brass marks. */
+  --accent: var(--brass);
+  --accent-mark: var(--brass);
+  --accent-fill: var(--charcoal);
+  --on-accent: #f7f4ee;
+  --accent-text: var(--ink);
+  --accent-tint: var(--tint);
+  --accent-on-dark: var(--brass);
+
+  /* Older names still used by profile.css and find.css. */
+  --paper: var(--stone);
+  --ink-soft: var(--muted);
+  --ink-faint: var(--muted);
+  --hair: var(--rule);
+
+  /* Shared components (globals.css) drawn inside these pages. */
+  --bg: var(--stone);
+  --surface: var(--stone);
+  --surface-2: var(--tint);
+  --input: var(--field);
+  --text: var(--ink);
+  --faint: var(--muted);
+  --border: var(--rule);
+  --border-strong: var(--rule-strong);
+  --divider: var(--rule);
+  --gold: var(--brass);
+  --gold-light: var(--ink);
+  --gold-dark: var(--charcoal);
+  --gold-soft: rgba(156, 122, 69, 0.12);
+  --gold-gradient: var(--charcoal);
+  --gold-deep: var(--charcoal);
+  --on-gold: var(--stone);
+  --line: var(--rule);
+  --success: var(--green);
+  --success-soft: rgba(51, 97, 63, 0.09);
+  --error: var(--red);
+  --error-soft: rgba(151, 48, 33, 0.08);
+  --warning: #7d5210;
+  --warning-soft: rgba(125, 82, 16, 0.09);
+  --shadow: none;
+  --glow: none;
+
   min-height: 100vh;
-  background: var(--paper);
+  min-height: 100dvh;
+  background: var(--stone);
   color: var(--ink);
   font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
@@ -27,22 +82,35 @@
   line-height: 1.55;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* The page behind (and when scrolling past the ends) matches the paper. */
+/* The page behind (and when scrolling past the ends) matches the stone. */
+html:has(.bk),
 body:has(.bk) {
-  background: #ecebe6;
+  background: #ede8e0;
 }
 
 .bk ::selection {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--stone);
 }
 
 .bk a {
-  color: var(--ink);
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-mark);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+}
+
+.bk a:hover {
+  text-decoration-color: currentColor;
+}
+
+.bk :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 /* ---------- Top bar and footer ---------- */
@@ -52,30 +120,41 @@ body:has(.bk) {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 14px var(--gutter);
 }
 
 .bk-bar {
+  position: relative;
   align-items: center;
-  min-height: 48px;
-  border-bottom: 1px solid var(--ink);
+  min-height: 56px;
 }
 
-/* The stylist's business name, in small caps. */
+/* The bar's hairline, drawn in on load (see Motion). */
+.bk-bar::after {
+  content: "";
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+/* The pro's business name: the wordmark of their page. */
 .bk-bar-name {
   min-width: 0;
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.95rem;
-  font-weight: 500;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.14em;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-/* Instagram and Location, if the stylist has added them. */
+/* Instagram and Location, if the pro has added them. */
 .bk-bar-links {
   display: flex;
   flex-shrink: 0;
@@ -85,60 +164,70 @@ body:has(.bk) {
 .bk .bk-bar-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  color: var(--ink-soft);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 0.9375rem;
   text-decoration: none;
-  transition: color 0.15s;
 }
 
 .bk .bk-bar-links a:hover,
 .bk .bk-bar-links a:focus-visible {
-  color: var(--ink);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-decoration-color: var(--accent-mark);
 }
 
 .bk-foot {
-  margin-top: 72px;
-  padding-top: 20px;
-  padding-bottom: 40px;
-  border-top: 1px solid var(--hair);
+  align-items: center;
   justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 88px;
+  padding-top: 22px;
+  padding-bottom: 44px;
+  position: relative;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
-.bk-bar-label,
-.bk-kicker,
-.bk .bk-num,
-.bk label,
-.bk legend,
-.bk .date-weekday,
-.bk .date-month,
-.bk .choice-meta {
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.bk-foot::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  background: var(--rule);
 }
 
+.bk-bar-label {
+  font-family: var(--font-display), Georgia, serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Clientele's wordmark, as on the homepage: quiet, at the foot. */
 .bk-signature {
-  font-family: var(--font-script), Didot, serif;
-  text-transform: lowercase;
-  letter-spacing: -0.02em;
-  font-size: 1.7rem;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--ink);
-  word-spacing: 0.18em;
-  padding: 0 0.15em;
+}
+
+.bk-foot-privacy {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.bk .bk-foot-privacy {
+  color: var(--muted);
+  text-decoration-color: var(--rule-strong);
 }
 
 .bk-main {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
@@ -147,72 +236,65 @@ body:has(.bk) {
 .bk h1,
 .bk h2,
 .bk h3 {
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
   color: var(--ink);
-  letter-spacing: 0;
+  letter-spacing: -0.03em;
 }
 
 .bk h1 {
-  font-size: clamp(2.5rem, 9vw, 3.8rem);
+  font-size: clamp(2.25rem, 8vw, 3.25rem);
   line-height: 1.02;
-  margin: 40px 0 24px;
+  letter-spacing: -0.04em;
+  margin: 40px 0 20px;
 }
 
 .bk h2 {
-  font-size: 1.9rem;
-  font-weight: 500;
-  line-height: 1.15;
-  margin: 0 0 20px;
+  font-size: clamp(1.5rem, 5.5vw, 1.875rem);
+  line-height: 1.1;
+  margin: 0 0 18px;
 }
 
 .bk h3 {
-  font-size: 1.15rem;
-  font-style: italic;
-  margin: 28px 0 12px;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 28px 0 10px;
 }
 
 .bk p {
   margin: 0 0 14px;
 }
 
+.bk strong {
+  font-weight: 600;
+}
+
 .bk .muted {
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .bk .small-text {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
-/* ---------- The stylist's masthead ---------- */
-.bk-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.bk .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.bk-masthead {
-  padding: 44px 0 28px;
+.bk .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
 }
 
-.bk-masthead-quiet {
-  padding: 28px 0 22px;
-}
-
-/* No tagline: the label stands alone, with no space under it. */
-.bk-masthead-quiet .bk-kicker:last-child {
-  margin: 0;
-}
-
-/* The stylist's tagline, in the serif heading style (moderate size). */
-.bk .bk-headline {
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(1.7rem, 7vw, 2.4rem);
-  line-height: 1.12;
-  color: var(--ink);
-  margin: 0;
-  max-width: 22ch;
-  overflow-wrap: anywhere;
+/* The voice: a pro's tagline, a summary, a quiet aside. */
+.bk-lede {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.35;
 }
 
 /* Read by screen readers, not shown. */
@@ -228,28 +310,53 @@ body:has(.bk) {
   border: 0;
 }
 
+/* The line above a title: the voice, in italic. */
 .bk-kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 18px;
-  color: var(--ink-soft);
+  margin: 0 0 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--muted);
 }
 
-/* A short rule before "Book with". */
-.bk-kicker::before {
-  content: "";
-  width: 32px;
-  height: 1px;
-  background: var(--ink);
+/* ---------- The pro's masthead ---------- */
+.bk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bk-masthead {
+  padding: 36px 0 28px;
+}
+
+.bk-masthead-quiet {
+  position: relative;
+  padding: 26px 104px 24px 0;
+}
+
+.bk-masthead-quiet .bk-kicker:last-child {
+  margin: 0;
+}
+
+/* The pro's tagline, in their voice. */
+.bk .bk-headline {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.625rem, 6.4vw, 2.375rem);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
+  max-width: 22ch;
+  overflow-wrap: anywhere;
 }
 
 .bk .bk-name {
-  font-size: clamp(2.9rem, 14vw, 6rem);
+  font-size: clamp(2.75rem, 12vw, 5.5rem);
   font-weight: 500;
   line-height: 0.95;
-  text-transform: none;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.045em;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -257,127 +364,113 @@ body:has(.bk) {
 .bk .bk-tagline {
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
-  font-size: 1.35rem;
+  font-size: 1.375rem;
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: var(--muted);
   margin: 22px 0 0;
   max-width: 30ch;
 }
 
-/* The stylist's logo, if they have one, above their name. */
+/* The pro's logo, if they have one, at the head of their page. */
 .bk-logo {
   display: block;
-  max-height: 56px;
-  max-width: 200px;
+  max-height: 64px;
+  max-width: min(220px, 60%);
   width: auto;
-  margin: 0 0 22px;
+  margin: 0 0 20px;
+  object-fit: contain;
 }
 
-/* The black panel (name, or cover photo): full-bleed on phones, on top,
-   right under the top bar. */
+.bk-logo-small {
+  max-height: 44px;
+  margin: 24px 0 0;
+}
+
+/* The pro's panel: their cover photo with their name under it, or a
+   charcoal panel with their name. Full-bleed on phones, right under the bar. */
 .bk-visual {
   order: -1;
   margin: 0 calc(-1 * var(--gutter)) 8px;
-  overflow: hidden;
 }
 
-/* No photo: solid warm black, the name as a cursive signature in
-   off-white, over a thin gold rule. */
+/* No photo: charcoal stock, the name set large in stone, a brass rule
+   (or the pro's colour). */
 .bk-plate {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 14px;
-  /* A third shorter than 16:9. It still grows if a long name needs room. */
+  gap: 16px;
   aspect-ratio: 8 / 3;
-  padding: 18px var(--gutter);
-  background: #3c1018;
-  color: var(--paper);
+  min-height: 150px;
+  padding: 22px var(--gutter);
+  background: var(--charcoal);
+  color: var(--stone);
+  overflow: hidden;
 }
 
 .bk-plate-name {
-  font-family: var(--font-script), Didot, serif;
-  letter-spacing: -0.01em;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 10.5vw, 4.2rem);
-  line-height: 1.1;
-  word-spacing: 0.15em;
-  /* Script letters lean past their box; padding stops them being clipped. */
-  padding: 0 0.2em 0.1em 0.1em;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  font-size: clamp(2.25rem, 11vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 
+/* A short rule under the name, in brass or the pro's colour. */
 .bk-plate::after {
   content: "";
+  order: 2;
   width: 56px;
   height: 1px;
-  background: var(--accent);
+  background: var(--accent-on-dark);
+  transform-origin: left center;
 }
 
-/* No photo: the name and rule sit in the middle of the panel, so it
-   doesn't feel empty above them. */
-.bk-plate:not(.bk-plate-photo) {
-  justify-content: center;
-}
-
-/* With a cover photo: the photo fills the panel, a soft black fade at the
-   bottom keeps the name readable, and the name and gold rule sit on top. */
+/* With a cover photo: the photo, uncovered, and the pro's name set under it
+   on the stone, like a caption in a book. No fades over the photo. */
 .bk-plate-photo {
-  position: relative;
-  /* Shorter on phones, so the booking steps start sooner. */
-  aspect-ratio: 4 / 3;
-  max-height: 56vh;
-  min-height: 240px;
-  margin-top: 0;
-  margin-bottom: 8px;
-  padding-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  aspect-ratio: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.bk-plate-photo::after {
+  order: 3;
+  margin: 14px var(--gutter) 0;
+  background: var(--accent-mark);
 }
 
 .bk-plate-img {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 58vh;
   object-fit: cover;
+  background: var(--tint);
 }
 
-/* The fade sits above the photo (z-index 1) and below the name (2). */
-.bk-plate-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  /* Black at about 75% at the bottom, held behind the name, then fading
-     out over the bottom half, so the name reads over busy photos. */
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.75) 0%,
-    rgba(0, 0, 0, 0.68) 20%,
-    rgba(0, 0, 0, 0.4) 35%,
-    rgba(0, 0, 0, 0.12) 45%,
-    rgba(0, 0, 0, 0) 50%
-  );
-  pointer-events: none;
+/* The photo sits in a frame that clips its settle-in (see Motion). */
+.bk-plate-photo .bk-plate-img {
+  order: 1;
 }
 
-.bk-plate-photo .bk-plate-name,
-.bk-plate-photo::after {
-  position: relative;
-  z-index: 2;
-}
-
-/* A subtle shadow: a tight one for crisp edges, a soft one for a glow. */
 .bk-plate-photo .bk-plate-name {
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 2px 18px rgba(0, 0, 0, 0.4);
+  order: 2;
+  padding: 18px var(--gutter) 0;
+  color: var(--ink);
 }
 
-/* Wider screens: an asymmetric spread. Photo on the left, held in place
-   while the booking steps scroll on the right. Without a photo, the name
-   sits left and the steps are set off to the right. */
+/* Wider screens: an asymmetric spread. The photo on the left, held in place
+   while the booking steps scroll on the right. */
 @media (min-width: 768px) {
   .bk {
     --gutter: 32px;
@@ -385,142 +478,161 @@ body:has(.bk) {
 
   .bk-layout {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    /* The tall panel spans both rows; the extra height goes to the second
-       row, so there's no gap under the label or tagline. */
     grid-template-rows: auto 1fr;
-    column-gap: clamp(32px, 5vw, 64px);
+    column-gap: clamp(32px, 5vw, 72px);
     align-items: start;
   }
 
   .bk-masthead {
     grid-column: 2;
     grid-row: 1;
-    padding: 72px 0 48px;
+    padding: 64px 0 40px;
   }
 
-  /* Line the label up with the top of the panel; no gap below it. */
   .bk-masthead-quiet {
-    padding: 28px 0 32px;
+    padding: 32px 104px 32px 0;
   }
 
-  /* The panel (photo or name) stays in view while the steps scroll. */
   .bk-visual {
     grid-column: 1;
     grid-row: 1 / span 2;
     position: sticky;
     top: 24px;
-    margin: 24px 0 0;
-    aspect-ratio: 4 / 5;
-    max-height: calc(100vh - 48px);
+    margin: 32px 0 0;
   }
 
-  .bk-plate {
+  .bk-plate:not(.bk-plate-photo) {
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 56px);
     padding: 36px 32px;
   }
 
-  .bk-plate-photo {
+  .bk-plate-img {
     aspect-ratio: 4 / 5;
-    min-height: 0;
-    max-height: calc(100vh - 48px);
-    margin: 24px 0 0;
-    padding-bottom: 36px;
+    max-height: calc(100vh - 170px);
+  }
+
+  .bk-plate-photo .bk-plate-name {
+    padding: 18px 0 0;
+  }
+
+  .bk-plate-photo::after {
+    margin: 14px 0 0;
   }
 
   .bk-plate-name {
-    font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
   }
 
   .bk-flow {
     grid-column: 2;
   }
+
+  /* The portfolio bleeds off the edge on phones only. */
+  .bk .pf-strip {
+    margin-right: 0;
+    padding-right: 0;
+  }
 }
 
-/* ---------- Waitlist, claim and paid pages: a smaller panel ---------- */
-/* The same black panel (or cover photo) with the stylist's name, but
-   shorter, so the page's content comes first. */
+/* ---------- Waitlist, claim, gift, deposit, cancel: a smaller panel ---------- */
 .bk-layout-small .bk-plate:not(.bk-plate-photo) {
   aspect-ratio: 3 / 1;
   min-height: 120px;
 }
 
-.bk-layout-small .bk-plate-photo {
+.bk-layout-small .bk-plate-img {
   aspect-ratio: 2 / 1;
-  max-height: 34vh;
-  min-height: 170px;
+  max-height: 32vh;
 }
 
 .bk-layout-small .bk-plate-name {
-  font-size: clamp(1.9rem, 8.5vw, 3rem);
+  font-size: clamp(1.875rem, 8vw, 2.75rem);
 }
 
 .bk-layout-small .bk-flow > :first-child,
 .bk-layout-small .bk-flow > .card:first-of-type {
-  margin-top: 24px;
+  margin-top: 28px;
 }
 
 @media (min-width: 768px) {
-  .bk-layout-small .bk-visual,
-  .bk-layout-small .bk-plate:not(.bk-plate-photo),
-  .bk-layout-small .bk-plate-photo {
+  .bk-layout-small .bk-plate:not(.bk-plate-photo) {
     aspect-ratio: 1 / 1;
     min-height: 0;
     max-height: min(60vh, 440px);
   }
 
+  .bk-layout-small .bk-plate-img {
+    aspect-ratio: 1 / 1;
+    max-height: min(60vh, 440px);
+  }
+
   .bk-layout-small .bk-plate-name {
-    font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+    font-size: clamp(2rem, 3.6vw, 3rem);
   }
 }
 
-/* ---------- Sections: thin rules, not boxes ---------- */
+/* ---------- Sections: a hairline that draws in, not a box ---------- */
 .bk .card {
   position: relative;
   background: none;
   border: 0;
-  border-top: 1px solid var(--ink);
   border-radius: 0;
   box-shadow: none;
-  padding: 22px 0 40px;
+  padding: 24px 0 44px;
   margin: 0;
   overflow: visible;
 }
 
 .bk .card::before {
-  content: none;
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left center;
 }
 
+/* A booking step's number: a sequence, set in the voice beside its title. */
 .bk .bk-num {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
-
-.bk-lede {
+  display: inline-block;
+  min-width: 1.9em;
+  margin-right: 6px;
   font-family: var(--font-display), Georgia, serif;
-  font-style: italic;
-  font-size: 1.15rem;
+  font-size: 0.8em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* ---------- Messages: a rule down the left, no fill ---------- */
+/* ---------- Messages: a rule down the left, on a quiet tint ---------- */
 .bk .message {
-  background: none;
+  background: var(--tint);
   border: 0;
-  border-left: 2px solid var(--ink);
+  border-left: 2px solid var(--rule-strong);
   border-radius: 0;
-  padding: 2px 0 2px 14px;
+  padding: 12px 14px;
   margin: 18px 0;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  box-shadow: none;
 }
 
 .bk .message.info {
-  border-left-color: var(--hair);
-  color: var(--ink-soft);
+  border-left-color: var(--brass);
 }
 
 .bk .message.warning {
-  border-left-color: var(--ink);
+  border-left-color: var(--warning);
+}
+
+.bk .message.success {
+  border-left-color: var(--green);
+  color: var(--green);
 }
 
 .bk .message.error {
@@ -529,68 +641,72 @@ body:has(.bk) {
 }
 
 .bk .message.regular {
-  border-left-color: var(--accent);
+  border-left-color: var(--accent-mark);
 }
 
-/* The Regulars' star. */
+/* The Regulars' star: brass, or the pro's colour. */
 .bk .regular-star {
   display: inline-block;
   vertical-align: -1px;
-  fill: var(--accent);
+  fill: var(--accent-mark);
 }
 
 /* ---------- Buttons ---------- */
 .bk .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 52px;
   width: 100%;
   padding: 14px 26px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: none;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.75rem;
+  border: 1px solid var(--accent-fill);
+  border-radius: 2px;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  /* A thin mark in the pro's colour along the bottom (brass by default):
+     the only place a very pale colour shows on a charcoal button. */
+  box-shadow: inset 0 -2px 0 var(--accent);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  text-transform: none;
   text-decoration: none;
+  text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
 }
 
 .bk .button:hover:not(:disabled) {
-  background: #000;
-  transform: none;
-  box-shadow: none;
-}
-
-/* The main button (Book, Continue, Pay deposit): a gold line underneath. */
-.bk .button:not(.secondary) {
-  border-bottom: 3px solid var(--accent);
+  background: var(--accent-fill);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  opacity: 0.9;
 }
 
 .bk .button.secondary {
   background: transparent;
+  border-color: var(--ink);
   color: var(--ink);
+  box-shadow: none;
 }
 
 .bk .button.secondary:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--tint);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .bk .button.small {
   width: auto;
-  min-height: 40px;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.9375rem;
 }
 
 .bk .button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -602,42 +718,45 @@ body:has(.bk) {
 }
 
 .bk .link-button {
+  min-height: 32px;
   background: none;
   border: 0;
+  border-radius: 0;
+  box-shadow: none;
   padding: 0;
-  color: var(--ink);
+  color: var(--accent-text);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
   text-decoration: underline;
+  text-decoration-color: var(--accent-mark);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   cursor: pointer;
 }
 
+.bk .link-button:hover:not(:disabled) {
+  background: none;
+  text-decoration-color: currentColor;
+}
+
 .bk .link-button.danger {
   color: var(--red);
+  text-decoration-color: currentColor;
 }
 
-/* Cancel on "Your upcoming appointments": quiet, not red. */
+/* Reschedule and Cancel on "Your upcoming appointments": quiet links. */
 .bk .link-button.cancel-link {
   flex-shrink: 0;
-  min-height: 32px;
-  color: var(--ink-soft);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration-color: currentColor;
-  transition: color 0.15s;
-}
-
-.bk .link-button.cancel-link:hover:not(:disabled),
-.bk .link-button.cancel-link:focus-visible {
+  min-height: 44px;
   color: var(--ink);
+  font-size: 0.9375rem;
+  text-decoration-color: var(--rule-strong);
 }
 
 .bk .link-button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -649,15 +768,15 @@ body:has(.bk) {
 .bk .cancel-confirm p {
   margin: 0 0 6px;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   line-height: 1.3;
   color: var(--ink);
 }
 
 .bk .cancel-confirm .cancel-note {
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .bk .cancel-actions {
@@ -676,55 +795,93 @@ body:has(.bk) {
 .bk .row-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px 24px;
   margin-top: 16px;
 }
 
-/* ---------- Forms: an underline, not a box ---------- */
+/* ---------- Forms: squared fields on a lighter stone ---------- */
 .bk form {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 
-.bk label {
+.bk label,
+.bk legend {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: var(--ink-soft);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
 .bk input[type="text"],
 .bk input[type="email"],
 .bk input[type="tel"],
-.bk input:not([type]) {
+.bk input[type="number"],
+.bk input[type="search"],
+.bk input[type="date"],
+.bk input:not([type]),
+.bk textarea,
+.bk select {
   width: 100%;
-  padding: 10px 0;
-  border: 0;
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--field);
   color: var(--ink);
   box-shadow: none;
   font-family: var(--font-sans), sans-serif;
   /* 16px or more stops iPhones zooming in. */
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
 }
 
-.bk input:focus {
-  outline: none;
-  border-bottom-width: 2px;
-  padding-bottom: 9px;
+.bk textarea {
+  min-height: 112px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
-.bk input::placeholder {
-  color: var(--ink-faint);
+.bk select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 34px;
+  background: no-repeat right 14px center / 10px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23161514' stroke-width='1.3'/%3E%3C/svg%3E"),
+    var(--field);
+}
+
+.bk input:hover:not(:focus):not([type="checkbox"]):not([type="radio"]),
+.bk textarea:hover:not(:focus),
+.bk select:hover:not(:focus) {
+  border-color: var(--muted);
+}
+
+.bk input:focus,
+.bk select:focus,
+.bk textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.bk input::placeholder,
+.bk textarea::placeholder {
+  color: #77726a;
+  opacity: 1;
 }
 
 .bk .code-input {
-  font-size: 1.6rem !important;
+  font-size: 1.5rem !important;
   letter-spacing: 0.4em !important;
   font-variant-numeric: tabular-nums;
 }
@@ -733,93 +890,151 @@ body:has(.bk) {
   flex-direction: row;
   align-items: flex-start;
   gap: 12px;
-  font-size: 0.9rem;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: 0.9375rem;
+  font-weight: 400;
   color: var(--ink);
 }
 
-.bk .check-row input {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--ink);
-  border-radius: 0;
+.bk input[type="checkbox"],
+.bk input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  accent-color: var(--charcoal);
 }
 
 .bk fieldset {
   border: 0;
   margin: 0;
   padding: 0;
+  min-width: 0;
 }
 
-/* ---------- 01 Service: a price list ---------- */
+/* ---------- 1. Service: a price list ---------- */
 .bk .choice-list {
   display: flex;
   flex-direction: column;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--rule);
 }
 
 .bk .choice {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: 16px;
   row-gap: 4px;
   align-items: baseline;
   width: 100%;
-  padding: 18px 0;
+  min-height: 64px;
+  padding: 18px 14px;
   border: 0;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
   border-radius: 0;
   background: none;
   box-shadow: none;
   color: var(--ink);
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
   text-align: left;
   cursor: pointer;
-  transition: padding-left 0.18s;
+}
+
+/* The chosen service's tint and rule: they draw in from the left. */
+.bk .choice::before,
+.bk .choice::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.bk .choice::before {
+  inset: 0;
+  background: var(--accent-tint);
+}
+
+.bk .choice::after {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--accent-mark);
+  transform: scaleY(0);
+  transform-origin: center top;
+}
+
+.bk .choice:hover:not(.selected) {
+  background: rgba(227, 221, 210, 0.55);
+}
+
+.bk .choice.selected::before {
+  transform: none;
+}
+
+.bk .choice.selected::after {
+  transform: none;
 }
 
 .bk .choice .service-name {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.55rem;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.1875rem;
   font-weight: 500;
-  font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .bk .choice-price {
-  font-variant-numeric: tabular-nums;
-  font-size: 1rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+}
+
+.bk .choice.selected .choice-price {
+  color: var(--accent-text);
+}
+
+/* Quiet text stays AA on the chosen row's tint. */
+.bk .choice.selected .choice-meta,
+.bk .choice.selected .choice-desc {
+  color: #4a4741;
 }
 
 .bk .choice-meta {
   grid-column: 1 / -1;
-  color: var(--ink-soft);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
-/* The chosen service: a gold rule on the left. */
-.bk .choice.selected {
-  padding-left: 16px;
-  box-shadow: inset 3px 0 0 var(--accent);
+/* A service's description, under its name and length (0077 SQL). */
+.bk .choice-desc {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
-.bk .choice:focus-visible,
-.bk .date-choice:focus-visible,
-.bk .time-choice:focus-visible,
-.bk .chip:focus-visible,
-.bk .button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
-/* ---------- 02 Date & time ---------- */
+/* ---------- 2. Date and time ---------- */
 .bk .date-grid {
   display: flex;
-  gap: 26px;
+  gap: 8px;
   overflow-x: auto;
-  margin: 8px calc(-1 * var(--gutter)) 0 0;
-  padding: 0 var(--gutter) 2px 0;
+  margin: 10px calc(-1 * var(--gutter)) 0 0;
+  padding: 2px var(--gutter) 6px 2px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -831,35 +1046,42 @@ body:has(.bk) {
 
 .bk .date-choice {
   position: relative;
+  isolation: isolate;
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  min-width: 44px;
-  padding: 6px 2px 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  min-width: 66px;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
   background: none;
   box-shadow: none;
-  color: var(--ink-faint);
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
   scroll-snap-align: start;
   cursor: pointer;
 }
 
-.bk .date-choice .date-day {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 2.2rem;
+.bk .date-choice .date-weekday,
+.bk .date-choice .date-month {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.8125rem;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.2;
   color: inherit;
 }
 
-.bk .date-choice .date-weekday,
-.bk .date-choice .date-month {
+.bk .date-choice .date-day {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1;
   color: inherit;
-  font-size: 0.62rem;
+  font-variant-numeric: lining-nums;
 }
 
 .bk .date-choice .early-star {
@@ -867,122 +1089,154 @@ body:has(.bk) {
   line-height: 0;
 }
 
-.bk .date-choice:hover {
-  color: var(--ink-soft);
-  background: none;
+.bk .date-choice:hover:not(.selected) {
+  background: var(--tint);
+  border-color: var(--muted);
+}
+
+/* The chosen date and time fill with the pro's colour, rising from below. */
+.bk .date-choice::before,
+.bk .time-choice::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 2px;
+  background: var(--accent-fill);
+  box-shadow: inset 0 -2px 0 var(--accent);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+  pointer-events: none;
 }
 
 .bk .date-choice.selected,
 .bk .date-choice.selected:hover {
-  color: var(--ink);
+  border-color: var(--accent-fill);
   background: none;
-  border-bottom-color: var(--accent);
+  color: var(--on-accent);
 }
 
-/* Times: open text set in rows, a hairline under each row, no boxes. */
+.bk .date-choice.selected::before,
+.bk .time-choice.selected::before {
+  transform: none;
+}
+
+.bk .date-choice.selected .regular-star,
+.bk .time-choice.selected .regular-star {
+  fill: currentColor;
+}
+
+/* Times: squared, in a grid. */
 .bk .time-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 0;
-  border-top: 1px solid var(--hair);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
 }
 
 .bk .time-choice {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 6px;
-  min-height: 52px;
-  padding: 12px 0;
-  border: 0;
-  border-bottom: 1px solid var(--hair);
-  border-radius: 0;
+  min-height: 50px;
+  padding: 10px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
   background: none;
   box-shadow: none;
-  color: var(--ink-soft);
+  color: var(--ink);
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
   font-weight: 400;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: normal;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.bk .time-choice:hover {
-  background: none;
-  color: var(--ink);
+.bk .time-choice:hover:not(.selected) {
+  background: var(--tint);
+  border-color: var(--muted);
 }
 
-/* The chosen time: darker, with a thin gold underline. */
 .bk .time-choice.selected,
 .bk .time-choice.selected:hover {
+  border-color: var(--accent-fill);
   background: none;
-  color: var(--ink);
+  color: var(--on-accent);
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
 }
 
 .bk .list-title {
   margin-top: 28px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .bk .bk-key {
   margin: -4px 0 12px;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .bk .waitlist-prompt {
   margin-top: 32px;
   padding-top: 20px;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
 }
 
 .bk .waitlist-prompt p {
   font-family: var(--font-display), Georgia, serif;
   font-style: italic;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   color: var(--ink);
 }
 
-/* Waitlist day and time choices. */
+/* Waitlist day and time choices, and other quick choices. */
 .bk .filter-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
+  gap: 8px;
   margin: 0 0 6px;
-  border-left: 1px solid var(--hair);
-  border-top: 1px solid var(--hair);
 }
 
 .bk .chip {
+  position: relative;
   min-height: 44px;
-  padding: 8px 14px;
-  border: 0;
-  border-right: 1px solid var(--hair);
-  border-bottom: 1px solid var(--hair);
-  border-radius: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
   background: none;
+  box-shadow: none;
   color: var(--ink);
   font-family: var(--font-sans), sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
 }
 
+.bk .chip:hover:not(.active) {
+  background: var(--tint);
+}
+
 .bk .chip.active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .bk .wish-group legend {
   margin-bottom: 10px;
-  color: var(--ink-soft);
 }
 
-/* ---------- 03 Details ---------- */
+/* ---------- 3. Details ---------- */
 .bk .summary {
   border: 0;
   border-radius: 0;
@@ -990,35 +1244,34 @@ body:has(.bk) {
   padding: 0;
   margin: 0 0 24px;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1.3;
 }
 
 .bk .summary strong {
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .bk .policy {
   border: 0;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
   border-radius: 0;
   background: none;
   padding: 14px 0 0;
 }
 
 .bk .policy h3 {
-  font-family: var(--font-sans), sans-serif;
-  font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   margin: 0 0 6px;
-  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
 }
 
 .bk .policy p {
-  font-size: 0.9rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.45;
 }
 
 /* ---------- Booked ---------- */
@@ -1027,15 +1280,30 @@ body:has(.bk) {
 }
 
 .bk .confirmation h2 {
-  font-size: clamp(2.6rem, 12vw, 4.2rem);
+  position: relative;
+  font-size: clamp(2.5rem, 11vw, 4rem);
   line-height: 1;
+  letter-spacing: -0.045em;
   color: var(--ink);
-  margin: 8px 0 24px;
+  margin: 12px 0 30px;
+  padding-bottom: 22px;
+}
+
+/* The one calm moment: the rule under "You're booked." draws across. */
+.bk .confirmation h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 320px);
+  height: 2px;
+  background: var(--accent-mark);
+  transform-origin: left center;
 }
 
 .bk .confirmation p:first-of-type {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.3rem;
+  font-size: 1.375rem;
   line-height: 1.4;
 }
 
@@ -1044,7 +1312,7 @@ body:has(.bk) {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--hair);
+  border-bottom: 1px solid var(--rule);
 }
 
 .bk .service-list li {
@@ -1053,63 +1321,21 @@ body:has(.bk) {
   align-items: center;
   gap: 16px;
   padding: 16px 0;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
   border-bottom: 0;
 }
 
 .bk .service-list .service-name {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.15rem;
-  font-weight: 400;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .bk .regular-prompt {
   margin: 0;
-  font-size: 0.95rem;
-}
-
-/* ---------- Switch off the dashboard's effects inside the booking pages ---------- */
-/* No lifting, shrinking or glowing: things just change colour. */
-.bk button,
-.bk .button,
-.bk .choice,
-.bk .chip,
-.bk .date-choice,
-.bk .time-choice {
-  transform: none !important;
-  box-shadow: none;
-  transition: background-color 0.15s, color 0.15s, padding-left 0.18s;
-}
-
-.bk .choice.selected {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.bk .chip.active {
-  background: var(--ink);
-  border-color: var(--hair);
-  font-weight: 400;
-}
-
-.bk input:focus,
-.bk select:focus,
-.bk textarea:focus {
-  box-shadow: none;
-  border-color: var(--ink);
-}
-
-.bk .check-row input {
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-@media (hover: hover) {
-  .bk .button:hover:not(:disabled) {
-    transform: none;
-    box-shadow: none;
-  }
+  font-size: 0.9375rem;
 }
 
 /* Pages with no masthead (claim, waitlist, paid): space below the top bar. */
@@ -1129,26 +1355,12 @@ body:has(.bk) {
   align-items: center;
 }
 
-/* "Privacy" at the far end of the booking page footer. */
-.bk-foot-privacy {
-  margin-left: auto;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint, #8a8380);
-  text-decoration: none;
-}
-
-.bk-foot-privacy:hover {
-  text-decoration: underline;
-}
-
 /* ---------- Rescheduling ---------- */
 .bk .my-booking-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px 16px;
+  gap: 0 18px;
 }
 
 .bk .reschedule {
@@ -1170,12 +1382,12 @@ body:has(.bk) {
   align-items: baseline;
   gap: 6px 12px;
   padding: 14px 16px;
-  background: rgba(176, 123, 128, 0.12);
-  border-left: 2px solid var(--accent);
+  background: var(--tint);
+  border-left: 2px solid var(--accent-mark);
 }
 
 .bk .reschedule-old {
-  color: var(--ink-soft);
+  color: var(--muted);
   text-decoration: line-through;
 }
 
@@ -1184,26 +1396,31 @@ body:has(.bk) {
   margin: 0;
 }
 
-/* ---------- Portfolio photos ---------- */
+/* ---------- Portfolio: the pro's work ---------- */
 .bk .bk-portfolio h2 {
   margin-bottom: 14px;
 }
 
 .bk .pf-strip {
   list-style: none;
-  margin: 0;
-  padding: 0 0 6px;
+  margin: 0 calc(-1 * var(--gutter)) 0 0;
+  padding: 0 var(--gutter) 6px 0;
   display: flex;
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.bk .pf-strip::-webkit-scrollbar {
+  display: none;
 }
 
 .bk .pf-strip li {
   flex: 0 0 auto;
-  width: clamp(128px, 32%, 180px);
+  width: clamp(140px, 38%, 200px);
   scroll-snap-align: start;
 }
 
@@ -1212,7 +1429,10 @@ body:has(.bk) {
   width: 100%;
   padding: 0;
   border: 0;
+  border-radius: 0;
   background: none;
+  box-shadow: none;
+  overflow: hidden;
   cursor: zoom-in;
 }
 
@@ -1221,12 +1441,7 @@ body:has(.bk) {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  background: rgba(42, 10, 16, 0.06);
-}
-
-.bk .pf-strip button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--tint);
 }
 
 .bk .pf-viewer {
@@ -1237,12 +1452,12 @@ body:has(.bk) {
   margin: 0;
   padding: 0;
   border: 0;
-  background: #2a0a10;
-  color: #ecebe6;
+  background: #1d1c1a;
+  color: var(--stone);
 }
 
 .bk .pf-viewer::backdrop {
-  background: #2a0a10;
+  background: #1d1c1a;
 }
 
 .bk .pf-viewer figure {
@@ -1268,13 +1483,15 @@ body:has(.bk) {
   align-items: baseline;
   justify-content: center;
   flex-wrap: wrap;
-  font-size: 0.95rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
   text-align: center;
 }
 
 .bk .pf-count {
-  color: rgba(236, 235, 230, 0.6);
-  font-size: 0.8rem;
+  color: #b5aea2;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1293,19 +1510,22 @@ body:has(.bk) {
 .bk .pf-viewer-bar button {
   min-width: 48px;
   min-height: 48px;
-  border: 1px solid rgba(236, 235, 230, 0.4);
+  border: 1px solid #6c675f;
+  border-radius: 2px;
   background: none;
-  color: #ecebe6;
+  color: var(--stone);
   font: inherit;
   font-size: 1.4rem;
   cursor: pointer;
 }
 
 .bk .pf-viewer-bar .pf-close {
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   padding: 0 20px;
+  font-size: 0.9375rem;
+}
+
+.bk .pf-viewer :focus-visible {
+  outline-color: var(--stone);
 }
 
 body:has(dialog.pf-viewer[open]) {
@@ -1319,7 +1539,7 @@ body:has(dialog.pf-viewer[open]) {
   gap: 14px;
   margin: 8px 0 4px;
   padding: 18px 0 4px;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
 }
 
 .bk .intake h3 {
@@ -1352,19 +1572,20 @@ body:has(dialog.pf-viewer[open]) {
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border: 1px solid var(--hair);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-weight: 400;
   cursor: pointer;
 }
 
 .bk .intake-pill.checked {
   border-color: var(--ink);
-  box-shadow: inset 0 -2px 0 var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 -2px 0 var(--accent-mark);
 }
 
 .bk .intake-pill input {
-  width: auto;
   margin: 0;
-  accent-color: var(--ink);
 }
 
 .bk .intake-waiver {
@@ -1373,64 +1594,85 @@ body:has(dialog.pf-viewer[open]) {
   gap: 12px;
 }
 
+/* The waiver itself: printed text in the voice, in a ruled box. */
 .bk .intake-waiver-text {
-  max-height: 220px;
+  max-height: 240px;
   overflow-y: auto;
   padding: 14px 16px;
-  border: 1px solid var(--hair);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--field);
   white-space: pre-wrap;
-  font-size: 0.92rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
-.bk .intake-waiver-text:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.bk .intake-guardian {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-left: 2px solid var(--brass);
+  background: var(--tint);
 }
 
-/* Text boxes and lists in the intake form: the booking page's light look. */
-.bk .intake textarea,
-.bk .intake select {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--hair);
-  border-bottom-color: var(--ink);
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.6);
-  color: var(--ink);
-  box-shadow: none;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 1.05rem;
+/* Signature pad (waivers). It stays a light card on purpose: the signature
+   is drawn in ink and saved as it looks here. */
+.bk .sig {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.bk .sig-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
+  color: var(--ink);
 }
 
-.bk .intake select {
-  min-height: 48px;
+.bk .sig-canvas {
+  width: 100%;
+  height: 160px;
+  touch-action: none;
+  background: #f8f6f1;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  cursor: crosshair;
+}
+
+.bk .sig-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 /* ---------- My Pros (/my) ---------- */
 .bk .my-wrap {
   max-width: 640px;
   margin: 0 auto;
-  padding: 36px 0 64px;
+  padding: 40px 0 64px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
 .bk .my-head h1 {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.6rem, 9vw, 3.6rem);
+  font-size: clamp(2.5rem, 9vw, 3.5rem);
   line-height: 1;
   margin: 0 0 12px;
 }
 
 .bk .my-head .bk-lede {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .bk .my-pros {
@@ -1439,13 +1681,13 @@ body:has(dialog.pf-viewer[open]) {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  border-bottom: 1px solid var(--rule);
 }
 
+/* Each pro: a ruled entry, not a card. */
 .bk .my-pro {
-  border: 1px solid var(--hair);
-  background: #fbf9f5;
-  padding: 20px;
+  padding: 22px 0 26px;
+  border-top: 1px solid var(--ink);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1458,21 +1700,22 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .my-pro-photo {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   flex: none;
   object-fit: cover;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--charcoal);
 }
 
 .bk .my-pro-initial {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.6rem;
+  color: var(--stone);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 500;
+  font-size: 1.5rem;
 }
 
 .bk .my-pro-title {
@@ -1480,9 +1723,7 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .my-pro-title h2 {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1.1;
   margin: 0;
   overflow-wrap: anywhere;
@@ -1493,12 +1734,12 @@ body:has(dialog.pf-viewer[open]) {
   align-items: center;
   gap: 5px;
   margin-top: 4px;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .bk .my-pro-next {
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--accent-mark);
   padding: 2px 0 2px 14px;
 }
 
@@ -1507,22 +1748,21 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .my-pro-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-faint);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .bk .my-pro-manage {
-  font-size: 0.9rem;
-  color: var(--ink);
+  font-size: 0.9375rem;
 }
 
 .bk .my-pro-last {
   margin: 0;
 }
 
-.bk .my-pro-actions {
+.bk .my-pro-actions,
+.bk .my-a2hs-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1531,7 +1771,6 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .my-pro-actions .button {
   text-decoration: none;
-  text-align: center;
 }
 
 .bk .my-a2hs-steps {
@@ -1546,13 +1785,6 @@ body:has(dialog.pf-viewer[open]) {
   vertical-align: -2px;
 }
 
-.bk .my-a2hs-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 20px;
-}
-
 .bk .bk-mypros-note {
   margin-top: 16px;
 }
@@ -1560,8 +1792,8 @@ body:has(dialog.pf-viewer[open]) {
 /* My Pros: deposit due, standing visits, waitlists (ProCard). */
 .bk .my-pro-due {
   padding: 12px 14px;
-  border: 1px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-left: 2px solid var(--red);
+  background: var(--tint);
 }
 
 .bk .my-pro-due p,
@@ -1584,8 +1816,9 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .my-pro-standing li {
   padding: 4px 10px;
-  border: 1px solid var(--hair, rgba(0, 0, 0, 0.12));
-  font-size: 0.85rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-size: 0.875rem;
 }
 
 .bk .my-pro-standing p {
@@ -1593,31 +1826,32 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .my-pro-wait {
-  border-left: 2px solid var(--ink-faint);
+  border-left: 2px solid var(--rule-strong);
   padding: 2px 0 2px 14px;
 }
 
-/* ---------- Client sign-in and home (/client) ---------- */
+/* ---------- Your visits: client sign-in and home (/client) ---------- */
 .bk .cl-main {
-  max-width: 560px;
+  max-width: 580px;
   margin: 0 auto;
 }
 
 .bk .cl-head {
-  margin: 8px 0 22px;
+  margin: 36px 0 26px;
 }
 
 .bk .cl-title {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(2.2rem, 8vw, 3rem);
-  line-height: 1.05;
-  margin: 6px 0 10px;
+  font-size: clamp(2.25rem, 8vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 6px 0 12px;
 }
 
 .bk .cl-signin .card,
-.bk .cl-home .card {
-  margin-bottom: 18px;
+.bk .cl-home .card,
+.bk .cl-main .card {
+  margin-bottom: 0;
+  padding: 22px 0 34px;
 }
 
 .bk .cl-code-input {
@@ -1634,17 +1868,30 @@ body:has(dialog.pf-viewer[open]) {
   float: right;
 }
 
-.bk .cl-regular {
-  border-top: 2px solid var(--accent);
+/* Regulars: the charcoal panel, with a brass hairline. */
+.bk .cl-main .card.cl-regular.is-regular {
+  padding: 28px 26px 30px;
+  margin: 0 0 28px;
+  background: var(--charcoal);
+  color: var(--stone);
 }
 
-.bk .cl-regular.is-regular {
-  background: var(--ink);
-  color: var(--paper);
+.bk .cl-main .card.cl-regular.is-regular::before {
+  left: 26px;
+  right: auto;
+  width: 56px;
+  top: 0;
+  height: 2px;
+  background: var(--brass);
 }
 
-.bk .cl-regular.is-regular .cl-perks {
-  color: rgba(236, 235, 230, 0.85);
+.bk .cl-regular.is-regular .cl-perks,
+.bk .cl-regular.is-regular .muted {
+  color: #cfc8bc;
+}
+
+.bk .cl-regular.is-regular a {
+  color: var(--stone);
 }
 
 .bk .cl-badge {
@@ -1653,12 +1900,11 @@ body:has(dialog.pf-viewer[open]) {
   gap: 8px;
   margin: 0 0 10px;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.45rem;
-  color: var(--accent);
+  font-size: 1.5rem;
+  color: inherit;
 }
 
 .bk .cl-badge.is-quiet {
-  color: var(--ink);
   font-size: 1.25rem;
 }
 
@@ -1669,9 +1915,8 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .cl-progress {
-  height: 4px;
-  background: var(--hair);
-  border-radius: 2px;
+  height: 2px;
+  background: var(--rule);
   margin: 0 0 12px;
   overflow: hidden;
 }
@@ -1679,29 +1924,33 @@ body:has(dialog.pf-viewer[open]) {
 .bk .cl-progress span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-mark);
+  transform-origin: left center;
 }
 
 .bk .cl-stars {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   margin: 12px 0;
 }
 
 .bk .cl-star {
-  font-size: 2rem;
-  line-height: 1;
-  background: none;
-  border: 0;
-  padding: 4px;
-  color: var(--hair);
-  cursor: pointer;
   min-width: 44px;
   min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  /* Unlit stars still read as buttons (3:1 on the stone). */
+  color: #857f75;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .bk .cl-star.on {
-  color: var(--accent);
+  color: #7a5f33;
 }
 
 .bk .cl-visit-extra {
@@ -1729,7 +1978,6 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .cl-look-photo {
   width: 100%;
-  border-radius: 10px;
   margin: 8px 0 12px;
   aspect-ratio: 4 / 5;
   object-fit: cover;
@@ -1739,8 +1987,10 @@ body:has(dialog.pf-viewer[open]) {
   white-space: pre-line;
   margin: 0;
   padding: 12px 14px;
-  border-left: 2px solid var(--accent);
-  background: rgba(176, 123, 128, 0.08);
+  border-left: 2px solid var(--brass);
+  background: var(--tint);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
 }
 
 .bk .cl-bday {
@@ -1752,177 +2002,32 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .cl-bday select {
   flex: 1 1 120px;
+  width: auto;
 }
 
 .bk .cl-foot {
   text-align: center;
-  margin: 24px 0 8px;
+  margin: 28px 0 8px;
 }
 
-.bk .cl-bday select {
-  flex: 1 1 120px;
-  min-height: 44px;
-  padding: 8px 12px;
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--hair);
-  border-radius: 6px;
-  font: inherit;
-}
-
-/* ==========================================================================
-   "Atelier" for booking pages, client sign-in and the client home: printed
-   rather than app-like. A flat black name plate framed with a fine gold
-   line, a service list like a salon price list, squared date tiles and
-   times, and the client home as numbered sections (No. 01, 02...) divided
-   by rules. No glows, floating shadows or pills. Layered over the rules above.
-   ========================================================================== */
-.bk {
-  --r: 2px;
-}
-
-/* The name plate: black card stock with a gold frame. */
-.bk-plate:not(.bk-plate-photo) {
-  background: #3c1018;
-  outline: 1px solid rgba(176, 123, 128, 0.5);
-  outline-offset: -10px;
-}
-
-/* Services: a price list. Dotted leader between name and price, the chosen
-   one set in black. */
-.bk .choice-list {
-  gap: 0;
-}
-
-.bk .choice {
-  padding: 18px 16px;
-  border: 0;
-  border-bottom: 1px solid rgba(27, 23, 24, 0.14);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.bk .choice:hover {
-  background: rgba(110, 36, 49, 0.08);
-}
-
-.bk .choice.selected {
-  padding-left: 16px;
-  background: #3c1018;
-  box-shadow: inset 3px 0 0 #e7d3cf;
-}
-
-.bk .choice.selected .service-name,
-.bk .choice.selected .choice-price {
-  color: #f3f1ec;
-}
-
-.bk .choice.selected .choice-meta {
-  color: rgba(236, 235, 230, 0.7);
-}
-
-/* Dates: squared tiles. */
-.bk .date-grid {
-  gap: 8px;
-}
-
-.bk .date-choice {
-  min-width: 64px;
-  padding: 10px 8px 12px;
-  border: 1px solid rgba(27, 23, 24, 0.18);
-  border-radius: var(--r);
-  background: transparent;
-  box-shadow: none;
-}
-
-.bk .date-choice.selected,
-.bk .date-choice.selected:hover {
-  background: #3c1018;
-  border-color: #1b1718;
-  color: #f3f1ec;
-}
-
-.bk .date-choice.selected .date-day,
-.bk .date-choice.selected .date-weekday,
-.bk .date-choice.selected .date-month {
-  color: #f3f1ec;
-}
-
-/* Times, buttons, inputs, chips: squared. */
-.bk .time-choice,
-.bk .button,
-.bk .button.small,
-.bk .chip,
-.bk .message,
-.bk input[type="text"],
-.bk input[type="email"],
-.bk input[type="tel"],
-.bk input:not([type]),
-.bk textarea,
-.bk select {
-  border-radius: var(--r);
-}
-
-.bk .button:not(.secondary):hover:not(:disabled) {
-  box-shadow: inset 0 -2px 0 #e7d3cf;
-}
-
-/* The client sign-in and home: numbered sections divided by rules. */
-.bk .cl-main {
-  counter-reset: cl-section;
-}
-
-.bk .cl-main .card {
-  border: 0;
-  border-top: 1px solid #1b1718;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 20px 0 30px;
-  margin-bottom: 0;
-}
-
-.bk .cl-main .card > h2:first-child::before {
-  counter-increment: cl-section;
-  content: "No. " counter(cl-section, decimal-leading-zero);
-  display: block;
-  margin-bottom: 8px;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #6e2431;
-}
-
-.bk .cl-main .card.cl-regular {
-  border-top: 1px solid #1b1718;
-}
-
-/* Regulars: black card stock with the same gold frame as the plate. */
-.bk .cl-main .card.cl-regular.is-regular {
-  padding: 30px 28px;
-  margin: 0 0 26px;
-  background: #3c1018;
-  border: 0;
-  border-radius: var(--r);
-  outline: 1px solid rgba(176, 123, 128, 0.5);
-  outline-offset: -8px;
-}
-
-/* The demo salon's booking page note (lib/demo.js) */
+/* The demo salon's booking page note (lib/demo.js). */
 .bk .bk-demo-note {
   margin: 0 0 22px;
-  border-left: 3px solid #6e2431;
 }
 
 /* ---------- Manage my appointment (/v/<code>) ---------- */
+.bk .mv {
+  padding-top: 36px;
+}
+
+.bk .card.mv-details {
+  padding-top: 0;
+}
+
 .bk .mv-when {
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.35rem;
-  line-height: 1.35;
+  font-size: 1.5rem;
+  line-height: 1.3;
   margin: 0 0 22px;
 }
 
@@ -1933,17 +2038,16 @@ body:has(dialog.pf-viewer[open]) {
 .bk .mv-details dl > div {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(27, 23, 24, 0.12);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .bk .mv-details dt {
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6e6764;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .bk .mv-details dd {
@@ -1959,18 +2063,18 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .mv-grid .button {
+  width: 100%;
+  min-width: 0;
   min-height: 48px;
-  justify-content: center;
-  text-align: center;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
 }
 
 .bk .mv-label {
   margin: 0 0 8px;
-  font-size: 0.66rem;
+  font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6e2431;
+  color: var(--ink);
 }
 
 .bk .mv-late {
@@ -1983,7 +2087,6 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .mv-late-buttons .chip {
-  min-height: 44px;
   flex: 1;
 }
 
@@ -1991,58 +2094,12 @@ body:has(dialog.pf-viewer[open]) {
   margin-top: 8px;
 }
 
-/* ---------- Signature pad and guardian fields (waivers) ---------- */
-.bk .sig {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 6px 0;
-}
-
-.bk .sig-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6e6764;
-}
-
-.bk .sig-canvas {
-  width: 100%;
-  height: 150px;
-  touch-action: none;
-  background: #fbfaf8;
-  border: 1px solid #1b1718;
-  border-radius: 2px;
-  cursor: crosshair;
-}
-
-.bk .sig-hint {
-  margin: 0;
-  font-size: 0.8rem;
-  color: #6e6764;
-}
-
-.bk .intake-guardian {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 14px;
-  border-left: 3px solid #6e2431;
-  background: rgba(110, 36, 49, 0.08);
-}
-
 /* ---------- Photos at booking and requests ---------- */
 .bk .photos-pick-label {
   margin: 0;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6e6764;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .bk .photos-pick-row {
@@ -2062,19 +2119,19 @@ body:has(dialog.pf-viewer[open]) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border: 1px solid rgba(27, 23, 24, 0.2);
+  border: 1px solid var(--rule);
 }
 
 .bk .photos-pick-thumb button {
   position: absolute;
   top: -8px;
   right: -8px;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 0;
-  background: #3c1018;
-  color: #f3f1ec;
+  background: var(--charcoal);
+  color: var(--stone);
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
@@ -2086,11 +2143,11 @@ body:has(dialog.pf-viewer[open]) {
   justify-content: center;
   width: 84px;
   height: 84px;
-  border: 1px dashed #1b1718;
-  font-size: 0.8rem;
+  border: 1px dashed var(--muted);
+  border-radius: 2px;
+  font-size: 0.875rem;
+  font-weight: 400;
   cursor: pointer;
-  text-transform: none;
-  letter-spacing: normal;
 }
 
 .bk .photos-pick-add input {
@@ -2107,7 +2164,6 @@ body:has(dialog.pf-viewer[open]) {
   width: 100%;
   max-width: 420px;
   margin: 14px 0;
-  border: 1px solid var(--hair);
 }
 
 .bk .lk-actions {
@@ -2124,7 +2180,7 @@ body:has(dialog.pf-viewer[open]) {
 .bk .cl-look-share {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid var(--hair);
+  border-top: 1px solid var(--rule);
 }
 
 .bk .cl-look-share .row {
@@ -2133,10 +2189,10 @@ body:has(dialog.pf-viewer[open]) {
   gap: 8px;
 }
 
-/* Gift cards (/book/<slug>/gift) */
+/* ---------- Gift cards (/book/<slug>/gift) ---------- */
 .bk .gc-form {
   display: grid;
-  gap: 14px;
+  gap: 18px;
 }
 
 .bk .gc-form fieldset {
@@ -2149,14 +2205,18 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .gc-form label:not(.pp-chip) {
   display: grid;
-  gap: 4px;
-  font-size: 0.9rem;
+  gap: 6px;
 }
 
 .bk .pp-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+}
+
+.bk .pp-chip {
+  position: relative;
+  display: inline-flex;
 }
 
 .bk .pp-chip input {
@@ -2166,63 +2226,99 @@ body:has(dialog.pf-viewer[open]) {
 }
 
 .bk .pp-chip span {
-  display: inline-block;
-  padding: 10px 14px;
-  border: 1px solid var(--hair);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
   cursor: pointer;
 }
 
+.bk .pp-chip:hover span {
+  background: var(--tint);
+}
+
 .bk .pp-chip input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--on-accent);
 }
 
 .bk .pp-chip input:focus-visible + span {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .bk .bk-gift-link {
   margin: 18px 0 0;
-  text-align: center;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 
-/* "Share" at the top right of the masthead (ShareThisPage.js). */
-.bk-masthead-quiet {
-  position: relative;
-  padding-right: 104px;
-}
-
+/* ---------- "Share" at the top right of the masthead (ShareThisPage.js) ---------- */
 .bk-share {
   position: absolute;
-  top: 24px;
+  top: 22px;
   right: 0;
 }
 
 .bk .bk-share-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--line, #d8ccb4);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--ink, #1b1718);
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
 }
 
 .bk .bk-share-btn:hover {
-  border-color: var(--accent, #6e2431);
+  background: var(--tint);
+  border-color: var(--muted);
 }
 
-.bk .bk-share-btn:focus-visible {
-  outline: 2px solid var(--accent, #6e2431);
-  outline-offset: 2px;
+/* The share menu on these pages (components/share/share-menu.css). */
+.bk .sm-menu {
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--field);
+  box-shadow: 0 1px 0 var(--rule), 0 12px 28px -18px rgba(22, 21, 20, 0.35);
+  color: var(--ink);
+}
+
+.bk .sm-head {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.bk .sm-item {
+  border-radius: 2px;
+}
+
+.bk .sm-item:hover,
+.bk .sm-item:focus-visible {
+  background: var(--tint);
+}
+
+.bk .sm-glyph {
+  color: var(--ink);
 }
 
 /* A paused booking page (Admin > Pros > Pause). */
@@ -2235,20 +2331,7 @@ body:has(dialog.pf-viewer[open]) {
   margin: 10px 0 12px;
 }
 
-/* A service's description, under its name and length (0077 SQL). */
-.bk .choice-desc {
-  grid-column: 1 / -1;
-  margin-top: 2px;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: #5f574c;
-}
-
-.bk .choice.selected .choice-desc {
-  color: rgba(236, 235, 230, 0.78);
-}
-
-/* A payment link's page (/pay/<token>, 0080 SQL). */
+/* ---------- A payment link's page, booking look (/pay/<token>, 0080 SQL) ---------- */
 .bk .pl-card {
   max-width: 30rem;
   padding-block: 32px 48px;
@@ -2258,17 +2341,16 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .pl-amount {
   margin: 12px 0 4px;
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
-  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.75rem, 11vw, 3.75rem);
   line-height: 1;
   color: var(--ink);
-  /* Cormorant's default old-style figures make "$1.00" read as "$I.OO". */
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .bk .pl-for {
   margin: 8px 0 6px;
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -2277,7 +2359,6 @@ body:has(dialog.pf-viewer[open]) {
   width: 100%;
   margin-top: 20px;
   min-height: 52px;
-  font-size: 1rem;
 }
 
 .bk .pl-secure {
@@ -2288,51 +2369,74 @@ body:has(dialog.pf-viewer[open]) {
   margin-top: 20px;
 }
 
-/* Contact section at the bottom of the booking page (ContactSection.js). */
+/* ---------- Contact, at the foot of the booking page (ContactSection.js) ---------- */
 .bk .bk-contact {
-  margin: 36px 0 8px;
-  padding-top: 22px;
-  border-top: 1px solid var(--rule, rgba(42, 10, 16, 0.12));
+  position: relative;
+  margin: 40px 0 8px;
+  padding-top: 24px;
 }
+
+.bk .bk-contact::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
 .bk .bk-contact h2 {
-  margin: 0 0 12px;
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 500;
-  font-size: 26px;
+  margin: 0 0 14px;
 }
+
 .bk .bk-contact h3 {
-  margin: 18px 0 6px;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
+  margin: 20px 0 6px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
 }
+
 .bk .bk-contact-links {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 22px;
 }
+
 .bk .bk-contact-links a,
 .bk .bk-contact-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid rgba(42, 10, 16, 0.22);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
   font: inherit;
-  font-size: 14px;
-  text-decoration: none;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-mark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
+
 .bk .bk-contact-btn {
-  margin-top: 12px;
+  margin-top: 6px;
 }
+
 .bk .bk-contact-details {
   list-style: none;
   margin: 12px 0 0;
@@ -2341,22 +2445,342 @@ body:has(dialog.pf-viewer[open]) {
   gap: 6px;
   overflow-wrap: anywhere;
 }
+
 .bk .bk-contact-details span {
   display: inline-block;
-  min-width: 56px;
-  color: var(--text-soft, #635c59);
-  font-size: 13px;
+  min-width: 64px;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
+
 .bk .bk-contact-where p {
   margin: 0 0 10px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
   overflow-wrap: anywhere;
 }
+
 .bk .bk-map {
   display: block;
   width: 100%;
   height: 220px;
-  border: 0;
-  border-radius: 10px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
   margin-bottom: 8px;
-  background: #e6e3dd;
+  background: var(--tint);
+}
+
+/* ---------- First-visit tips and their "?" (components/guide) ---------- */
+.bk .gd-help.gd-help {
+  border-color: var(--rule-strong);
+  color: var(--muted);
+  opacity: 1;
+}
+
+.bk .gd-help.gd-help:hover,
+.bk .gd-help.gd-help:focus-visible {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--stone);
+}
+
+.bk .bk-h2-help {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+body:has(.bk) .gd-card {
+  background: var(--charcoal, #2b2a28);
+  color: #ede8e0;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 18px 40px -20px rgba(22, 21, 20, 0.6);
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+body:has(.bk) .gd-card::before {
+  background: #9c7a45;
+}
+
+body:has(.bk) .gd-spot {
+  border-radius: 2px;
+  border-color: #ede8e0;
+  box-shadow: 0 0 0 4px rgba(237, 232, 224, 0.25);
+}
+
+body:has(.bk) .gd-layer .gd-count {
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #cfc8bc;
+}
+
+body:has(.bk) .gd-layer .gd-title {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  color: #ede8e0;
+}
+
+body:has(.bk) .gd-layer .gd-text {
+  color: #d8d1c5;
+}
+
+body:has(.bk) .gd-layer .gd-dots span.active {
+  background: #9c7a45;
+}
+
+body:has(.bk) .gd-layer .gd-actions button {
+  border-radius: 2px;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body:has(.bk) .gd-layer .gd-skip {
+  color: #cfc8bc;
+}
+
+body:has(.bk) .gd-layer .gd-next {
+  background: #ede8e0;
+  border-color: #ede8e0;
+  color: #161514;
+}
+
+/* =========================================================================
+   Motion. Light and human, transform and opacity only, and none at all
+   with Reduce Motion. The cover photo settles in; the bar's rule and each
+   section's rule draw across; the booking steps slide in as they appear;
+   services, dates and times give under a finger, and the chosen one fills;
+   "You're booked." has one calm moment.
+   ========================================================================= */
+@keyframes bk-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes bk-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+@keyframes bk-step {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+}
+
+@keyframes bk-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes bk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bk-bar::after {
+    animation: bk-draw 1s var(--ease) backwards;
+  }
+
+  /* The photo is clipped by its frame while it settles. */
+  .bk-plate-photo {
+    overflow: hidden;
+  }
+
+  .bk-plate-img {
+    animation: bk-settle 1.4s var(--ease) backwards;
+  }
+
+  .bk-plate-name {
+    animation: bk-rise 0.9s var(--ease) 0.25s backwards;
+  }
+
+  .bk-plate::after {
+    animation: bk-draw 1s var(--ease) 0.5s backwards;
+  }
+
+  .bk-masthead,
+  .bk-logo {
+    animation: bk-rise 0.8s var(--ease) 0.1s backwards;
+  }
+
+  /* Each step slides in as it appears (the times after a service, your
+     details after a time), and its rule draws across. */
+  .bk .card {
+    animation: bk-step 0.55s var(--ease) backwards;
+  }
+
+  .bk .card::before,
+  .bk .bk-contact::before {
+    animation: bk-draw 0.9s var(--ease) 0.08s backwards;
+  }
+
+  .bk-flow > .card:nth-child(2),
+  .bk-main > div > .card:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  .bk-flow > .card:nth-child(3),
+  .bk-main > div > .card:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+
+  .bk-flow > .card:nth-child(n + 4),
+  .bk-main > div > .card:nth-child(n + 4) {
+    animation-delay: 0.18s;
+  }
+
+  /* Where the browser can, rules further down draw as they scroll in. */
+  @supports (animation-timeline: view()) {
+    .bk .card::before,
+    .bk .bk-contact::before {
+      animation: bk-draw linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+
+  /* Press and pick. */
+  .bk .choice,
+  .bk .date-choice,
+  .bk .time-choice,
+  .bk .chip,
+  .bk .button,
+  .bk .pp-chip span,
+  .bk .pf-strip img {
+    transition: transform 0.18s var(--ease), opacity 0.18s ease;
+  }
+
+  .bk .choice:active {
+    transform: scale(0.985);
+  }
+
+  .bk .date-choice:active,
+  .bk .time-choice:active,
+  .bk .chip:active,
+  .bk .pp-chip:active span {
+    transform: scale(0.96);
+  }
+
+  .bk .button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .bk .choice::before {
+    transition: transform 0.45s var(--ease);
+  }
+
+  .bk .choice::after {
+    transition: transform 0.35s var(--ease) 0.08s;
+  }
+
+  .bk .date-choice::before,
+  .bk .time-choice::before {
+    transition: transform 0.32s var(--ease);
+  }
+
+  .bk .pf-strip button:hover img {
+    transform: scale(1.03);
+  }
+
+  /* The one calm moment. */
+  .bk .confirmation {
+    animation: bk-fade 0.6s ease backwards;
+  }
+
+  .bk .confirmation h2 {
+    animation: bk-rise 1s var(--ease) 0.1s backwards;
+  }
+
+  .bk .confirmation h2::after {
+    animation: bk-draw 1.4s var(--ease) 0.5s backwards;
+  }
+
+  .bk .confirmation > :not(h2) {
+    animation: bk-rise 0.9s var(--ease) 0.75s backwards;
+  }
+
+  .bk .cl-progress span {
+    animation: bk-draw 1.2s var(--ease) 0.3s backwards;
+  }
+}
+
+/* ---------- Print: the words, plainly ---------- */
+@media print {
+  html:has(.bk),
+  body:has(.bk),
+  .bk {
+    background: #fff;
+  }
+
+  .bk *,
+  .bk *::before,
+  .bk *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bk-share,
+  .bk-bar-links,
+  .bk .pf-strip,
+  .bk .bk-map,
+  .bk .gd-help {
+    display: none !important;
+  }
+
+  .bk-visual {
+    position: static;
+  }
+
+  .bk-plate:not(.bk-plate-photo) {
+    aspect-ratio: auto;
+    min-height: 0;
+    background: none;
+    color: var(--ink);
+  }
+
+  .bk-plate-img {
+    max-height: 200px;
+    width: auto;
+  }
+
+  .bk .button {
+    background: none;
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: none;
+  }
+}
+
+/* ---------- "Text me about this booking" (TextConsent.js) ---------- */
+.bk .bk-text-consent {
+  margin: 4px 0 16px;
+}
+
+.bk .bk-text-consent .check-row {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.bk .bk-text-consent-fine {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.bk .bk-text-consent-note {
+  margin: 6px 0 0 32px;
+  font-size: 0.8125rem;
 }

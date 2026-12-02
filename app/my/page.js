@@ -74,7 +74,7 @@ export default async function MyProsPage() {
         <p className="bk-kicker">Every pro, one place</p>
         <h1>My Pros</h1>
         <p className="muted small-text">
-          Signed in as {who} · <SignOut label="Not you?" />
+          Signed in as {who}. <SignOut label="Not you?" />
         </p>
       </header>
 

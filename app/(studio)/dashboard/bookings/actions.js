@@ -70,7 +70,7 @@ export async function refundBookingDeposit(prevState, formData) {
   if (booking.deposit_status !== "paid") return { error: "This deposit isn't paid, or it has already been refunded." };
 
   const result = await refundDeposit(booking.id, user.id);
-  if (result.error) return { error: result.error };
+  if (result.error) return { error: result.error, stripeDashboard: Boolean(result.stripeDashboard) };
 
   await emailDepositRefunded({ ...booking, business_name: booking.stylist?.business_name || "" });
 

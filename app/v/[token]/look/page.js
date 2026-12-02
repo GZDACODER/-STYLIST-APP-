@@ -37,7 +37,7 @@ export default async function LookPage({ params }) {
     <section className="card">
       <h1>Can {name} share your look?</h1>
       <p className="muted small-text">
-        {b.service_name} · {formatDate(b.booking_date)}
+        {b.service_name}, {formatDate(b.booking_date)}
       </p>
       {data?.signedUrl && (
         // eslint-disable-next-line @next/next/no-img-element

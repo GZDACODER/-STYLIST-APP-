@@ -159,7 +159,7 @@ export default function ClaimOffer({ offer, token, bookingLink, paymentCancelled
         {error && <p className="message error">{error}</p>}
       </form>
       <div className="row-links">
-        <Link href={manageLink}>Other times · Leave the waitlist</Link>
+        <Link href={manageLink}>Other times, or leave the waitlist</Link>
       </div>
     </section>
   );

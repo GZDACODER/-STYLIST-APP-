@@ -9,7 +9,7 @@ import { DEMO_LOCKED, isDemo } from "@/lib/demo";
 import { blockedInHelpMode } from "@/lib/helpModeServer";
 import { checkInvite, checkShopName, MAX_EXTRA_CHAIRS, newInviteToken } from "@/lib/shops";
 import { endChair, joinShop, shopRoles } from "@/lib/shopsServer";
-import { emailButton, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailButton, emailConfigured, emailLayout, emailNote, escapeHtml, sendEmails } from "@/lib/notify";
 import { publicSiteUrl } from "@/lib/siteUrl";
 
 async function me() {
@@ -81,7 +81,7 @@ export async function addChair(prev, formData) {
           `<p>${hi}</p>`,
           `<p>${escapeHtml(shop)} added you as a chair on Clientele. You get your own booking page, calendar and clients, and card payments go straight to your own Stripe account. The shop pays for your plan.</p>`,
           `<p>${emailButton(link, "Join the shop")}</p>`,
-          `<p style="color:#6b665c;font-size:13px;">New to Clientele? Sign up with this email (${escapeHtml(checked.email)}), then open the link again.</p>`,
+          emailNote(`New to Clientele? Sign up with this email (${escapeHtml(checked.email)}), then open the link again.`),
         ]),
         text: `${shop} added you as a chair on Clientele: your own booking page, calendar and payouts, and the shop pays for your plan. Join: ${link}\nNew to Clientele? Sign up with this email, then open the link again.`,
       },

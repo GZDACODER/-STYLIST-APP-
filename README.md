@@ -203,7 +203,7 @@ branches get a private Preview copy.
 
 Follow **[SUPABASE_SETUP.md](./SUPABASE_SETUP.md)** steps 1–3, then
 **[BOOKING_SETUP.md](./BOOKING_SETUP.md)**, **[DEPOSITS_SETUP.md](./DEPOSITS_SETUP.md)**
-**[PHONE_SETUP.md](./PHONE_SETUP.md)** (text message codes with Twilio; switched off for now)
+**[TEXTS_SETUP.md](./TEXTS_SETUP.md)** (text messages to clients and text sign-in codes, with Twilio; off until you add it)
 **[WAITLIST_SETUP.md](./WAITLIST_SETUP.md)** (waitlist emails)
 and **[REGULARS_ONLY_SETUP.md](./REGULARS_ONLY_SETUP.md)** (Regulars only and invites). Run every file in `supabase/migrations/`
 in number order. Keep the

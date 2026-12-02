@@ -1,18 +1,15 @@
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "./book.css";
 
-// The public booking pages have their own editorial look: warm black ink on
-// off-white paper, thin rules instead of boxes, Cormorant Garamond headings,
-// Inter text (from the main layout), and champagne gold used sparingly.
-const display = displayFont;
-
-export const viewport = { themeColor: "#ECEBE6" };
+// The Stone look, like the homepage and dashboard: Schibsted Grotesk and
+// Newsreader (lib/stoneFonts.js) on warm stone.
+export const viewport = { themeColor: "#EDE8E0" };
 
 export default function BookLayout({ children }) {
   return (
-    <div className={`bk ${display.variable}`}>
+    <div className={`bk ${stoneFonts}`}>
       {/* The top bar (the stylist's name and links) and <main> come from
           [slug]/layout.js, which knows whose page this is. */}
       {children}

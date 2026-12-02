@@ -108,7 +108,8 @@ export default function VerifyClient({ onVerified, textCodes = false }) {
         )}
         {isPhone && (
           <p className="muted small-text">
-            We&apos;ll text you a 6-digit code. Message and data rates may apply.
+            We&apos;ll text a one-time 6-digit code to this number. It doesn&apos;t sign you up for any other
+            texts. Msg &amp; data rates may apply.
           </p>
         )}
         <button type="submit" className="button" disabled={pending}>

@@ -42,7 +42,7 @@ export default function Reviews({ reviews, handle, limit = 5, name }) {
                   {stars(r.rating)}
                 </span>
                 <span className="muted small-text">
-                  {r.name} · {r.service} · {day(r.date)}
+                  {r.name}, {r.service}, {day(r.date)}
                 </span>
               </p>
               <p className="pp-review-text">{r.comment}</p>

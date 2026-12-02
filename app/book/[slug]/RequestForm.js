@@ -7,10 +7,13 @@
 import { useState, useTransition } from "react";
 import PhotoPicker from "@/components/PhotoPicker";
 import { sendRequest } from "../actions";
+import TextConsent from "./TextConsent";
 
 export default function RequestForm({ slug, service, businessName, photosOn = true }) {
   const [f, setF] = useState({ name: "", email: "", phone: "", idea: "", placement: "", size: "", availability: "" });
   const [photos, setPhotos] = useState([]);
+  // "Text me about this request": never ticked for them.
+  const [textConsent, setTextConsent] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState(null);
   const [pending, start] = useTransition();
@@ -31,7 +34,7 @@ export default function RequestForm({ slug, service, businessName, photosOn = tr
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await sendRequest({ slug, serviceId: service.id, ...f, photos });
+          const r = await sendRequest({ slug, serviceId: service.id, ...f, photos, textConsent: textConsent && Boolean(f.phone.trim()) });
           if (r.error) setError(r.error);
           else setDone(true);
         });
@@ -69,8 +72,11 @@ export default function RequestForm({ slug, service, businessName, photosOn = tr
       </label>
       <label>
         Mobile number (optional)
-        <input type="tel" autoComplete="tel" maxLength={40} value={f.phone} onChange={set("phone")} />
+        <input type="tel" autoComplete="tel" inputMode="tel" maxLength={40} value={f.phone} onChange={set("phone")} />
       </label>
+      {f.phone.trim() && (
+        <TextConsent kind="request" checked={textConsent} onChange={setTextConsent} businessName={businessName} />
+      )}
       <button type="submit" className="button" disabled={pending}>
         {pending ? "Sending..." : "Send request"}
       </button>

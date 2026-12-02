@@ -85,6 +85,10 @@ export default function PrivacyPage() {
           notices and waitlist offers to clients; and to businesses, their welcome email, trial
           and billing notices, the end-of-day wrap-up and the Monday summary.
         </li>
+        <li>
+          To send text messages to clients who ask for them (see section 6). Texts are never
+          used for marketing.
+        </li>
         <li>To take payments for plans, and to pass client deposits to the business&apos;s Stripe account.</li>
         <li>
           If a business uses the Assistant in its dashboard: to answer its questions about its own
@@ -110,8 +114,8 @@ export default function PrivacyPage() {
           clients never use it.
         </li>
         <li>
-          <strong>Twilio</strong>: would send text messages, if texts are turned on. They&apos;re
-          currently off.
+          <strong>Twilio</strong>: sends text messages (and text sign-in codes) to clients who
+          ask for them. Twilio receives the mobile number and the message, only to deliver it.
         </li>
       </ul>
       <p>
@@ -120,7 +124,55 @@ export default function PrivacyPage() {
         as part of a sale or merger of {BRAND_NAME} (the same protections would continue).
       </p>
 
-      <h2>6. Cookies</h2>
+      <h2 id="texts">6. Text messages (SMS)</h2>
+      <p>
+        Clients can choose to get text messages about their appointments. It&apos;s always
+        optional: on the booking page, the box that says &quot;Text me about this booking&quot;
+        (or &quot;Text me about this waitlist&quot;, or &quot;Text me about this request&quot;) is
+        never ticked for you, and you can book without it. Texts come from {BRAND_NAME}&apos;s
+        number on behalf of the business you booked with.
+      </p>
+      <ul>
+        <li>
+          <strong>What we text:</strong> a booking confirmation, a reminder about 24 hours before
+          your appointment, a note if your appointment is moved or cancelled, waitlist offers
+          when a time you asked for opens up, and a link to book when a request you sent is
+          approved. If you confirm your phone number with a code, we text you that one-time code.
+          We don&apos;t send marketing or promotional texts.
+        </li>
+        <li>
+          <strong>How often:</strong> message frequency varies with your bookings, usually one
+          to three texts per appointment.
+        </li>
+        <li>
+          <strong>Cost:</strong> {BRAND_NAME} doesn&apos;t charge for texts, but message and data
+          rates from your mobile carrier may apply.
+        </li>
+        <li>
+          <strong>Stopping texts:</strong> reply <strong>STOP</strong> to any text to stop them at
+          once. We&apos;ll keep emailing you about your bookings. To get texts again, reply{" "}
+          <strong>START</strong> and tick the &quot;Text me&quot; box again the next time you book.
+        </li>
+        <li>
+          <strong>Help:</strong> reply <strong>HELP</strong> to any text, or email{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </li>
+        <li>
+          <strong>Your number stays private:</strong> we don&apos;t sell, rent or share mobile
+          numbers or text consent with third parties or affiliates for their marketing. The only
+          company that receives your number for texts is Twilio, which delivers them for us. The
+          business you booked with can see the number you gave them.
+        </li>
+        <li>
+          We keep a record of when you agreed to texts and when you opted out, so we can respect
+          your choice.
+        </li>
+        <li>
+          Mobile carriers aren&apos;t liable for delayed or undelivered messages.
+        </li>
+      </ul>
+
+      <h2>7. Cookies</h2>
       <p>
         We only use the cookies needed to keep you logged in and to remember that a client has
         confirmed their email on a booking page. There are no advertising, analytics or tracking
@@ -133,7 +185,7 @@ export default function PrivacyPage() {
         conversations on its servers.
       </p>
 
-      <h2>7. How long we keep it</h2>
+      <h2>8. How long we keep it</h2>
       <ul>
         <li>Business accounts: while the account is open, and deleted when you ask us to close it.</li>
         <li>
@@ -146,7 +198,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>8. Your choices and rights</h2>
+      <h2>9. Your choices and rights</h2>
       <ul>
         <li>Businesses can see, change, export and delete their clients from the dashboard.</li>
         <li>
@@ -158,13 +210,14 @@ export default function PrivacyPage() {
           Clients can cancel a visit from the link in their email, and leave a waitlist at any
           time from the waitlist email.
         </li>
+        <li>Clients can stop text messages at any time by replying STOP (see section 6).</li>
         <li>
           Depending on where you live (for example California), you may have extra rights under
           local law. We&apos;ll honour them; just email us.
         </li>
       </ul>
 
-      <h2>9. Security</h2>
+      <h2>10. Security</h2>
       <p>
         Information is sent over encrypted connections, stored with our providers above, and
         protected so that each business can only see its own clients. No system is perfectly
@@ -172,27 +225,27 @@ export default function PrivacyPage() {
         anything wrong.
       </p>
 
-      <h2>10. Children</h2>
+      <h2>11. Children</h2>
       <p>
         {BRAND_NAME} isn&apos;t meant for children under 13, and we don&apos;t knowingly collect
         their information. If a child&apos;s details have been added, contact us and we&apos;ll
         delete them.
       </p>
 
-      <h2>11. Where information is stored</h2>
+      <h2>12. Where information is stored</h2>
       <p>
         {BRAND_NAME} is run from the United States. Information may be stored and processed in
         the United States, or in other countries where the providers above operate, with the
         same protections.
       </p>
 
-      <h2>12. Changes</h2>
+      <h2>13. Changes</h2>
       <p>
         If we change this policy in an important way, we&apos;ll tell businesses by email before
         it takes effect, and update the date at the top of this page.
       </p>
 
-      <h2>13. Contact</h2>
+      <h2>14. Contact</h2>
       <p>
         Questions or requests about privacy? Email{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also our{" "}

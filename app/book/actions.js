@@ -16,7 +16,8 @@ import { emailClientCancelled, emailReschedule } from "@/lib/bookingEmails";
 import { headers } from "next/headers";
 import { DEMO_BOOKING_OFF, isDemoSlug } from "@/lib/demo";
 import { finishWaiver, signatureBytes, uploadSignature } from "@/lib/waivers";
-import { emailButton, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailButton, emailCard, emailConfigured, emailLayout, escapeHtml, sendEmails, textsEnabled } from "@/lib/notify";
+import { setTextConsent } from "@/lib/textsServer";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -278,7 +279,9 @@ export async function submitIntake(slug, serviceId, answers, signedName, extra =
   return { success: true };
 }
 
-export async function book({ slug, serviceId, date, time, name, phone, email, invite, photos = [], requestToken = null }) {
+// textConsent: the client ticked "Text me about this booking" (never
+// ticked for them). Saved on the booking; texts go once Twilio is set up.
+export async function book({ slug, serviceId, date, time, name, phone, email, invite, photos = [], requestToken = null, textConsent = false }) {
   if (isDemoSlug(slug)) return { error: DEMO_BOOKING_OFF };
   // Services the pro approves first (step 56 SQL) can only be booked with
   // the link from an approved request, for that service.
@@ -337,6 +340,14 @@ export async function book({ slug, serviceId, date, time, name, phone, email, in
     console.error("Couldn't attach booking photos", e?.message);
   }
 
+  // They asked for texts about this booking. A problem here never stops it.
+  // The record names the number saved on the booking (the database may
+  // have swapped in the number they proved with a code).
+  if (textConsent === true) {
+    const { data: saved } = await admin.from("bookings").select("client_phone").eq("id", data.id).maybeSingle();
+    await setTextConsent("bookings", { id: data.id }, true, saved?.client_phone || phone, "booking", data.business_name);
+  }
+
   // This service needs a deposit: the time is held while they pay on Stripe.
   if (data.status === "pending_payment") {
     return depositCheckout(data.id, { invite: invite ? String(invite) : undefined });
@@ -345,7 +356,7 @@ export async function book({ slug, serviceId, date, time, name, phone, email, in
 }
 
 // ---------- Requests (approve before booking) ----------
-export async function sendRequest({ slug, serviceId, name, email, phone, idea, placement, size, availability, photos = [] }) {
+export async function sendRequest({ slug, serviceId, name, email, phone, idea, placement, size, availability, photos = [], textConsent = false }) {
   if (isDemoSlug(slug)) return { error: DEMO_BOOKING_OFF };
   const clean = (v, n) => String(v || "").trim().slice(0, n);
   const f = {
@@ -391,6 +402,8 @@ export async function sendRequest({ slug, serviceId, name, email, phone, idea, p
     .single();
   if (error) return { error: "Couldn't send your request. Please try again." };
   if (okPhotos.length) await admin.from("booking_photos").insert(okPhotos.map((path) => ({ stylist_id: sid, request_id: rq.id, path })));
+  // "Text me about this request" (kept as a record; step 0085 SQL).
+  if (textConsent === true && f.phone) await setTextConsent("booking_requests", { id: rq.id }, true, f.phone, "request", svc.stylist.business_name);
   await admin.from("client_activity").insert({ stylist_id: sid, client_name: f.name, action: "requested", detail: svc.name });
   await emailNewRequest({ stylistId: sid, businessName: svc.stylist.business_name, serviceName: svc.name, ...f }).catch(() => {});
   return { success: true };
@@ -408,9 +421,10 @@ async function emailNewRequest(r) {
       subject: `New request from ${r.name}: ${r.serviceName}`,
       html: emailLayout("New booking request", [
         `<p><strong>${escapeHtml(r.name)}</strong> sent a request for <strong>${escapeHtml(r.serviceName)}</strong>.</p>`,
-        `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(r.idea)}${
-          r.placement ? `\n\nPlacement: ${escapeHtml(r.placement)}` : ""
-        }${r.size ? `\nSize: ${escapeHtml(r.size)}` : ""}</p>`,
+        emailCard(
+          `${escapeHtml(r.idea)}${r.placement ? `\n\nPlacement: ${escapeHtml(r.placement)}` : ""}${r.size ? `\nSize: ${escapeHtml(r.size)}` : ""}`,
+          { preLine: true }
+        ),
         `<p>${emailButton(`${site}/dashboard/requests`, "Review the request")}</p>`,
       ]),
       text: `${r.name} sent a request for ${r.serviceName}.\n\n${r.idea}\n\nReview it: ${site}/dashboard/requests`,
@@ -430,9 +444,12 @@ async function emailNewRequest(r) {
 
 // ---------- Waitlist ----------
 
+// textOk: they ticked "Text me when a time opens up" (never ticked for
+// them). Until Twilio is set up, they still need an email to join.
 export async function joinWaitlist({ slug, serviceId, name, phone, email, days, times, textOk }) {
   if (isDemoSlug(slug)) return { error: DEMO_BOOKING_OFF };
   const supabase = await createBookingClient();
+  const wantsTexts = textOk === true;
   const { data, error } = await supabase.rpc("join_waitlist", {
     p_slug: String(slug),
     p_service_id: String(serviceId),
@@ -441,10 +458,29 @@ export async function joinWaitlist({ slug, serviceId, name, phone, email, days, 
     p_email: String(email || ""),
     p_days: (Array.isArray(days) ? days : []).map(Number).filter(Number.isInteger),
     p_times: (Array.isArray(times) ? times : []).map(String),
-    p_text_ok: Boolean(textOk),
+    p_text_ok: wantsTexts && textsEnabled(),
   });
   if (error) {
     return { error: WAITLIST_ERRORS[error.message] || "Something went wrong. Please try again." };
+  }
+  // Save (or clear) their text choice on this waitlist spot.
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const { data: st } = await createAdminClient().from("stylists").select("id, business_name").eq("slug", String(slug).toLowerCase()).maybeSingle();
+    if (user?.id && st?.id) {
+      await setTextConsent(
+        "waitlist_entries",
+        { stylist_id: st.id, service_id: String(serviceId), user_id: user.id, status: "waiting" },
+        wantsTexts,
+        phone,
+        "waitlist",
+        st.business_name
+      );
+    }
+  } catch (e) {
+    console.error("Couldn't save the waitlist text choice", e?.message);
   }
   return { joined: data };
 }

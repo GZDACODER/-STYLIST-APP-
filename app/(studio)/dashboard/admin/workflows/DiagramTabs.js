@@ -47,7 +47,7 @@ export default function DiagramTabs() {
       </div>
       <div role="tabpanel" id="wf-panel" aria-labelledby={`wf-tab-${active}`}>
         <div className="wf-dbar">
-          <p className="muted small-text">Live status is above; times inside the diagrams are from Nov 30.</p>
+          <p className="muted small-text">Live status is above. The diagrams show how each process works and its schedule.</p>
           <a href={src} target="_blank" rel="noopener noreferrer" className="button small secondary">
             Open full screen<span className="visually-hidden"> ({d.label}, new tab)</span>
           </a>

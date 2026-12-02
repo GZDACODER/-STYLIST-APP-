@@ -86,11 +86,11 @@ export default function ProCard({ pro, extras = [] }) {
           <span className="my-pro-label">Next</span>
           <p>
             <strong>
-              {shortDate(pro.next_date)} · {clockTime(pro.next_start)}
+              {shortDate(pro.next_date)} at {clockTime(pro.next_start)}
             </strong>
             <br />
             {pro.next_service}
-            {more > 0 && <span className="muted"> · and {more} more</span>}
+            {more > 0 && <span className="muted">, and {more} more</span>}
           </p>
           <Link href={page} className="my-pro-manage">
             Reschedule or cancel
@@ -101,12 +101,12 @@ export default function ProCard({ pro, extras = [] }) {
       {standing.length > 0 && (
         <div className="my-pro-standing">
           <span className="my-pro-label">
-            Standing · every {standing[0].repeat_weeks} weeks · {standing[0].label}
+            Standing visit every {standing[0].repeat_weeks} weeks: {standing[0].label}
           </span>
           <ul>
             {standing.map((v) => (
               <li key={`${v.item_date}-${v.item_time}`}>
-                {shortDate(v.item_date)} · {clockTime(v.item_time)}
+                {shortDate(v.item_date)} at {clockTime(v.item_time)}
               </li>
             ))}
           </ul>
@@ -118,7 +118,7 @@ export default function ProCard({ pro, extras = [] }) {
         <div key={w.token} className="my-pro-wait">
           <span className="my-pro-label">On the waitlist</span>
           <p>
-            {w.label} · {describeWishes(w.days || [], w.times || [])}
+            {w.label}: {describeWishes(w.days || [], w.times || [])}
           </p>
           <Link href={`${page}/waitlist?t=${encodeURIComponent(w.token)}`} className="my-pro-manage">
             See or leave the waitlist
@@ -129,7 +129,7 @@ export default function ProCard({ pro, extras = [] }) {
       {pro.last_date && (
         <p className="my-pro-last muted small-text">
           Last visit: {pro.last_service_name}, {monthDay(pro.last_date)}
-          {pro.visits > 1 && ` · ${pro.visits} visits`}
+          {pro.visits > 1 && `. ${pro.visits} visits so far.`}
         </p>
       )}
 

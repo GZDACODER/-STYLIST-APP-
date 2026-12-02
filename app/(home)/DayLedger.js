@@ -130,9 +130,9 @@ export default function DayLedger({ day }) {
               : on === "offer"
                 ? "Offered to your regulars"
                 : on === "paid"
-                  ? `From the waitlist. Deposit paid, $${row.deposit}`
+                  ? `From the waitlist · Deposit paid, $${row.deposit}`
                   : holder.waitlist
-                    ? "From the waitlist. Reminder sent"
+                    ? "From the waitlist · Reminder sent"
                     : row.note;
           const regular = holder.regular;
           const body = (

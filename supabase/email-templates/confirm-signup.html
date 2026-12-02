@@ -1,25 +1,47 @@
 <!doctype html>
-<html><head><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>
-<body style="margin:0;padding:0;background:#f3eee5;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3eee5;">
-<tr><td align="center" style="padding:28px 14px 36px;">
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<style>
+:root{color-scheme:light dark;supported-color-schemes:light dark;}
+@media screen and (max-width:480px){
+.cl-pad{padding:28px 20px 24px !important;}
+.cl-h{font-size:26px !important;}
+}
+@media (prefers-color-scheme:dark){
+body,.cl-bg{background:#161514 !important;}
+.cl-sheet{background:#252321 !important;border-color:#45433F !important;color:#EDE8E0 !important;}
+.cl-h,.cl-ink{color:#EDE8E0 !important;}
+.cl-muted{color:#B5AEA2 !important;}
+.cl-rule{background:#C2A06C !important;}
+.cl-card{background:#302D2A !important;border-color:#C2A06C !important;color:#EDE8E0 !important;}
+.cl-tile{background:#302D2A !important;border-color:#45433F !important;}
+.cl-line{border-color:#45433F !important;}
+.cl-link{color:#EDE8E0 !important;}
+.cl-star{color:#C2A06C !important;}
+.cl-gift{border-color:#C2A06C !important;}
+.cl-btn{background:#EDE8E0 !important;border-color:#EDE8E0 !important;color:#161514 !important;}
+.cl-btn-o{background:transparent !important;border-color:#B5AEA2 !important;color:#EDE8E0 !important;}
+}
+</style>
+</head>
+<body class="cl-bg" style="margin:0;padding:0;background:#EDE8E0;">
+<table role="presentation" class="cl-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EDE8E0;">
+<tr><td align="center" style="padding:32px 12px 40px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td style="background:#12100d;padding:9px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td style="border:1px solid #8a7343;padding:26px 24px 24px;">
-<div style="width:28px;height:1px;background:#cfae6c;line-height:1px;font-size:1px;margin:0 0 14px;">&nbsp;</div>
-<h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:30px;line-height:1.12;color:#fbf6ea;">Your confirmation code</h1>
-</td></tr></table>
-</td></tr>
-<tr><td style="background:#fbf8f2;border:1px solid #ddd4c3;border-top:0;padding:26px 24px 24px;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:15px;line-height:1.6;color:#12100d;">
+<tr><td class="cl-sheet cl-pad" style="background:#FBF9F5;border:1px solid #DDD6CB;padding:36px 34px 30px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#161514;overflow-wrap:break-word;word-wrap:break-word;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="cl-rule" width="32" height="1" style="width:32px;height:1px;background:#9C7A45;font-size:1px;line-height:1px;">&nbsp;</td></tr></table>
+<h1 class="cl-h" style="margin:18px 0 22px;font-family:Georgia,'Times New Roman',Times,serif;font-weight:normal;font-size:30px;line-height:1.15;letter-spacing:-0.01em;color:#161514;">Your confirmation code</h1>
 <p>Booking an appointment? Type this code on the booking page:</p>
-<p style="margin:18px 0;padding:18px 16px;background:#f3eee5;border-left:3px solid #a8874d;font-family:Georgia,'Times New Roman',serif;font-size:34px;letter-spacing:0.18em;color:#12100d;">{{ .Token }}</p>
+<p class="cl-card" style="margin:20px 0;padding:16px 18px;background:#F3EFE8;border-left:2px solid #9C7A45;font-family:Georgia,'Times New Roman',Times,serif;font-size:32px;line-height:1.2;letter-spacing:0.18em;color:#161514;">{{ .Token }}</p>
 <p>Setting up your Clientele account? Tap to confirm it:</p>
-<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" style="display:inline-block;background:#12100d;color:#fbf6ea;border:1px solid #12100d;border-bottom:2px solid #cfae6c;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;padding:13px 22px;border-radius:2px;">Confirm my account</a></p>
-<p style="color:#6b655b;font-size:13px;">The code works for a limited time. Didn&#39;t ask for this? You can ignore this email.</p>
+<p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" class="cl-btn" style="display:inline-block;background:#2B2A28;color:#EDE8E0;border:1px solid #2B2A28;text-decoration:none;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-weight:600;font-size:14px;line-height:1.2;padding:13px 22px;border-radius:2px;">Confirm my account</a></p>
+<p class="cl-muted" style="color:#625E56;font-size:13px;line-height:1.55;">The code works for a limited time. Didn&#39;t ask for this? You can ignore this email.</p>
 </td></tr>
-<tr><td align="center" style="padding:18px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#8a8275;">
-Sent with <span style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13px;letter-spacing:0.02em;text-transform:none;color:#a8874d;">Clientele</span>
+<tr><td align="center" class="cl-muted" style="padding:20px 0 0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#625E56;">
+Sent with <span class="cl-ink" style="font-family:Georgia,'Times New Roman',Times,serif;font-style:italic;font-size:14px;letter-spacing:0;text-transform:none;color:#2B2A28;">Clientele</span>
 </td></tr>
 </table>
 </td></tr>

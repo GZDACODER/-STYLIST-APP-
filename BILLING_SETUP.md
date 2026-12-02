@@ -15,11 +15,11 @@ Prices live in one file: `lib/plans.js`.
 | | Monthly | Yearly (2 months free) |
 | --- | --- | --- |
 | All-in (every feature) | $25 | $250 |
-| Each team member | $12.50 | $125 |
+| Each team member | $15 | $150 |
 
 There's one plan. Team members are a quantity on a second item of the same
 subscription (0 by default), so 2 team members on a monthly plan is
-$25 + 2 × $12.50 = $50/month. Changes are prorated.
+$25 + 2 × $15 = $55/month. Changes are prorated.
 
 New stylists get a 14-day free trial with everything on and no card needed.
 Clientele keeps 3% + 30¢ of each deposit a client pays (about what Stripe

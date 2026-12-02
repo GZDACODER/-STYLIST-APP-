@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_LOCKED, isDemo } from "@/lib/demo";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailCard, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
 import { formatDate } from "@/lib/availability";
 import { templateFor } from "@/lib/templates";
 
@@ -41,12 +41,12 @@ export async function saveParentNote(prev, formData) {
   const results = await sendEmails([
     {
       to,
-      subject: `${student}'s ${W.visit} notes · ${when}`,
+      subject: `${student}'s ${W.visit} notes, ${when}`,
       ...(s?.reply_email ? { replyTo: s.reply_email } : {}),
       html: emailLayout(`${escapeHtml(student)}'s ${escapeHtml(W.visit)} notes`, [
         `<p>Hi ${escapeHtml(String(b.client?.guardian_name || "").split(" ")[0] || "there")},</p>`,
         `<p>Here's how ${escapeHtml(student)}'s ${escapeHtml(b.service_name)} went on ${escapeHtml(when)}:</p>`,
-        `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(note)}</p>`,
+        emailCard(escapeHtml(note), { preLine: true }),
         `<p>Questions? Just reply to this email.</p>`,
         `<p>${escapeHtml(s?.business_name || "")}</p>`,
       ]),

@@ -6,7 +6,8 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { HELP_COOKIE, helpSummary } from "@/lib/helpMode";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailConfigured, sendEmails } from "@/lib/notify";
+import { helpDoneEmail } from "@/lib/helpEmails";
 
 export const dynamic = "force-dynamic";
 
@@ -42,18 +43,7 @@ export async function GET(request) {
       const { data: target } = await admin.auth.admin.getUserById(session.stylist_id);
       const to = target?.user?.email;
       if (to && emailConfigured()) {
-        await sendEmails([
-          {
-            to,
-            subject: "Clientele support is done: here's what changed",
-            html: emailLayout("Here's what we did on your account", [
-              "<p>Clientele support has finished helping and signed out of your account. Here's everything that changed:</p>",
-              `<ul>${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`,
-              "<p>The same list is in Settings → Support. Reply to this email if anything looks wrong.</p>",
-            ]),
-            text: `Clientele support has finished helping. What changed:\n${lines.map((l) => `- ${l}`).join("\n")}\n\nThe same list is in Settings → Support.`,
-          },
-        ]).catch(() => {});
+        await sendEmails([helpDoneEmail(to, lines)]).catch(() => {});
       }
     }
   } else {

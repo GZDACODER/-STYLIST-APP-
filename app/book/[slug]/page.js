@@ -16,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isDemoSlug, isSampleSlug } from "@/lib/demo";
 import { TemplateProvider } from "@/components/TemplateContext";
 import { swapWords, templateFor } from "@/lib/templates";
+import { accentStyle } from "@/lib/brandAccent";
 
 // cache() means the title and the page share one database call.
 // invite: the secret from a private invite link (?invite=...), if any.
@@ -163,9 +164,9 @@ export default async function BookingPage({ params, searchParams }) {
   }
 
   return (
-    <div className="bk-layout" style={look.accent ? { "--accent": look.accent } : undefined}>
-      {/* The stylist's name is shown once, as the cursive signature in the
-          black panel (over their cover photo, if they've added one). Here
+    <div className="bk-layout" style={accentStyle(look.accent)}>
+      {/* The pro's name is shown once, under their cover photo (or on the
+          charcoal panel, if they have no photo). Here
           there's just a small label, or their tagline. */}
       <header className="bk-masthead bk-masthead-quiet">
         <ShareThisPage url={`https://www.clientelesuite.com/book/${slug}`} name={look.name} />
@@ -181,8 +182,8 @@ export default async function BookingPage({ params, searchParams }) {
         )}
       </header>
       {look.photo ? (
-        // Cover photo full-bleed, a soft black fade at the bottom, and the
-        // name and thin gold rule set on top of it.
+        // The cover photo, uncovered, with the name and a thin rule in the
+        // pro's colour set under it.
         <figure className="bk-visual bk-plate bk-plate-photo">
           <img
             className="bk-plate-img"

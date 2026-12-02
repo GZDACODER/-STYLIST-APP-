@@ -7,14 +7,9 @@ import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/user";
 import { isAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailConfigured, emailLayout, emailLinkify as linkify, sendEmails } from "@/lib/notify";
 import { noteParagraphs } from "@/lib/activation";
 import { loadPros } from "./data";
-
-const linkify = (text) =>
-  escapeHtml(text)
-    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>')
-    .replace(/\n/g, "<br>");
 
 export async function sendNudge(prevState, formData) {
   const user = await getUser();

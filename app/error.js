@@ -5,6 +5,8 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { reportClientError } from "./reportClientError";
+import { BRAND_NAME } from "@/lib/brand";
+import { NOT_FOUND_CSS } from "./notFoundStyles";
 
 export default function ErrorPage({ error, retry }) {
   useEffect(() => {
@@ -15,17 +17,21 @@ export default function ErrorPage({ error, retry }) {
   }, [error]);
 
   return (
-    <main className="container stack">
-      <h1>Something went wrong</h1>
-      <p className="muted">Sorry about that. We&apos;ve been told about it. Try again, or come back in a minute.</p>
-      <div className="row">
-        <button type="button" className="button" onClick={() => retry()}>
-          Try again
-        </button>
-        <Link href="/" className="button secondary">
-          Go to the home page
-        </Link>
-      </div>
-    </main>
+    <div className="nf">
+      <style dangerouslySetInnerHTML={{ __html: NOT_FOUND_CSS }} />
+      <main className="nf-main">
+        <p className="nf-mark">{BRAND_NAME}</p>
+        <h1>Something went wrong</h1>
+        <p>Sorry about that. We&apos;ve been told about it. Try again, or come back in a minute.</p>
+        <div className="nf-actions">
+          <button type="button" className="nf-button" onClick={() => retry()}>
+            Try again
+          </button>
+          <Link href="/" className="nf-button is-quiet">
+            Go to the home page
+          </Link>
+        </div>
+      </main>
+    </div>
   );
 }

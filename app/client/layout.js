@@ -1,19 +1,17 @@
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import GuideProvider from "@/components/guide/GuideProvider";
 import "../book/book.css";
 
-// Client sign-in and the client home: the booking pages' look (warm black on
-// off-white paper, champagne gold), iPhone first.
-const display = displayFont;
-
-export const viewport = { themeColor: "#ECEBE6" };
+// The Stone look, like the homepage and dashboard: Schibsted Grotesk and
+// Newsreader (lib/stoneFonts.js) on warm stone.
+export const viewport = { themeColor: "#EDE8E0" };
 export const metadata = { title: `Your visits · ${BRAND_NAME}`, robots: { index: false } };
 
 export default function ClientLayout({ children }) {
   return (
-    <div className={`bk ${display.variable}`}>
+    <div className={`bk ${stoneFonts}`}>
       <div className="bk-bar">
         <span className="bk-bar-name">Your visits</span>
       </div>

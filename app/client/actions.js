@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { createBookingClient } from "@/lib/supabase/booking";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailButton, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailButton, emailCard, emailConfigured, emailLayout, emailLink, emailNote, escapeHtml, sendEmails } from "@/lib/notify";
 import { publicSiteUrl } from "@/lib/siteUrl";
 import { stylistEmails } from "@/lib/waitlist";
 import { clockTime } from "@/lib/availability";
@@ -151,7 +151,14 @@ export async function forgotProCode(emailText) {
   const base = site();
   const name = String(pros[0].client_name || "").trim().split(/\s+/)[0];
   const list = pros
-    .map((p) => `<p style="margin:0 0 10px;"><strong>${escapeHtml(p.business_name)}</strong><br>ID: <strong style="letter-spacing:1px;">${escapeHtml(p.pro_code)}</strong> · <a href="${escapeHtml(`${base}/client?code=${p.pro_code}`)}" style="color:#1b1718;">Sign in</a></p>`)
+    .map((p) =>
+      emailCard(
+        `<strong>${escapeHtml(p.business_name)}</strong><br>ID: <strong style="letter-spacing:1px;">${escapeHtml(p.pro_code)}</strong><br>${emailLink(
+          `${base}/client?code=${p.pro_code}`,
+          "Sign in"
+        )}`
+      )
+    )
     .join("");
   await sendEmails([
     {
@@ -161,7 +168,7 @@ export async function forgotProCode(emailText) {
         `<p>${name ? `Hi ${escapeHtml(name)},` : "Hi,"}</p>`,
         `<p>Sign in with the ID below and your phone number to see your visits, book your usual and more.</p>`,
         list,
-        `<p style="color:#6e6764;font-size:13px;">Didn't ask for this? You can ignore it.</p>`,
+        emailNote("Didn't ask for this? You can ignore it."),
       ]),
       text: `Sign in at ${base}/client with your ID and phone number.\n\n${pros.map((p) => `${p.business_name}: ${p.pro_code}`).join("\n")}`,
     },

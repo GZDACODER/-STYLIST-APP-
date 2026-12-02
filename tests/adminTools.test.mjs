@@ -37,7 +37,7 @@ test("each audience picks the right pros", () => {
 });
 
 test("the footer says how to stop these emails", () => {
-  assert.match(announceFooter("https://x.com"), /Settings → Notifications/);
+  assert.match(announceFooter("https://x.com"), /Settings, under Notifications/);
   assert.match(announceFooter("https://x.com"), /https:\/\/x\.com\/dashboard\/settings\/notifications/);
 });
 

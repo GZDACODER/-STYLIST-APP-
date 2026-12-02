@@ -105,7 +105,7 @@ export default function ReschedulePicker({ booking, businessName, zoneNote, load
         <p className="reschedule-title">Move your {booking.service_name}?</p>
         <div className="reschedule-change">
           <span className="reschedule-old">{oldWhen}</span>
-          <span aria-hidden="true">→</span>
+          <span>to</span>
           <strong>
             {formatDate(date)} at {clockTime(time)}
           </strong>

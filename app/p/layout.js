@@ -1,17 +1,16 @@
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "../book/book.css";
 import "./profile.css";
 
-// Public pro profiles (/p/<handle>): the booking pages' editorial look.
-const display = displayFont;
-
-export const viewport = { themeColor: "#ECEBE6" };
+// The Stone look, like the homepage and dashboard: Schibsted Grotesk and
+// Newsreader (lib/stoneFonts.js) on warm stone.
+export const viewport = { themeColor: "#EDE8E0" };
 
 export default function ProfileLayout({ children }) {
   return (
-    <div className={`bk ${display.variable}`}>
+    <div className={`bk ${stoneFonts}`}>
       {children}
       <footer className="bk-foot">
         <span className="bk-bar-label">Profile by</span>

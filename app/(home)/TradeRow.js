@@ -7,7 +7,9 @@
 // direction it was moving and settles on the nearest photo. The arrow
 // buttons, and the arrow keys once the row has focus, go one photo at a
 // time. A brass hairline under the row shows how far along you are, and the
-// photo most in view eases in a little, its caption lifting.
+// photo most in view eases in a little, its caption lifting. Only the photo
+// in view shows its words (data-ready lets home.css hide the others' captions,
+// so a neighbour peeking in at the edge never shows half a sentence).
 //
 // Without JavaScript it's a plain scrolling row. With reduced motion the
 // buttons jump instead of gliding.
@@ -63,14 +65,14 @@ export default function TradeRow({ children }) {
     window.addEventListener("resize", onScroll, { passive: true });
     frame();
 
-    // The photo most in view.
+    // The photo in view (all of it, give or take a few pixels).
     let io;
     if (typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
-          for (const e of entries) e.target.classList.toggle("is-current", e.intersectionRatio >= 0.75);
+          for (const e of entries) e.target.classList.toggle("is-current", e.intersectionRatio >= 0.98);
         },
-        { root: el, threshold: [0, 0.75, 1] }
+        { root: el, threshold: [0, 0.75, 0.98, 1] }
       );
       [...el.children].forEach((c) => io.observe(c));
     }
@@ -161,6 +163,7 @@ export default function TradeRow({ children }) {
       <ul
         className="st-row"
         ref={row}
+        data-ready={ready ? "" : undefined}
         tabIndex={0}
         role="list"
         aria-label="The four trades. Swipe, drag, or use the arrow keys."

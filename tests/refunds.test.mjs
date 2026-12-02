@@ -1,7 +1,19 @@
 // Money → Refunds (lib/refunds.js): only offer refunds the refund action would accept. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canRefundDeposit, isRefunded, splitRefunds, visitState } from "../lib/refunds.js";
+import { LOW_BALANCE_REFUND_ERROR, STRIPE_DASHBOARD_PATH, canRefundDeposit, isRefunded, splitRefunds, visitState } from "../lib/refunds.js";
+
+test("the low-balance refund message says why and what to do, without promising a wait", () => {
+  const msg = LOW_BALANCE_REFUND_ERROR;
+  assert.match(msg, /Stripe balance/);
+  assert.match(msg, /paid out to your bank/);
+  assert.match(msg, /new deposits have come in/);
+  assert.doesNotMatch(msg, /add funds/);
+  assert.match(msg, /still marked as kept/);
+  assert.doesNotMatch(msg, /2 days|hasn't released/);
+  assert.ok(msg.split(/(?<=\.)\s+/).length <= 3, "two or three short sentences");
+  assert.equal(STRIPE_DASHBOARD_PATH, "/dashboard/stripe/dashboard");
+});
 
 const row = (x = {}) => ({
   id: "b1",

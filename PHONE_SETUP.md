@@ -1,5 +1,10 @@
 # Text message codes setup (step 6)
 
+> **Setting up texts for real clients? Start with [TEXTS_SETUP.md](./TEXTS_SETUP.md).**
+> It covers the upgraded Twilio account, the toll-free number and its
+> verification, booking and waitlist texts, and (in its Part 6) these sign-in
+> codes. This page is the older, detailed guide to the sign-in codes only.
+
 > **Switched off for now.** Clients confirm by **email code** only; they still
 > type their mobile number when booking, and are matched to your Clients tab by
 > it. The Twilio code is all still here. To switch text codes back on, finish
@@ -137,6 +142,9 @@ On an iPad, the code only pops up if the iPad gets your texts
 Clients can always tap **Use email instead**.
 
 ## Later: going live for all clients
+
+TEXTS_SETUP.md walks through all of this step by step (with the exact words for
+the verification form). In short:
 
 When you're ready for every client to get texts:
 

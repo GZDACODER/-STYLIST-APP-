@@ -68,7 +68,7 @@ async function PayPageContent({ params, searchParams }) {
       {details}
       <p>
         Deposit: <strong>{formatPrice(visit.deposit_cents)}</strong>
-        {balance > 0 && <> · {formatPrice(balance)} left to pay at your appointment</>}
+        {balance > 0 && <>. {formatPrice(balance)} left to pay at your appointment.</>}
       </p>
       <PayDeposit token={token} label={`Pay ${formatPrice(visit.deposit_cents)} deposit`} />
       <p className="muted small-text">Your visit stays booked either way.</p>

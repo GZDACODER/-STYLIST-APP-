@@ -60,7 +60,7 @@ export default async function ManagePage({ params }) {
               <dt>Deposit</dt>
               <dd>
                 {v.deposit_status === "paid"
-                  ? `${formatPrice(v.deposit_cents)} paid${balance > 0 ? ` · ${formatPrice(balance)} left to pay at your ${W.appointment}` : ""}`
+                  ? `${formatPrice(v.deposit_cents)} paid${balance > 0 ? `, ${formatPrice(balance)} left to pay at your ${W.appointment}` : ""}`
                   : v.deposit_status === "unpaid"
                     ? `${formatPrice(v.deposit_cents)} due`
                     : formatPrice(v.deposit_cents)}
@@ -70,7 +70,7 @@ export default async function ManagePage({ params }) {
           {waiver?.has_form && (
             <div>
               <dt>Waiver</dt>
-              <dd>{waiver.needed ? <a href={`/v/${token}/waiver`}>Not signed yet · Sign now</a> : "Signed ✓"}</dd>
+              <dd>{waiver.needed ? <a href={`/v/${token}/waiver`}>Not signed yet. Sign now</a> : "Signed"}</dd>
             </div>
           )}
           {v.location && (
@@ -137,7 +137,7 @@ export default async function ManagePage({ params }) {
         {s.pro_code && (
           <>
             {" "}
-            · <Link href={`/client?code=${s.pro_code}`}>All your {W.appointments}</Link>
+            or see <Link href={`/client?code=${s.pro_code}`}>all your {W.appointments}</Link>.
           </>
         )}
       </p>

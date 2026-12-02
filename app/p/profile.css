@@ -1,4 +1,5 @@
-/* Public pro profiles (/p/<handle>), inside .bk (book.css). Phone first. */
+/* Public pro profiles (/p/<handle>), inside .bk (book.css), in the Stone
+   look. Phone first. */
 .bk .pp {
   max-width: 720px;
   padding-top: 28px;
@@ -22,32 +23,32 @@
   flex: none;
   object-fit: cover;
   border-radius: 50%;
-  border: 1px solid var(--hair);
+  background: var(--tint);
 }
 
 .bk .pp-photo-blank {
   display: grid;
   place-items: center;
-  background: var(--ink);
-  color: var(--accent);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 2.6rem;
+  background: var(--charcoal);
+  color: var(--stone);
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 500;
+  font-size: 2.4rem;
 }
 
 .bk .pp-kicker {
-  margin: 0 0 4px;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  color: var(--muted);
 }
 
 .bk .pp-name {
   margin: 0;
-  font-family: var(--font-display), "Bodoni Moda", Didot, Georgia, serif;
+  font-family: var(--font-sans), sans-serif;
   font-weight: 500;
-  font-size: clamp(2rem, 8vw, 2.8rem);
-  line-height: 1.05;
+  font-size: clamp(2.25rem, 8vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
 
 .bk .pp-owner {
@@ -59,7 +60,10 @@
 }
 
 .bk .pp-bio {
-  margin: 0 0 16px;
+  margin: 0 0 18px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.45;
   white-space: pre-line;
 }
 
@@ -74,20 +78,23 @@
 
 .bk .pp-tags li {
   padding: 4px 10px;
-  border: 1px solid var(--hair);
-  font-size: 0.82rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  font-size: 0.875rem;
 }
 
 .bk .pp-links {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 4px 22px;
   margin-bottom: 26px;
-  font-size: 0.9rem;
+  font-size: 0.9375rem;
 }
 
 .bk .pp-links a {
-  color: var(--ink);
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .bk .pp-actions {
@@ -114,19 +121,22 @@
   display: flex;
   flex-direction: column;
   padding: 10px 12px;
-  border: 1px solid var(--hair);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
   color: var(--ink);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .bk .pp-times a strong {
-  font-weight: 600;
-  font-size: 1rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: 1.125rem;
 }
 
 .bk .pp-times a:hover {
   border-color: var(--ink);
+  background: var(--tint);
 }
 
 .bk .pp-services {
@@ -145,10 +155,14 @@
   text-decoration: none;
 }
 
+.bk .pp-services a:hover {
+  background: var(--tint);
+}
 .bk .pp-svc-meta {
   flex: none;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.0625rem;
 }
 
 .bk .pp-policy {
@@ -176,8 +190,9 @@
 }
 
 /* ---------- Reviews ---------- */
+/* Stars in a darker brass, so they read on the stone. */
 .bk .pp-stars {
-  color: var(--accent);
+  color: #7a5f33;
   letter-spacing: 2px;
 }
 
@@ -261,28 +276,35 @@
   white-space: pre-line;
 }
 
+.bk .pp-review-text {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
 .bk .pp-review-reply {
   margin: 0 0 8px;
   padding-left: 12px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--brass);
   color: var(--ink-soft);
 }
 
 .bk .pp-report-link {
+  min-height: 32px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ink-faint);
+  color: var(--muted);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .bk .pp-report {
   margin-top: 8px;
-  padding: 12px;
-  border: 1px solid var(--hair);
+  padding: 12px 14px;
+  border-left: 2px solid var(--rule-strong);
+  background: var(--tint);
 }
 
 .bk .pp-report fieldset {
@@ -309,9 +331,9 @@
   display: grid;
   gap: 12px;
   margin-top: 6px;
-  padding: 16px;
-  border: 1px solid var(--hair);
-  background: #fff;
+  padding: 18px 0 4px;
+  border-top: 1px solid var(--ink);
+  background: none;
 }
 
 .bk .pp-notify fieldset {
@@ -331,9 +353,10 @@
 .bk .pp-notify input[type="email"],
 .bk .pp-notify input[type="tel"] {
   min-height: 48px;
-  padding: 0 12px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  padding: 0 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: var(--field);
   font: inherit;
   font-size: 16px;
 }
@@ -350,22 +373,10 @@
   pointer-events: none;
 }
 
-.bk .pp-chip span {
-  display: inline-block;
-  padding: 8px 12px;
-  border: 1px solid var(--hair);
-  font-size: 0.86rem;
-  cursor: pointer;
-}
-
-.bk .pp-chip input:checked + span {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.bk .pp-chip input:focus-visible + span {
-  outline: 2px solid var(--accent);
+/* The chips themselves are in book.css; here they use the interface face. */
+.bk .pp-notify .pp-chip span {
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.9375rem;
 }
 
 .bk .pp-notify-done {

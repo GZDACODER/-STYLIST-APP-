@@ -77,12 +77,12 @@ export default async function ProfilePage({ params }) {
           </div>
         )}
         <div className="pp-id">
-          <p className="pp-kicker">{facts.join(" · ")}</p>
+          <p className="pp-kicker">{facts.join(", ")}</p>
           <h1 className="pp-name">{name}</h1>
           {p.owner && <p className="pp-owner">by {p.owner}</p>}
           {p.show.reviews && p.reviews?.total > 0 && (
             <a className="pp-head-rating" href="#reviews">
-              <span className="pp-stars">★</span> {p.reviews.average.toFixed(1)} · {p.reviews.total}{" "}
+              <span className="pp-stars">★</span> {p.reviews.average.toFixed(1)} from {p.reviews.total}{" "}
               {p.reviews.total === 1 ? "rating" : "ratings"}
             </a>
           )}
@@ -179,7 +179,7 @@ export default async function ProfilePage({ params }) {
                   <span className="pp-svc-name">{s.name}</span>
                   <span className="pp-svc-meta">
                     {length(s.minutes)}
-                    {p.show.prices && <> · {s.price_cents ? formatPrice(s.price_cents) : "Free"}</>}
+                    {p.show.prices && <>, {s.price_cents ? formatPrice(s.price_cents) : "Free"}</>}
                   </span>
                 </Link>
               </li>

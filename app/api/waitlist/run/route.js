@@ -5,6 +5,7 @@ import { runWaitlist, waitlistConfigured } from "@/lib/waitlist";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runPlanReminders } from "@/lib/planReminders";
 import { runBookingEmails } from "@/lib/bookingEmails";
+import { runBookingTexts } from "@/lib/textsServer";
 import { runWrapups } from "@/lib/wrapupEmails";
 import { runWeeklySummaries } from "@/lib/weeklySummary";
 import { reportError } from "@/lib/errorAlerts";
@@ -106,6 +107,20 @@ export async function POST(request) {
     }
   }
 
+  // The same confirmations and reminders as texts, for clients who asked
+  // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
+  // This runs after every email job above (plan reminders, client emails,
+  // booking emails, wrap-ups, summaries, packages, opening alerts) and is
+  // capped at 25 texts or 20 seconds, so a slow Twilio can't hold those up.
+  // Only the waitlist check below comes after it; it sends its emails first,
+  // then its own texts (with the same cap).
+  let bookingTexts = { sent: 0 };
+  try {
+    bookingTexts = await runBookingTexts();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Booking texts failed" });
+  }
+
   if (!waitlistConfigured()) {
     return Response.json({ skipped: "Email isn't set up yet (see WAITLIST_SETUP.md)." });
   }
@@ -120,6 +135,7 @@ export async function POST(request) {
       birthdayEmails: clientEmails.birthdays,
       standingHeld: bookingEmails.held,
       bookingEmails: bookingEmails.sent,
+      bookingTexts: bookingTexts.sent,
       wrapups: wrapups.sent,
       weeklySummaries: weekly.sent,
     });

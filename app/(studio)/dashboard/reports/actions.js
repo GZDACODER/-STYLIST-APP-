@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DEMO_LOCKED, isDemo } from "@/lib/demo";
-import { emailButton, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailButton, emailCard, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
 import { publicSiteUrl } from "@/lib/siteUrl";
 import { swapWords, templateFor } from "@/lib/templates";
 
@@ -49,7 +49,7 @@ export async function inviteBack(prev, formData) {
       html: emailLayout("It's been a while", [
         `<p>Hi ${escapeHtml(first)},</p>`,
         `<p>${escapeHtml(swapWords(`It's been a while since your last visit with ${s.business_name}, and we'd love to see you again. Pick a time that suits you:`, words))}</p>`,
-        note ? `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(note)}</p>` : "",
+        note ? emailCard(escapeHtml(note), { preLine: true }) : "",
         `<p>${emailButton(link, "Book again")}</p>`,
       ]),
       text: `Hi ${first}, ${swapWords(`it's been a while since your last visit with ${s.business_name}`, words)}, and we'd love to see you again.${note ? `\n\n${note}` : ""}\n\nBook again: ${link}`,

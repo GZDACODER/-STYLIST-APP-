@@ -9,7 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin } from "@/lib/admin";
 import { signInAs } from "@/lib/demoAuth";
 import { HELP_COOKIE, helpState } from "@/lib/helpMode";
-import { emailConfigured, emailLayout, sendEmails } from "@/lib/notify";
+import { emailConfigured, sendEmails } from "@/lib/notify";
+import { helpOpenedEmail } from "@/lib/helpEmails";
 
 export const dynamic = "force-dynamic";
 
@@ -47,17 +48,7 @@ export async function GET(request, { params }) {
   if (!session.entered_at) await admin.from("help_sessions").update({ entered_at: new Date().toISOString() }).eq("id", session.id);
   await admin.from("support_log").insert({ stylist_id: session.stylist_id, actor: "Clientele support", action: "Opened your account (help mode)" });
   if (emailConfigured()) {
-    await sendEmails([
-      {
-        to: email,
-        subject: "Clientele support is helping on your account",
-        html: emailLayout("Clientele support is on your account", [
-          "<p>You turned on help mode, and Clientele support has opened your dashboard to help.</p>",
-          "<p>Every change we make is listed in Settings → Support, and we'll email you a summary when we're done. You can end it any time from the banner at the top of your dashboard.</p>",
-        ]),
-        text: "Clientele support has opened your dashboard (help mode). Every change is listed in Settings → Support, and you can end it any time from the banner at the top of your dashboard.",
-      },
-    ]).catch(() => {});
+    await sendEmails([helpOpenedEmail(email)]).catch(() => {});
   }
   return NextResponse.redirect(`${origin}/dashboard`);
 }
