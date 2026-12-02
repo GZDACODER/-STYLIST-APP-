@@ -1,7 +1,7 @@
 // The homepage, in Stone: warm stone paper, charcoal, ink, and brass kept
 // for small details. Schibsted Grotesk for headlines and interface,
-// Newsreader for the voice. Real photographs of real trades, credited like
-// a magazine (photoCredits.js).
+// Newsreader for the voice. Real photographs of real trades (sources kept
+// in photoCredits.js, not shown on the page).
 //
 // Every word on the page is rendered here, on the server, and reads in full
 // without JavaScript. Motion is added on top and none of it plays with
@@ -25,7 +25,7 @@ import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from 
 import { formatPrice } from "@/lib/money";
 import { payLaterAvailable } from "@/lib/payLaterServer";
 import { PAY_LATER_FEE_FIXED_CENTS, PAY_LATER_FEE_PERCENT, payLaterNames } from "@/lib/payLater";
-import { PHOTOS, PHOTO_CREDITS, PHOTO_LICENCE } from "./photoCredits";
+import { PHOTOS } from "./photoCredits";
 import Photo from "./Photo";
 import CountUp from "./CountUp";
 import DayLedger from "./DayLedger";
@@ -579,27 +579,6 @@ export default async function HomePage() {
                 {account.label}
               </Link>
             </nav>
-          </div>
-          <div className="st-credits">
-            <h2>Photographs</h2>
-            <ul>
-              {PHOTO_CREDITS.map((c) => (
-                <li key={c.page}>
-                  <span>{c.use}:</span>{" "}
-                  <a className="st-link" href={c.page} rel="noopener">
-                    {c.photographer}
-                  </a>
-                  , Pexels
-                </li>
-              ))}
-            </ul>
-            <p>
-              All used under the{" "}
-              <a className="st-link" href={PHOTO_LICENCE.url} rel="noopener">
-                {PHOTO_LICENCE.name}
-              </a>
-              .
-            </p>
           </div>
         </div>
       </footer>

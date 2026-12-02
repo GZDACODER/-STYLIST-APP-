@@ -345,9 +345,6 @@
   color: var(--muted);
   transition: transform 0.6s var(--ease);
 }
-.st-credit {
-  display: block;
-}
 @media (hover: hover) {
   .st-fig:hover .st-drift img {
     transform: scale(1.03);
@@ -888,11 +885,6 @@ button.st-book-btn:focus-visible {
   color: var(--muted);
   max-width: 24em;
 }
-.st-trade .st-credit {
-  margin-top: 10px;
-  font: italic 400 13px/1.4 var(--serif);
-  color: var(--muted);
-}
 /* The photo most in view eases in, its caption lifting. */
 .st-trade.is-current .st-drift img {
   transform: scale(1.03);
@@ -1185,29 +1177,6 @@ button.st-book-btn:focus-visible {
   justify-content: flex-end;
   gap: 10px 24px;
   font-size: 15px;
-}
-.st-credits {
-  padding-top: 28px;
-  font: 400 14px/1.6 var(--serif);
-  color: var(--muted-dark);
-}
-.st-credits h2 {
-  font: 500 14px/1.4 var(--sans);
-  color: var(--stone);
-  margin-bottom: 8px;
-}
-.st-credits ul {
-  columns: 3 16em;
-  column-gap: 24px;
-}
-.st-credits li {
-  break-inside: avoid;
-}
-.st-credits a {
-  color: var(--stone);
-}
-.st-credits p {
-  margin-top: 10px;
 }
 
 /* =================================================================
@@ -1674,7 +1643,6 @@ html[data-st-reveal] .st [data-reveal="cap"]:not(.is-in) {
   .st-note,
   .st-cap,
   .st-ruled dd,
-  .st-credits,
   .st-foot-line {
     color: #333 !important;
   }
