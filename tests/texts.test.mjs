@@ -1,0 +1,425 @@
+// Text messages to clients (lib/texts.js, lib/textsServer.js): who can get
+// one, the words, STOP handling and no double reminders. Nothing is sent:
+// fetch is replaced, so a "Twilio" request is caught here and answered.
+// Run: npm test
+import "./support/registerEmailLoader.mjs";
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+const texts = await import("../lib/texts.js");
+const server = await import("@/lib/textsServer");
+const { runWaitlist, offerText } = await import("@/lib/waitlist");
+
+const SID = `AC${"1".repeat(32)}`;
+const TOKEN = "a".repeat(64);
+const BASE = "https://www.clientelesuite.com";
+
+function twilioOn() {
+  Object.assign(process.env, {
+    TWILIO_ACCOUNT_SID: SID,
+    TWILIO_AUTH_TOKEN: "f".repeat(32),
+    TWILIO_FROM: "+18335550100",
+    SUPABASE_SECRET_KEY: "test-only-not-a-key",
+    NEXT_PUBLIC_SITE_URL: BASE,
+    VERCEL_PROJECT_PRODUCTION_URL: "www.clientelesuite.com",
+  });
+  delete process.env.TEXT_MESSAGES;
+}
+function twilioOff() {
+  delete process.env.TWILIO_ACCOUNT_SID;
+  delete process.env.TWILIO_AUTH_TOKEN;
+  delete process.env.TWILIO_FROM;
+}
+
+// Catches Twilio (and Resend) requests. twilioReply: (to) => Response.
+let sent = [];
+let emails = [];
+let twilioReply = () => new Response(JSON.stringify({ sid: "SM1" }), { status: 201 });
+function stubFetch() {
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://api.twilio.com/")) {
+      const form = new URLSearchParams(String(init.body));
+      const msg = { url: u, to: form.get("To"), body: form.get("Body"), from: form.get("From") };
+      sent.push(msg);
+      return twilioReply(msg);
+    }
+    if (u.startsWith("https://api.resend.com/")) {
+      emails.push(...[].concat(JSON.parse(init.body)));
+      return new Response(JSON.stringify({ id: "e" }), { status: 200 });
+    }
+    throw new Error(`The text tests never reach the network (asked for ${u}).`);
+  };
+}
+
+const rpcCalls = [];
+function useDb(db) {
+  rpcCalls.length = 0;
+  const wrap = Object.fromEntries(
+    Object.entries(db.rpc || {}).map(([name, v]) => [
+      name,
+      (args) => {
+        rpcCalls.push({ name, args });
+        return typeof v === "function" ? v(args) : v;
+      },
+    ])
+  );
+  globalThis.__emailDb = { ...db, rpc: wrap };
+}
+
+beforeEach(() => {
+  sent = [];
+  emails = [];
+  twilioReply = () => new Response(JSON.stringify({ sid: "SM1" }), { status: 201 });
+  delete process.env.RESEND_API_KEY;
+  delete process.env.EMAIL_FROM;
+  twilioOn();
+  stubFetch();
+  useDb({ tables: {} });
+  console.error = console.log = () => {};
+});
+
+// ---------- Phone numbers ----------
+test("US and Canadian numbers in any format become +1 numbers; others can't be texted", () => {
+  assert.equal(texts.textablePhone("(312) 555-0199"), "+13125550199");
+  assert.equal(texts.textablePhone("312.555.0199"), "+13125550199");
+  assert.equal(texts.textablePhone("1 312 555 0199"), "+13125550199");
+  assert.equal(texts.textablePhone("+1 (416) 555-0123"), "+14165550123"); // Toronto
+  assert.equal(texts.textablePhone("+44 20 7946 0958"), null); // UK
+  assert.equal(texts.textablePhone("+1 876 555 0123"), null); // Jamaica shares +1
+  assert.equal(texts.textablePhone("(800) 555-0199"), null); // toll-free
+  assert.equal(texts.textablePhone("555-0199"), null); // too short
+  assert.equal(texts.textablePhone("(012) 555-0199"), null); // no area code starts with 0
+  assert.equal(texts.textablePhone(""), null);
+  assert.equal(texts.textablePhone(null), null);
+  assert.equal(texts.maskPhone("+13125550199"), "(312) ***-0199");
+});
+
+// ---------- Is Twilio set up? ----------
+test("texting is on only with all three Twilio settings, and TEXT_MESSAGES=off turns it off", () => {
+  const env = { TWILIO_ACCOUNT_SID: SID, TWILIO_AUTH_TOKEN: "f".repeat(32), TWILIO_FROM: "+18335550100" };
+  assert.equal(texts.twilioConfigured(env), true);
+  assert.equal(texts.twilioConfigured({ ...env, TWILIO_FROM: `MG${"2".repeat(32)}` }), true);
+  assert.equal(texts.twilioConfigured({}), false);
+  assert.equal(texts.twilioConfigured({ ...env, TWILIO_AUTH_TOKEN: "" }), false);
+  assert.equal(texts.twilioConfigured({ ...env, TWILIO_FROM: "" }), false);
+  assert.equal(texts.twilioConfigured({ ...env, TWILIO_ACCOUNT_SID: "nope" }), false);
+  assert.equal(texts.twilioConfigured({ ...env, TEXT_MESSAGES: "off" }), false);
+  assert.equal(texts.twilioConfigured({ ...env, TEXT_MESSAGES: "on" }), true);
+});
+
+test("before Twilio is set up nothing is texted and nothing is asked of the database", async () => {
+  twilioOff();
+  let asked = 0;
+  useDb({ tables: { get text_consents() { asked++; return []; } }, rpc: { booking_due_texts: () => { asked++; return []; } } });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "Hi", consentAt: new Date().toISOString() });
+  assert.deepEqual(r, { skipped: "off" });
+  assert.deepEqual(await server.runBookingTexts(), { sent: 0 });
+  assert.equal((await server.textBookingCancelled("b1")).skipped, "no_consent");
+  assert.equal(sent.length, 0);
+  assert.equal(asked, 0);
+});
+
+// ---------- Consent ----------
+test("no consent, no text; an untextable number gets no text either", async () => {
+  useDb({ tables: { text_consents: [] } });
+  assert.deepEqual(await server.sendClientText({ phone: "(312) 555-0199", body: "Hi", consentAt: null }), { skipped: "no_consent" });
+  assert.deepEqual(
+    await server.sendClientText({ phone: "+44 20 7946 0958", body: "Hi", consentAt: new Date().toISOString() }),
+    { skipped: "not_textable" }
+  );
+  assert.equal(sent.length, 0);
+});
+
+test("with consent the text goes to Twilio, in +1 form, from TWILIO_FROM", async () => {
+  useDb({ tables: { text_consents: [] } });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "Studio Rowe: hi", consentAt: new Date().toISOString() });
+  assert.deepEqual(r, { ok: true });
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].url, new RegExp(`/Accounts/${SID}/Messages\\.json$`));
+  assert.equal(sent[0].to, "+13125550199");
+  assert.equal(sent[0].from, "+18335550100");
+});
+
+test("before the SQL is run (no consent table) nobody counts as having asked", async () => {
+  // Reading text_consents fails, as it does before 0085 is run.
+  useDb({
+    tables: {
+      text_consents: () => {
+        throw new Error('relation "public.text_consents" does not exist');
+      },
+    },
+  });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "Hi", consentAt: new Date().toISOString() });
+  assert.ok(r.skipped, "skipped when the consent table can't be read");
+  assert.equal(sent.length, 0);
+});
+
+test("the first text to a number ends 'Reply STOP to opt out.'; later ones don't", async () => {
+  useDb({ tables: { text_consents: [] } });
+  await server.sendClientText({ phone: "(312) 555-0199", body: "Studio Rowe: hi", consentAt: new Date().toISOString() });
+  assert.ok(sent[0].body.endsWith("Reply STOP to opt out."));
+  useDb({ tables: { text_consents: [{ phone: "+13125550199", first_texted_at: "2026-11-01T00:00:00Z", opted_out_at: null }] } });
+  await server.sendClientText({ phone: "(312) 555-0199", body: "Studio Rowe: hi", consentAt: new Date().toISOString() });
+  assert.equal(sent[1].body, "Studio Rowe: hi");
+});
+
+test("a number that opted out after agreeing gets nothing; agreeing again later counts", async () => {
+  const optedOut = "2026-11-20T00:00:00Z";
+  useDb({ tables: { text_consents: [{ phone: "+13125550199", first_texted_at: "2026-11-01T00:00:00Z", opted_out_at: optedOut }] } });
+  const before = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: "2026-11-10T00:00:00Z" });
+  assert.deepEqual(before, { skipped: "opted_out" });
+  assert.equal(sent.length, 0);
+  const after = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: "2026-11-25T00:00:00Z" });
+  assert.deepEqual(after, { ok: true });
+});
+
+// ---------- STOP (Twilio error 21610) ----------
+test("Twilio's 21610 (replied STOP) is saved as an opt-out, and nothing throws", async () => {
+  twilioReply = () =>
+    new Response(JSON.stringify({ code: 21610, message: "Attempt to send to unsubscribed recipient +13125550199", status: 400 }), { status: 400 });
+  useDb({ tables: { text_consents: [] }, rpc: { text_opt_out: null } });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString() });
+  assert.deepEqual(r, { optedOut: true });
+  const call = rpcCalls.find((c) => c.name === "text_opt_out");
+  assert.ok(call, "text_opt_out was called");
+  assert.equal(call.args.p_phone, "+13125550199");
+  assert.equal(texts.isOptOutError({ twilioCode: 21610 }), true);
+  assert.equal(texts.isOptOutError({ twilioCode: 21211 }), false);
+});
+
+test("other Twilio errors are reported, never thrown, and keep the phone number out of the message", async () => {
+  twilioReply = () => new Response(JSON.stringify({ code: 21211, message: "The 'To' number +13125550199 is not valid." }), { status: 400 });
+  useDb({ tables: { text_consents: [] } });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString() });
+  assert.ok(r.error);
+  assert.match(r.error, /21211/);
+  assert.doesNotMatch(r.error, /3125550199/);
+  assert.equal(rpcCalls.filter((c) => c.name === "text_opt_out").length, 0);
+});
+
+// ---------- Booking confirmations and reminders ----------
+function dueRow(x = {}) {
+  return {
+    booking_id: "b1",
+    kind: "confirmation",
+    stylist_id: "s1",
+    slug: "studio-rowe",
+    business_name: "Studio Rowe",
+    timezone: "America/Chicago",
+    client_name: "Maya Jones",
+    client_phone: "(312) 555-0199",
+    service_name: "Silk press",
+    booking_date: "2026-12-10",
+    start_time: "14:30:00",
+    cancel_token: TOKEN,
+    starts_at: "2026-12-10T20:30:00Z",
+    text_consent_at: "2026-12-01T00:00:00Z",
+    ...x,
+  };
+}
+
+test("confirmation and reminder texts go once each, however often the every-minute check runs", async () => {
+  // The database's claim: true once per booking and kind, like booking_claim_text.
+  const claimed = new Set();
+  const rows = [dueRow(), dueRow({ booking_id: "b2", kind: "reminder", client_phone: "+1 416 555 0123" })];
+  useDb({
+    tables: { text_consents: [] },
+    rpc: {
+      booking_due_texts: () => rows,
+      booking_claim_text: ({ p_booking_id, p_kind }) => {
+        const key = `${p_booking_id}:${p_kind}`;
+        if (claimed.has(key)) return false;
+        claimed.add(key);
+        return true;
+      },
+    },
+  });
+  const first = await server.runBookingTexts();
+  const second = await server.runBookingTexts();
+  const third = await server.runBookingTexts();
+  assert.equal(first.sent, 2);
+  assert.equal(second.sent, 0);
+  assert.equal(third.sent, 0);
+  assert.equal(sent.length, 2);
+  assert.match(sent[0].body, /^Studio Rowe via Clientele: You're booked for Silk press on Thu Dec 10 at 2:30 PM\. Manage or cancel: https:\/\/www\.clientelesuite\.com\/v\/a{64}/);
+  assert.match(sent[1].body, /^Studio Rowe via Clientele: Reminder, Silk press .*at 2:30 PM\. Reschedule, cancel or running late: https:\/\/www\.clientelesuite\.com\/v\//);
+  // Every booking text is claimed before it's sent.
+  const claimsBeforeSend = rpcCalls.filter((c) => c.name === "booking_claim_text").length;
+  assert.equal(claimsBeforeSend, 6);
+});
+
+test("a claim that fails (already sent, or the SQL isn't run) sends nothing", async () => {
+  useDb({ tables: { text_consents: [] }, rpc: { booking_due_texts: () => [dueRow()], booking_claim_text: false } });
+  assert.equal((await server.runBookingTexts()).sent, 0);
+  useDb({ tables: { text_consents: [] } }); // no booking_due_texts at all
+  assert.deepEqual(await server.runBookingTexts(), { sent: 0 });
+  assert.equal(sent.length, 0);
+});
+
+test("a STOP during the reminder run stops that number and the run carries on", async () => {
+  twilioReply = (m) =>
+    m.to === "+13125550199"
+      ? new Response(JSON.stringify({ code: 21610, message: "unsubscribed" }), { status: 400 })
+      : new Response(JSON.stringify({ sid: "SM2" }), { status: 201 });
+  useDb({
+    tables: { text_consents: [] },
+    rpc: {
+      booking_due_texts: () => [dueRow(), dueRow({ booking_id: "b2", client_phone: "(416) 555-0123" })],
+      booking_claim_text: true,
+      text_opt_out: null,
+    },
+  });
+  const r = await server.runBookingTexts();
+  assert.equal(r.sent, 1);
+  assert.equal(rpcCalls.filter((c) => c.name === "text_opt_out").length, 1);
+});
+
+test("moved and cancelled texts only go to bookings whose client asked", async () => {
+  const booking = (x) => ({
+    id: "b1",
+    client_phone: "(312) 555-0199",
+    service_name: "Silk press",
+    booking_date: "2026-12-10",
+    start_time: "14:30:00",
+    cancel_token: TOKEN,
+    text_consent_at: "2026-12-01T00:00:00Z",
+    stylist: { slug: "studio-rowe", business_name: "Studio Rowe" },
+    ...x,
+  });
+  useDb({ tables: { bookings: [booking({ text_consent_at: null })], text_consents: [] } });
+  assert.equal((await server.textBookingMoved({ id: "b1" })).skipped, "no_consent");
+  assert.equal((await server.textBookingCancelled("b1")).skipped, "no_consent");
+  assert.equal(sent.length, 0);
+  useDb({ tables: { bookings: [booking()], text_consents: [] } });
+  assert.deepEqual(await server.textBookingMoved({ id: "b1" }), { ok: true });
+  assert.deepEqual(await server.textBookingCancelled("b1"), { ok: true });
+  assert.match(sent[0].body, /^Studio Rowe via Clientele: Your Silk press is now Thu Dec 10 at 2:30 PM\. Manage: /);
+  assert.match(sent[1].body, /^Studio Rowe via Clientele: Your Silk press on Thu Dec 10 at 2:30 PM was cancelled\. Book another time: https:\/\/www\.clientelesuite\.com\/book\/studio-rowe/);
+});
+
+// ---------- Waitlist ----------
+test("waitlist offers are texted only to spots that ticked the new box; old spots stay email only", async () => {
+  Object.assign(process.env, { RESEND_API_KEY: "test-only", EMAIL_FROM: "Clientele <hi@example.invalid>" });
+  const offers = [{ id: "o1", slot_date: "2026-12-11", slot_time: "09:00:00", end_time: "10:30:00", claim_token: TOKEN }];
+  const entry = (x) => ({
+    stylist_id: "s1",
+    slug: "studio-rowe",
+    manage_token: TOKEN,
+    name: "Maya Jones",
+    email: "maya@example.com",
+    business_name: "Studio Rowe",
+    service_name: "Silk press",
+    deposit_cents: 0,
+    regular: false,
+    offers,
+    ...x,
+  });
+  useDb({
+    tables: {
+      stylists: [{ id: "s1", reply_email: "pro@example.com" }],
+      text_consents: [],
+      // w1 ticked the new box; w2 had the old "text me too" (text_ok) only.
+      waitlist_entries: [
+        { id: "w1", text_consent_at: "2026-12-01T00:00:00Z" },
+        { id: "w2", text_consent_at: null },
+      ],
+    },
+    rpc: {
+      waitlist_process: () => [
+        entry({ entry_id: "w1", phone: "(312) 555-0199", text_ok: true }),
+        entry({ entry_id: "w2", phone: "(416) 555-0123", text_ok: true }),
+      ],
+      waitlist_unmark: null,
+    },
+  });
+  const r = await runWaitlist(null, BASE);
+  assert.equal(r.told, 2);
+  assert.equal(emails.length, 2, "both still get the email");
+  assert.equal(sent.length, 1, "only the spot with consent gets a text");
+  assert.equal(sent[0].to, "+13125550199");
+  assert.match(sent[0].body, /^Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM just opened up for Silk press\. First to claim it gets it: https:\/\/www\.clientelesuite\.com\/book\/studio-rowe\/claim\?t=/);
+  assert.ok(sent[0].body.endsWith("Reply STOP to opt out."));
+  assert.equal(offerText(entry({ offers: [...offers, { ...offers[0], id: "o2", slot_time: "11:00:00" }] }), BASE).includes("2 times just opened up"), true);
+});
+
+// ---------- The words ----------
+const LONG = "The Very Long Name Hair & Beauty Studio and Barber Lounge of Chicago";
+const samples = () => [
+  texts.confirmationText({ business: LONG, service: "Full head highlights with toner and blow-dry", date: "2026-12-10", time: "14:30:00", link: `${BASE}/v/${TOKEN}` }),
+  texts.reminderText({ business: LONG, service: "Silk press", date: "2026-12-10", time: "09:00:00", today: "2026-12-09", link: `${BASE}/v/${TOKEN}` }),
+  texts.movedText({ business: LONG, service: "Silk press", date: "2026-12-10", time: "09:00:00", link: `${BASE}/v/${TOKEN}` }),
+  texts.cancelledText({ business: LONG, service: "Silk press", date: "2026-12-10", time: "09:00:00", link: `${BASE}/book/studio-rowe` }),
+  texts.waitlistText({ business: LONG, service: "Silk press", offers: [{ slot_date: "2026-12-11", slot_time: "09:00:00", claim_token: TOKEN }], bookUrl: `${BASE}/book/studio-rowe`, manageToken: TOKEN }),
+  texts.requestApprovedText({ business: LONG, service: "Fine line tattoo", link: `${BASE}/book/studio-rowe?request=${"c".repeat(48)}` }),
+  texts.testText(),
+];
+
+test("every text starts with who it's from, stays plain (GSM) and fits in 2 parts even with long names and the STOP line", () => {
+  for (const body of samples()) {
+    const full = texts.withOptOut(body, true);
+    assert.ok(texts.smsSegments(full) <= 2, `${texts.smsSegments(full)} parts: ${full}`);
+    assert.ok(/^[\x20-\x7E]+$/.test(full), `plain characters only: ${full}`);
+    assert.ok(full.endsWith("Reply STOP to opt out."));
+  }
+  // Long names are cut at a word, never mid-word.
+  for (const body of samples().slice(0, 6)) assert.ok(body.startsWith("The Very Long Name Hair & Beauty via Clientele: "), body);
+  assert.match(samples()[0], /You're booked for Full head highlights with toner on /);
+});
+
+test("curly quotes and dashes in names are swapped so they don't cost extra parts", () => {
+  const body = texts.confirmationText({ business: "Gia’s Studio — West", service: "Cut “and” color", date: "2026-12-10", time: "14:30:00", link: "https://x.test/v/1" });
+  assert.ok(body.startsWith("Gia's Studio - West via Clientele: You're booked for Cut \"and\" color"));
+  assert.equal(texts.smsSegments("a".repeat(160)), 1);
+  assert.equal(texts.smsSegments("a".repeat(161)), 2);
+  assert.equal(texts.smsSegments("é".repeat(10) + "😀"), 1);
+});
+
+test("reminders say today or tomorrow when they can", () => {
+  const r = texts.reminderText({ business: "B", service: "S", date: "2026-12-10", time: "09:00:00", today: "2026-12-09", link: "L" });
+  assert.equal(r, "B via Clientele: Reminder, S tomorrow at 9:00 AM. Reschedule, cancel or running late: L");
+  const t = texts.reminderText({ business: "B", service: "S", date: "2026-12-10", time: "09:00:00", today: "2026-12-10", link: "L" });
+  assert.match(t, /S today at 9:00 AM/);
+});
+
+test("the consent words carry everything carriers look for", () => {
+  for (const words of Object.values(texts.CONSENT_WORDS)) {
+    assert.match(words, /^Text me about this/);
+    assert.match(words, /Msg & data rates may apply\./);
+    assert.match(words, /Msg frequency varies\./);
+    assert.match(words, /Reply STOP to opt out, HELP for help\./);
+  }
+  assert.match(texts.CONSENT_WORDS.booking, /confirmation, reminders, schedule changes/);
+  assert.match(texts.CONSENT_WORDS.waitlist, /when a time opens up/);
+});
+
+// ---------- Saving the choice ----------
+test("a tick is saved only for a number that can get texts", async () => {
+  useDb({ tables: { bookings: [], text_consents: [] } });
+  assert.equal(await server.setTextConsent("bookings", { id: "b1" }, true, "(312) 555-0199", "booking"), true);
+  assert.equal(await server.setTextConsent("bookings", { id: "b1" }, true, "+44 20 7946 0958", "booking"), false);
+  assert.equal(await server.setTextConsent("bookings", { id: "b1" }, false, "(312) 555-0199", "booking"), false);
+});
+
+// ---------- Control Room test text ----------
+test("the Control Room test text is owner only, checks the number and is limited per hour", async () => {
+  const { sendTestText } = await import("../app/(studio)/dashboard/admin/control/actions.js");
+  const form = (phone) => {
+    const f = new FormData();
+    f.set("phone", phone);
+    return f;
+  };
+  process.env.ADMIN_EMAILS = "owner@example.com";
+  let count = 0;
+  useDb({ user: { id: "u1", email: "someone@example.com" }, tables: {} });
+  assert.deepEqual(await sendTestText(null, form("(312) 555-0199")), { error: "Not allowed." });
+  useDb({ user: { id: "u1", email: "owner@example.com" }, tables: {}, rpc: { rate_ok: () => ++count <= 3 } });
+  assert.match((await sendTestText(null, form("12345"))).error, /US or Canadian mobile/);
+  for (let i = 0; i < 3; i++) assert.ok((await sendTestText(null, form("(312) 555-0199"))).success);
+  assert.match((await sendTestText(null, form("(312) 555-0199"))).error, /3 test texts this hour/);
+  assert.equal(sent.length, 3);
+  assert.ok(sent[0].body.startsWith("Clientele: This is a test text"));
+  twilioOff();
+  assert.match((await sendTestText(null, form("(312) 555-0199"))).error, /isn't set up yet/);
+  assert.equal(sent.length, 3);
+});

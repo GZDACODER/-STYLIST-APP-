@@ -37,7 +37,7 @@ export default function TermsPage() {
         a subscription (&quot;you&quot;), and their clients, who book through the business&apos;s
         booking page for free. Clients never pay {BRAND_NAME} anything to book; any deposit or
         price they pay goes to the business. These terms are mainly for businesses. Clients who book through a business&apos;s booking page agree to the parts
-        that apply to them (sections 6, 9 and 10), and their appointment itself is between them
+        that apply to them (sections 6, 7, 10 and 11), and their appointment itself is between them
         and that business.
       </p>
       <p>You must be at least 18 and able to enter a contract to create a business account.</p>
@@ -158,7 +158,48 @@ export default function TermsPage() {
         should contact the business directly about their appointment, deposit or refund.
       </p>
 
-      <h2>7. Acceptable use</h2>
+      <h2 id="texts">7. Text messages (SMS)</h2>
+      <p>
+        Clients can choose to get text messages from {BRAND_NAME} about their bookings by ticking
+        a &quot;Text me&quot; box on a booking page. The box is never ticked for them, and booking
+        never depends on it. These terms apply to those texts:
+      </p>
+      <ul>
+        <li>
+          <strong>Program:</strong> {BRAND_NAME} appointment notifications, sent on behalf of the
+          business you booked with: booking confirmations, reminders about 24 hours before,
+          notices when an appointment is moved or cancelled, waitlist offers when a time opens
+          up, a booking link when a request is approved, and one-time codes to confirm your
+          number. No marketing.
+        </li>
+        <li>
+          <strong>Message frequency varies</strong>, usually one to three texts per appointment.
+        </li>
+        <li>
+          <strong>Msg &amp; data rates may apply</strong> from your mobile carrier. {BRAND_NAME}
+          doesn&apos;t charge for texts.
+        </li>
+        <li>
+          Reply <strong>STOP</strong> to any text to opt out; you&apos;ll get one message
+          confirming it and no more texts. Reply <strong>START</strong> to opt back in. Reply{" "}
+          <strong>HELP</strong> for help, or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </li>
+        <li>
+          Carriers are not liable for delayed or undelivered messages. Texts can be late or not
+          arrive (for example out of coverage), so the emails stay the main record of your
+          booking.
+        </li>
+        <li>
+          Mobile numbers and text consent aren&apos;t shared with or sold to third parties for
+          marketing. See the <Link href="/privacy#texts">Privacy Policy</Link>.
+        </li>
+        <li>
+          Businesses: you can&apos;t use {BRAND_NAME} to text anyone who hasn&apos;t asked for
+          texts, and you can&apos;t tick the box for a client.
+        </li>
+      </ul>
+
+      <h2>8. Acceptable use</h2>
       <p>Don&apos;t use {BRAND_NAME} to:</p>
       <ul>
         <li>break any law, or offer services that are illegal where you or your clients are;</li>
@@ -172,7 +213,7 @@ export default function TermsPage() {
       </ul>
       <p>We may pause or close accounts that break these rules.</p>
 
-      <h2>8. Our service</h2>
+      <h2>9. Our service</h2>
       <ul>
         <li>
           We work to keep {BRAND_NAME} running and your information safe, but we can&apos;t
@@ -186,14 +227,14 @@ export default function TermsPage() {
         <li>The {BRAND_NAME} name, design and software belong to us.</li>
       </ul>
 
-      <h2>9. Disclaimers</h2>
+      <h2>10. Disclaimers</h2>
       <p>
         {BRAND_NAME} is provided &quot;as is&quot; and &quot;as available&quot;. To the extent
         the law allows, we make no other promises, including that it will suit a particular
-        purpose, or that every email (such as a reminder) will be delivered or read.
+        purpose, or that every email or text (such as a reminder) will be delivered or read.
       </p>
 
-      <h2>10. Limit of liability</h2>
+      <h2>11. Limit of liability</h2>
       <p>
         To the extent the law allows, we&apos;re not liable for indirect or knock-on losses, such
         as lost profits, lost bookings or lost data, and our total liability for any claim is
@@ -201,14 +242,14 @@ export default function TermsPage() {
         liability that can&apos;t be limited by law.
       </p>
 
-      <h2>11. Your responsibility to us</h2>
+      <h2>12. Your responsibility to us</h2>
       <p>
         If someone makes a claim against us because of how you used {BRAND_NAME}, your content,
         your services or your dealings with your clients, you agree to cover our reasonable costs
         of dealing with it.
       </p>
 
-      <h2>12. Ending things</h2>
+      <h2>13. Ending things</h2>
       <ul>
         <li>You can stop using {BRAND_NAME} and cancel your plan at any time.</li>
         <li>
@@ -219,16 +260,16 @@ export default function TermsPage() {
           We may close an account that breaks these terms, or that hasn&apos;t been used or paid
           for in a long time, and we&apos;ll give notice by email where we reasonably can.
         </li>
-        <li>Sections 4 to 11 continue to apply after an account is closed.</li>
+        <li>Sections 4 to 12 continue to apply after an account is closed.</li>
       </ul>
 
-      <h2>13. Changes to these terms</h2>
+      <h2>14. Changes to these terms</h2>
       <p>
         We may update these terms. If a change is important, we&apos;ll email you before it takes
         effect. Continuing to use {BRAND_NAME} after a change means you accept the new terms.
       </p>
 
-      <h2>14. General</h2>
+      <h2>15. General</h2>
       <ul>
         <li>
           {GOVERNING_STATE
@@ -242,7 +283,7 @@ export default function TermsPage() {
         <li>These terms and our Privacy Policy are the whole agreement between us about {BRAND_NAME}.</li>
       </ul>
 
-      <h2>15. Contact</h2>
+      <h2>16. Contact</h2>
       <p>
         Questions about these terms? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>

@@ -14,6 +14,9 @@ import ControlTabs from "./ControlTabs";
 import { templateFor } from "@/lib/templates";
 import CopyLinkButton from "@/components/dash/CopyLinkButton";
 import { publicSiteUrl } from "@/lib/siteUrl";
+import { twilioConfigured } from "@/lib/texts";
+import { displayPhone, textCodesEnabled } from "@/lib/phone";
+import TextingCard from "./TextingCard";
 
 export const metadata = { title: `Control Room · ${BRAND_NAME}` };
 export const dynamic = "force-dynamic";
@@ -134,6 +137,11 @@ export default async function ControlRoomPage() {
   const jobStatus = !job ? "fail" : jobLate ? "fail" : (calls?.bad_1h || 0) > 0 || (job.failed_1h || 0) > 0 ? "warn" : "ok";
   const emailOn = Boolean(env.RESEND_API_KEY && env.EMAIL_FROM);
   const emailsToday = Number(s.emails_today || 0);
+  // Texts: on once the three Twilio settings are in Vercel. Never shows keys.
+  const textsOn = twilioConfigured();
+  const textsOff = String(env.TEXT_MESSAGES || "").toLowerCase() === "off";
+  const twilioFrom = String(env.TWILIO_FROM || "").trim();
+  const textFrom = twilioFrom.startsWith("MG") ? "a Twilio Messaging Service" : displayPhone(twilioFrom);
 
   const tiles = [
     {
@@ -197,9 +205,13 @@ export default async function ControlRoomPage() {
     },
     {
       name: "Text messages",
-      status: env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM ? "ok" : "warn",
-      value: env.TWILIO_ACCOUNT_SID ? "On" : "Not set up",
-      note: env.TWILIO_ACCOUNT_SID ? "Twilio" : "Twilio · on your to-do list",
+      status: textsOn ? "ok" : "warn",
+      value: textsOn ? "On" : textsOff ? "Off" : env.TWILIO_ACCOUNT_SID ? "Check settings" : "Not set up",
+      note: textsOn
+        ? "Twilio · to clients who tick “Text me”"
+        : env.TWILIO_ACCOUNT_SID && !textsOff
+          ? "A Twilio setting in Vercel looks wrong · see TEXTS_SETUP.md"
+          : "Twilio · on your to-do list · emails only for now",
     },
     {
       name: "Assistant",
@@ -246,6 +258,8 @@ export default async function ControlRoomPage() {
           <Tile key={t.name} t={t} />
         ))}
       </section>
+
+      <TextingCard configured={textsOn} from={textFrom} switchedOff={textsOff} codesOn={textCodesEnabled()} />
 
       <section className="card cr-demo">
         <h2>Your accounts</h2>

@@ -101,7 +101,7 @@ export default function NotifyMe({ handle, name, services, words, primary = fals
         <input name="email" type="email" autoComplete="email" maxLength={200} required />
       </label>
       <label>
-        Mobile (optional, for text alerts later)
+        Mobile (optional)
         <input name="phone" type="tel" autoComplete="tel" maxLength={40} />
       </label>
       <div className="pp-actions">

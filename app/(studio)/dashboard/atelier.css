@@ -1603,3 +1603,19 @@
   border-color: var(--gold-bright);
   box-shadow: none;
 }
+
+/* ---------- Control Room: Texting card (TextingCard.js) ---------- */
+form.cr-text-test {
+  flex-direction: row;
+  align-items: flex-end;
+  margin: 0 0 12px;
+}
+
+.cr-text-test .cr-text-test-label {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.cr-text-test .button {
+  flex: 0 0 auto;
+}

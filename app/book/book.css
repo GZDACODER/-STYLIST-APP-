@@ -2762,3 +2762,25 @@ body:has(.bk) .gd-layer .gd-next {
     box-shadow: none;
   }
 }
+
+/* ---------- "Text me about this booking" (TextConsent.js) ---------- */
+.bk .bk-text-consent {
+  margin: 4px 0 16px;
+}
+
+.bk .bk-text-consent .check-row {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.bk .bk-text-consent-fine {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.bk .bk-text-consent-note {
+  margin: 6px 0 0 32px;
+  font-size: 0.8125rem;
+}

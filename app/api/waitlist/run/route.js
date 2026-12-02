@@ -5,6 +5,7 @@ import { runWaitlist, waitlistConfigured } from "@/lib/waitlist";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runPlanReminders } from "@/lib/planReminders";
 import { runBookingEmails } from "@/lib/bookingEmails";
+import { runBookingTexts } from "@/lib/textsServer";
 import { runWrapups } from "@/lib/wrapupEmails";
 import { runWeeklySummaries } from "@/lib/weeklySummary";
 import { reportError } from "@/lib/errorAlerts";
@@ -71,6 +72,15 @@ export async function POST(request) {
     await reportError("Every-minute job", error, { extra: "Booking emails failed" });
   }
 
+  // The same confirmations and reminders as texts, for clients who asked
+  // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
+  let bookingTexts = { sent: 0 };
+  try {
+    bookingTexts = await runBookingTexts();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Booking texts failed" });
+  }
+
   // 8 PM: "How did today go?" to each business with visits to mark.
   let wrapups = { sent: 0 };
   try {
@@ -120,6 +130,7 @@ export async function POST(request) {
       birthdayEmails: clientEmails.birthdays,
       standingHeld: bookingEmails.held,
       bookingEmails: bookingEmails.sent,
+      bookingTexts: bookingTexts.sent,
       wrapups: wrapups.sent,
       weeklySummaries: weekly.sent,
     });

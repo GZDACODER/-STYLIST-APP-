@@ -18,6 +18,7 @@ import PageGuide from "@/components/guide/PageGuide";
 import { useTemplate } from "@/components/TemplateContext";
 import RequestForm from "./RequestForm";
 import PhotoPicker from "@/components/PhotoPicker";
+import TextConsent from "./TextConsent";
 
 // How many dates to show before "More dates".
 const FIRST_DATES = 12;
@@ -107,6 +108,8 @@ export default function BookingFlow({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
+  // "Text me about this booking": never ticked for them.
+  const [textConsent, setTextConsent] = useState(false);
   // Filled in from last time on this phone (lib/clientDetails).
   const who = verified ? viewer_email || viewer_phone : null;
   useEffect(() => {
@@ -214,6 +217,7 @@ export default function BookingFlow({
     setShowAllDates(false);
     setBookError(null);
     setAgreed(false);
+    setTextConsent(false);
     setShowWaitlist(false);
   }
 
@@ -250,6 +254,7 @@ export default function BookingFlow({
         invite,
         photos: photoPaths,
         requestToken: approvedRequest?.serviceId === serviceId ? approvedRequest.token : null,
+        textConsent,
       });
       if (result.error) {
         setBookError(result.error);
@@ -297,8 +302,8 @@ export default function BookingFlow({
           {clockTime(confirmation.start_time)} – {clockTime(confirmation.end_time)}
         </p>
         <p className="muted small-text">
-          {zoneNote} We&apos;ve emailed you a confirmation. Its &quot;Manage my appointment&quot; link lets you
-          move or cancel it.
+          {zoneNote} We&apos;ve emailed you a confirmation{textConsent && textsAvailable ? " and will text you one too" : ""}. Its
+          &quot;Manage my appointment&quot; link lets you move or cancel it.
         </p>
         <button type="button" className="button secondary" onClick={bookAnother}>
           Book another appointment
@@ -604,6 +609,7 @@ export default function BookingFlow({
           <p className="bk-lede">{service.name}</p>
           <WaitlistForm
             slug={slug}
+            businessName={business_name}
             service={service}
             verified={verified}
             viewerPhone={viewer_phone}
@@ -635,6 +641,9 @@ export default function BookingFlow({
                   ? "To book, confirm your mobile number. We'll text you a code."
                   : "To book, confirm your email. We'll email you a code."}
               </p>
+              {/* Shown before the code too, so the choice is clear up front
+                  (it's kept when they come back confirmed). */}
+              <TextConsent kind="booking" checked={textConsent} onChange={setTextConsent} businessName={business_name} />
               <VerifyClient onVerified={refreshAfterLogin} textCodes={textCodes} />
             </>
           ) : (
@@ -684,6 +693,8 @@ export default function BookingFlow({
                   </p>
                 </>
               )}
+
+              <TextConsent kind="booking" checked={textConsent} onChange={setTextConsent} businessName={business_name} />
 
               {intake?.needed && (
                 <IntakeFields intake={intake} businessName={business_name} value={intakeValue} onChange={setIntakeValue} />

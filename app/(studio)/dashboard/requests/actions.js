@@ -9,6 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { emailButton, emailCard, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
 import { publicSiteUrl } from "@/lib/siteUrl";
 import { isDemo, DEMO_LOCKED } from "@/lib/demo";
+import { requestApprovedText } from "@/lib/texts";
+import { sendClientText } from "@/lib/textsServer";
 
 async function myRequest(id) {
   const supabase = await createClient();
@@ -54,6 +56,13 @@ export async function approveRequest(prev, formData) {
       },
     ]).catch(() => {});
   }
+  // A text too, if they ticked "Text me about this request" (step 0085 SQL).
+  await sendClientText({
+    phone: rq.client_phone,
+    consentAt: rq.text_consent_at,
+    kind: "request approved",
+    body: requestApprovedText({ business: s.business_name, service: rq.service_name, link }),
+  });
   // No revalidate here: the card stays with its "Approved" message (the
   // tabs update next time the page opens).
   return { success: `Approved. ${rq.client_name} has been emailed a link to book.`, link };
