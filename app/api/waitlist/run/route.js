@@ -72,15 +72,6 @@ export async function POST(request) {
     await reportError("Every-minute job", error, { extra: "Booking emails failed" });
   }
 
-  // The same confirmations and reminders as texts, for clients who asked
-  // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
-  let bookingTexts = { sent: 0 };
-  try {
-    bookingTexts = await runBookingTexts();
-  } catch (error) {
-    await reportError("Every-minute job", error, { extra: "Booking texts failed" });
-  }
-
   // 8 PM: "How did today go?" to each business with visits to mark.
   let wrapups = { sent: 0 };
   try {
@@ -114,6 +105,17 @@ export async function POST(request) {
     if (!/follower|profile_followers/.test(String(error?.message))) {
       await reportError("Every-minute job", error, { extra: "Opening alerts failed" });
     }
+  }
+
+  // The same confirmations and reminders as texts, for clients who asked
+  // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md). Run
+  // after the emails, wrap-ups and summaries, and capped (25 texts, 20
+  // seconds), so a slow Twilio can't hold any of them up.
+  let bookingTexts = { sent: 0 };
+  try {
+    bookingTexts = await runBookingTexts();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Booking texts failed" });
   }
 
   if (!waitlistConfigured()) {

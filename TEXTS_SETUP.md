@@ -88,13 +88,13 @@ pages show a **"Text me about this booking"** box). The reviewers look at it.
 **Use case summary** (paste):
 
 ```
-Appointment reminders and account notifications for clients of independent beauty, barber, tattoo and tutoring businesses that book through Clientele. Clients who tick an optional, unticked-by-default "Text me about this booking" box on a business's Clientele booking page get a booking confirmation, a reminder about 24 hours before the appointment, a notice if the appointment is moved or cancelled, and waitlist offers when a time they asked for opens up. Clientele also texts one-time codes to confirm a client's phone number when they request one. No marketing or promotional messages are sent. Every message names the business and Clientele. The first message to a number says "Reply STOP to opt out"; STOP and HELP are honored.
+Appointment reminders and account notifications for clients of independent beauty, barber, tattoo and tutoring businesses that book through Clientele. Clients who tick an optional, unticked-by-default "Text me about this booking" box on a business's Clientele booking page get a booking confirmation, a reminder about 24 hours before the appointment, a notice if the appointment is moved or cancelled, and waitlist offers when a time they asked for opens up. Clientele also texts one-time codes to confirm a client's phone number when they request one. No marketing or promotional messages are sent. Every message names the business and Clientele. The first message to a number says "Reply STOP to opt out, HELP for help."; STOP and HELP are honored.
 ```
 
 **Opt-in workflow / description** (paste):
 
 ```
-Clients opt in on the business's public Clientele booking page (for example https://www.clientelesuite.com/book/maison-demo-1f355e). After choosing a service and time, the "Your details" step shows a checkbox that is NOT ticked by default, labelled: "Text me about this booking (confirmation, reminders, schedule changes). Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help." Under it: "Optional. Texts come from Clientele on behalf of [the business]. We don't share or sell your number." with links to the Privacy Policy and Terms. Booking does not require ticking it. The waitlist form has the same unticked box: "Text me about this waitlist (when a time opens up)." with the same disclosures. We store the time of each opt-in with the wording shown. Privacy Policy (text messaging section): https://www.clientelesuite.com/privacy#texts  Terms (SMS section): https://www.clientelesuite.com/terms#texts
+Clients opt in on the business's public Clientele booking page (for example https://www.clientelesuite.com/book/maison-demo-1f355e). After choosing a service and time, the "Your details" step shows a checkbox that is NOT ticked by default, labelled: "Text me about this booking (confirmation, reminders, schedule changes). Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help." Under it: "Optional. Texts come from Clientele on behalf of [the business]. We don't share or sell your number." with links to the Privacy Policy and Terms. Booking does not require ticking it. The waitlist form has the same unticked box: "Text me about this waitlist (when a time opens up)." and services that need a request first have one on the request form once a mobile number is typed: "Text me about this request (when it's approved, with the link to book)." Both carry the same disclosures. We store the time of each opt-in with the wording shown. Privacy Policy (text messaging section): https://www.clientelesuite.com/privacy#texts  Terms (SMS section): https://www.clientelesuite.com/terms#texts
 ```
 
 **Opt-in proof / image URL**: `https://www.clientelesuite.com/book/maison-demo-1f355e`
@@ -107,7 +107,7 @@ Privacy Policy link too if there's a second box: `https://www.clientelesuite.com
 **Sample messages** (these are copied from the app's real texts; paste one per box):
 
 ```
-Studio Rowe via Clientele: You're booked for Silk press on Thu Dec 10 at 2:30 PM. Manage or cancel: https://www.clientelesuite.com/v/3f9c2a7be41d8c05a6e2f1b9d7c34e8a0b5f6d2c9e1a7b4f8c3d6e0a2b5f9c1d Reply STOP to opt out.
+Studio Rowe via Clientele: You're booked for Silk press on Thu Dec 10 at 2:30 PM. Manage or cancel: https://www.clientelesuite.com/v/3f9c2a7be41d8c05a6e2f1b9d7c34e8a0b5f6d2c9e1a7b4f8c3d6e0a2b5f9c1d Reply STOP to opt out, HELP for help.
 ```
 
 ```
@@ -166,9 +166,20 @@ email and ask what exactly they need.
 
 3. Go to **Deployments**, tap **⋯** on the top one → **Redeploy** → **Redeploy**.
 
-That's it: from the next booking on, clients who tick the box get texts.
-Clients who booked or joined the waitlist **before** this change only get
-emails (they never ticked the new box).
+That's it. What happens next:
+
+- **Clients who ticked the box while Twilio was off** (the box shows from the
+  day this version goes live, so verification reviewers can see it):
+  - their **24-hour reminders** start going by text, for any upcoming visit;
+  - they get a **"You're booked" text only if that booking was made, moved or
+    confirmed in the last day**. Older bookings don't all get a late "You're
+    booked" text the moment you switch texts on;
+  - moved/cancelled notices and waitlist offers go by text from now on.
+- **Clients who booked or joined the waitlist before the box existed** (before
+  the step 0085 SQL) never ticked it, so they get emails only.
+- **Standing appointments you set up for a client** are emails only: the
+  client never ticked a box for them. (If the client books a visit themselves
+  and ticks the box, that visit gets texts.)
 
 To switch client texts off again without deleting anything, add
 `TEXT_MESSAGES` = `off` in Vercel and redeploy. Delete it (and redeploy) to
@@ -225,10 +236,12 @@ confirmation text within a minute or two.
 | Waitlist offer | When a time they want opens up (only if they ticked the waitlist's "Text me" box) |
 | Request approved | When you approve a "request first" request (only if they ticked the box on the request) |
 
-The very first text to a number ends with "Reply STOP to opt out." If a client
-replies **STOP**, Twilio stops all texts to them at once and tells Clientele the
-next time it tries; Clientele then stops trying and keeps emailing them. They
-can reply **START** to get texts again. **HELP** gets Twilio's standard help
+The very first text to a number ends with "Reply STOP to opt out, HELP for
+help." If a client replies **STOP**, Twilio stops all texts to them at once and
+tells Clientele the next time it tries; Clientele then clears their "Text me"
+choices and keeps emailing them. To get texts again they reply **START** and
+tick the "Text me" box again the next time they book (their next text repeats
+the STOP and HELP line). **HELP** gets Twilio's standard help
 reply; to change its words, in Twilio open **Messaging → Services** (or your
 number's settings) → **Opt-out management**.
 

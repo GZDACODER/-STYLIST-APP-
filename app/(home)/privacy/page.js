@@ -150,8 +150,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Stopping texts:</strong> reply <strong>STOP</strong> to any text to stop them at
-          once. We&apos;ll keep emailing you about your bookings. To start again, reply{" "}
-          <strong>START</strong>, or tick the box again when you next book.
+          once. We&apos;ll keep emailing you about your bookings. To get texts again, reply{" "}
+          <strong>START</strong> and tick the &quot;Text me&quot; box again the next time you book.
         </li>
         <li>
           <strong>Help:</strong> reply <strong>HELP</strong> to any text, or email{" "}

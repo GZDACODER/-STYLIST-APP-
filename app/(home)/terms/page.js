@@ -181,7 +181,8 @@ export default function TermsPage() {
         </li>
         <li>
           Reply <strong>STOP</strong> to any text to opt out; you&apos;ll get one message
-          confirming it and no more texts. Reply <strong>START</strong> to opt back in. Reply{" "}
+          confirming it and no more texts. To opt back in, reply <strong>START</strong> and tick
+          the &quot;Text me&quot; box again the next time you book. Reply{" "}
           <strong>HELP</strong> for help, or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </li>
         <li>

@@ -60,10 +60,102 @@ alter table public.text_consents enable row level security;
 -- on purpose: only the app's server (with the secret key) uses this table.
 revoke all on public.text_consents from anon, authenticated;
 
+-- ============ ONLY THE CLIENT CAN SAY YES ============
+-- A business can edit its own bookings, waitlist and requests from the
+-- browser. It must never be able to tick "Text me" for a client (or reset
+-- the "already sent" marks), or it could make Clientele's shared number
+-- text anyone, again and again. So, for anything written from the browser
+-- (the anon and authenticated roles):
+--  * a new row never arrives with consent or "sent" marks;
+--  * an edit can clear consent, never set or move it, and can't touch the
+--    "sent" marks.
+-- Only the app's server (after the client ticks the box) and the
+-- database's own functions can save consent. A consent time in the future
+-- is pulled back to now, so it can never outrank a later STOP. And when the
+-- client's phone number changes, the old consent goes with it.
+create or replace function public.bookings_text_consent_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.text_consent_at := null;
+      new.text_confirmed_at := null;
+      new.text_reminded_for := null;
+    else
+      if new.text_consent_at is not null then
+        new.text_consent_at := old.text_consent_at;
+      end if;
+      new.text_confirmed_at := old.text_confirmed_at;
+      new.text_reminded_for := old.text_reminded_for;
+    end if;
+  end if;
+  if new.text_consent_at > now() then
+    new.text_consent_at := now();
+  end if;
+  if tg_op = 'UPDATE'
+    and public.phone_key(new.client_phone) is distinct from public.phone_key(old.client_phone)
+    and new.text_consent_at is not distinct from old.text_consent_at then
+    new.text_consent_at := null;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists bookings_text_consent_guard on public.bookings;
+create trigger bookings_text_consent_guard
+  before insert or update on public.bookings
+  for each row execute function public.bookings_text_consent_guard();
+
+-- The same rule for waitlist spots and requests. tg_argv[0]: the column
+-- that holds the client's phone number on that table.
+create or replace function public.text_consent_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.text_consent_at := null;
+    elsif new.text_consent_at is not null then
+      new.text_consent_at := old.text_consent_at;
+    end if;
+  end if;
+  if new.text_consent_at > now() then
+    new.text_consent_at := now();
+  end if;
+  if tg_op = 'UPDATE'
+    and public.phone_key(to_jsonb(new) ->> tg_argv[0]) is distinct from public.phone_key(to_jsonb(old) ->> tg_argv[0])
+    and new.text_consent_at is not distinct from old.text_consent_at then
+    new.text_consent_at := null;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists waitlist_entries_text_consent_guard on public.waitlist_entries;
+create trigger waitlist_entries_text_consent_guard
+  before insert or update on public.waitlist_entries
+  for each row execute function public.text_consent_guard('phone');
+
+drop trigger if exists booking_requests_text_consent_guard on public.booking_requests;
+create trigger booking_requests_text_consent_guard
+  before insert or update on public.booking_requests
+  for each row execute function public.text_consent_guard('client_phone');
+
+revoke execute on function public.bookings_text_consent_guard() from public, anon, authenticated;
+revoke execute on function public.text_consent_guard() from public, anon, authenticated;
+
 -- ============ WHICH TEXTS ARE DUE ============
 -- Same timing as the booking emails (booking_due_emails in 0030):
 --  * 'confirmation': soon after a booking is confirmed (straight away with
 --    no deposit, or once the deposit is paid). Standing visits: a week ahead.
+--    Only while that's recent (booked, moved or confirmation-emailed in the
+--    last day): when texts are first switched on, older bookings don't all
+--    get a late "You're booked" text. Their reminders still go.
 --  * 'reminder': 24 hours before, if it was booked or moved before then.
 -- Only for bookings whose client asked for texts, and not for a number that
 -- opted out after asking. The every-minute check sends them.
@@ -97,13 +189,14 @@ as $$
     join public.stylists s on s.id = b.stylist_id
     where b.status = 'confirmed'
       and b.text_consent_at is not null
+      and b.text_consent_at <= now()
       and coalesce(b.client_phone, '') <> ''
       and b.booking_date >= (now() at time zone s.timezone)::date - 1
       and not exists (
         select 1 from public.text_consents t
         where t.phone = '+' || public.phone_key(b.client_phone)
           and t.opted_out_at is not null
-          and t.opted_out_at > b.text_consent_at
+          and t.opted_out_at >= b.text_consent_at
       )
   )
   select d.id,
@@ -123,7 +216,8 @@ as $$
         and d.starts_at <= now() + interval '24 hours'
         and d.set_at < d.starts_at - interval '24 hours')
       or (d.text_confirmed_at is null
-        and (d.standing_series_id is null or d.starts_at <= now() + interval '7 days'))
+        and (d.standing_series_id is null or d.starts_at <= now() + interval '7 days')
+        and greatest(d.set_at, coalesce(d.confirmation_sent_at, d.set_at)) > now() - interval '1 day')
     )
   order by d.starts_at
   limit 100
@@ -167,7 +261,9 @@ end;
 $$;
 
 -- Twilio says this number replied STOP: note it, and stop asking to text it
--- (every booking and waitlist spot with that number goes back to email only).
+-- (every booking, waitlist spot and request with that number goes back to
+-- email only). If they tick a box again later, their next text is treated as
+-- a first text again, so it repeats how to opt out.
 create or replace function public.text_opt_out(p_phone text)
 returns void
 language plpgsql
@@ -184,11 +280,13 @@ begin
   insert into public.text_consents (phone, opted_out_at, updated_at)
   values ('+' || v_key, now(), now())
   on conflict (phone) do update
-    set opted_out_at = now(), updated_at = now();
+    set opted_out_at = now(), first_texted_at = null, updated_at = now();
   update public.bookings set text_consent_at = null
   where text_consent_at is not null and public.phone_key(client_phone) = v_key;
   update public.waitlist_entries set text_consent_at = null
   where text_consent_at is not null and public.phone_key(phone) = v_key;
+  update public.booking_requests set text_consent_at = null
+  where text_consent_at is not null and public.phone_key(client_phone) = v_key;
 exception
   when check_violation then
     -- Not a US or Canadian number: nothing was ever texted to it.

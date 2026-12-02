@@ -155,10 +155,10 @@ test("before the SQL is run (no consent table) nobody counts as having asked", a
   assert.equal(sent.length, 0);
 });
 
-test("the first text to a number ends 'Reply STOP to opt out.'; later ones don't", async () => {
+test("the first text to a number ends 'Reply STOP to opt out, HELP for help.'; later ones don't", async () => {
   useDb({ tables: { text_consents: [] } });
   await server.sendClientText({ phone: "(312) 555-0199", body: "Studio Rowe: hi", consentAt: new Date().toISOString() });
-  assert.ok(sent[0].body.endsWith("Reply STOP to opt out."));
+  assert.ok(sent[0].body.endsWith("Reply STOP to opt out, HELP for help."));
   useDb({ tables: { text_consents: [{ phone: "+13125550199", first_texted_at: "2026-11-01T00:00:00Z", opted_out_at: null }] } });
   await server.sendClientText({ phone: "(312) 555-0199", body: "Studio Rowe: hi", consentAt: new Date().toISOString() });
   assert.equal(sent[1].body, "Studio Rowe: hi");
@@ -339,7 +339,7 @@ test("waitlist offers are texted only to spots that ticked the new box; old spot
   assert.equal(sent.length, 1, "only the spot with consent gets a text");
   assert.equal(sent[0].to, "+13125550199");
   assert.match(sent[0].body, /^Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM just opened up for Silk press\. First to claim it gets it: https:\/\/www\.clientelesuite\.com\/book\/studio-rowe\/claim\?t=/);
-  assert.ok(sent[0].body.endsWith("Reply STOP to opt out."));
+  assert.ok(sent[0].body.endsWith("Reply STOP to opt out, HELP for help."));
   assert.equal(offerText(entry({ offers: [...offers, { ...offers[0], id: "o2", slot_time: "11:00:00" }] }), BASE).includes("2 times just opened up"), true);
 });
 
@@ -360,7 +360,7 @@ test("every text starts with who it's from, stays plain (GSM) and fits in 2 part
     const full = texts.withOptOut(body, true);
     assert.ok(texts.smsSegments(full) <= 2, `${texts.smsSegments(full)} parts: ${full}`);
     assert.ok(/^[\x20-\x7E]+$/.test(full), `plain characters only: ${full}`);
-    assert.ok(full.endsWith("Reply STOP to opt out."));
+    assert.ok(full.endsWith("Reply STOP to opt out, HELP for help."));
   }
   // Long names are cut at a word, never mid-word.
   for (const body of samples().slice(0, 6)) assert.ok(body.startsWith("The Very Long Name Hair & Beauty via Clientele: "), body);
@@ -422,4 +422,118 @@ test("the Control Room test text is owner only, checks the number and is limited
   twilioOff();
   assert.match((await sendTestText(null, form("(312) 555-0199"))).error, /isn't set up yet/);
   assert.equal(sent.length, 3);
+});
+
+// ---------- Forged or future consent ----------
+// The database guard (0085: bookings_text_consent_guard, text_consent_guard)
+// stops a business ticking the box from the browser: rows written as anon or
+// authenticated arrive with no consent and can only clear it; the "sent"
+// marks can't be reset; a phone change clears consent; a future time is
+// pulled back to now. That is checked against Postgres (see the commit
+// notes). On the app side, every consent write goes through the server's
+// admin client, and a future consent time never outranks a STOP:
+test("a consent time in the future counts as now, so it can't beat a STOP", async () => {
+  const soon = new Date(Date.now() + 60_000).toISOString();
+  useDb({ tables: { text_consents: [{ phone: "+13125550199", first_texted_at: null, opted_out_at: soon }] } });
+  const forged = new Date(Date.now() + 365 * 86400_000).toISOString();
+  assert.deepEqual(await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: forged }), { skipped: "opted_out" });
+  assert.equal(sent.length, 0);
+});
+
+test("consent is saved through the server's own database client, with everything shown by the box", async () => {
+  const src = (await import("node:fs")).readFileSync(new URL("../lib/textsServer.js", import.meta.url), "utf8");
+  assert.match(src, /createAdminClient\(\)\s*\.from\(table\)\s*\.update\(\{ text_consent_at/);
+  const actions = (await import("node:fs")).readFileSync(new URL("../app/book/actions.js", import.meta.url), "utf8");
+  // Every consent write in the booking page's actions uses setTextConsent (the admin client).
+  assert.doesNotMatch(actions, /text_consent_at/);
+  assert.equal((actions.match(/setTextConsent\(/g) || []).length, 3);
+  const record = texts.consentRecord("booking", "Studio Rowe");
+  assert.match(record, /^Text me about this booking .*Reply STOP to opt out, HELP for help\. Optional\. Texts come from Clientele on behalf of Studio Rowe\. We don't share or sell your number\./);
+});
+
+// ---------- Names can't smuggle links or numbers ----------
+test("business and service names lose links, long numbers, dots and emoji before they go in a text", () => {
+  assert.equal(texts.safeName("Gia · Hair 💇‍♀️ studio"), "Gia - Hair studio");
+  assert.equal(texts.safeName("Call 312-555-0199 now"), "Call now");
+  assert.equal(texts.safeName("Best cuts bit.ly/xyz https://evil.test/a www.spam.com"), "Best cuts");
+  assert.equal(texts.safeName("Salón Ñandú"), "Salon Ñandu"); // only GSM-7 letters keep their accents
+  assert.equal(texts.safeName("Studio 54"), "Studio 54");
+  const body = texts.confirmationText({ business: "Win $$$ at scam.com 18005550199", service: "📞 Silk press · deluxe", date: "2026-12-10", time: "14:30:00", link: "https://www.clientelesuite.com/v/1" });
+  assert.equal(body, "Win $$$ at via Clientele: You're booked for Silk press - deluxe on Thu Dec 10 at 2:30 PM. Manage or cancel: https://www.clientelesuite.com/v/1");
+  assert.ok(/^[\x20-\x7E]+$/.test(body));
+});
+
+// ---------- A slow Twilio ----------
+test("Twilio that never answers: the send fails within the timeout, and the email still goes", async () => {
+  process.env.TWILIO_TIMEOUT_MS_FOR_TESTS = "60";
+  // AbortSignal.timeout's timer doesn't keep Node awake on its own.
+  const awake = setInterval(() => {}, 20);
+  Object.assign(process.env, { RESEND_API_KEY: "test-only", EMAIL_FROM: "Clientele <hi@example.invalid>" });
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://api.twilio.com/")) {
+      sent.push({ to: "pending" });
+      // Never answers; only the abort signal ends it.
+      return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(init.signal.reason)));
+    }
+    if (u.startsWith("https://api.resend.com/")) {
+      emails.push(...[].concat(JSON.parse(init.body)));
+      return new Response(JSON.stringify({ id: "e" }), { status: 200 });
+    }
+    throw new Error(`blocked ${u}`);
+  };
+  try {
+    useDb({ tables: { text_consents: [] } });
+    const t0 = Date.now();
+    const r = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString() });
+    assert.match(r.error, /didn't answer within/);
+    assert.ok(Date.now() - t0 < 2000, "gave up quickly");
+
+    // The business cancels: the email goes straight away, without waiting
+    // on the text.
+    const { emailBookingCancelled } = await import("@/lib/bookingEmails");
+    useDb({
+      tables: {
+        stylists: [{ id: "s1", reply_email: "pro@example.com" }],
+        text_consents: [],
+        bookings: [{ id: "b1", client_phone: "(312) 555-0199", service_name: "Silk press", booking_date: "2026-12-10", start_time: "14:30:00", cancel_token: TOKEN, text_consent_at: "2026-12-01T00:00:00Z", stylist: { slug: "studio-rowe", business_name: "Studio Rowe" } }],
+      },
+    });
+    emails = [];
+    const t1 = Date.now();
+    const ok = await emailBookingCancelled({ id: "b1", stylist_id: "s1", client_name: "Maya Jones", client_email: "maya@example.com", service_name: "Silk press", booking_date: "2026-12-10", start_time: "14:30:00", business_name: "Studio Rowe", slug: "studio-rowe" });
+    assert.equal(ok, true);
+    assert.equal(emails.length, 1);
+    assert.ok(Date.now() - t1 < 1000);
+    await new Promise((r2) => setTimeout(r2, 150)); // let the deferred text time out quietly
+  } finally {
+    clearInterval(awake);
+    delete process.env.TWILIO_TIMEOUT_MS_FOR_TESTS;
+  }
+});
+
+// ---------- Per-run cap ----------
+test("one every-minute run sends at most 25 booking texts; the rest wait for the next run", async () => {
+  const rows = Array.from({ length: 30 }, (_, i) => dueRow({ booking_id: `b${i}` }));
+  const claimed = new Set();
+  useDb({
+    tables: { text_consents: [] },
+    rpc: {
+      booking_due_texts: () => rows.filter((r) => !claimed.has(r.booking_id)),
+      booking_claim_text: ({ p_booking_id }) => (claimed.has(p_booking_id) ? false : (claimed.add(p_booking_id), true)),
+    },
+  });
+  assert.equal(server.MAX_TEXTS_PER_RUN, 25);
+  assert.equal((await server.runBookingTexts()).sent, 25);
+  assert.equal((await server.runBookingTexts()).sent, 5);
+  assert.equal(sent.length, 30);
+});
+
+// ---------- Old consent and the "You're booked" text ----------
+test("the due-texts query only confirms bookings set or confirmed in the last day (reminders unchanged)", async () => {
+  const sql = (await import("node:fs")).readFileSync(new URL("../supabase/migrations/0085_text_messages.sql", import.meta.url), "utf8");
+  assert.match(sql, /d\.text_confirmed_at is null[\s\S]{0,200}greatest\(d\.set_at, coalesce\(d\.confirmation_sent_at, d\.set_at\)\) > now\(\) - interval '1 day'/);
+  assert.match(sql, /b\.text_consent_at <= now\(\)/);
+  assert.match(sql, /opted_out_at >= b\.text_consent_at/);
+  assert.match(sql, /first_texted_at = null/);
 });

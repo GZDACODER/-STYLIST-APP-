@@ -341,7 +341,7 @@ export async function book({ slug, serviceId, date, time, name, phone, email, in
   }
 
   // They asked for texts about this booking. A problem here never stops it.
-  if (textConsent === true) await setTextConsent("bookings", { id: data.id }, true, phone, "booking");
+  if (textConsent === true) await setTextConsent("bookings", { id: data.id }, true, phone, "booking", data.business_name);
 
   // This service needs a deposit: the time is held while they pay on Stripe.
   if (data.status === "pending_payment") {
@@ -398,7 +398,7 @@ export async function sendRequest({ slug, serviceId, name, email, phone, idea, p
   if (error) return { error: "Couldn't send your request. Please try again." };
   if (okPhotos.length) await admin.from("booking_photos").insert(okPhotos.map((path) => ({ stylist_id: sid, request_id: rq.id, path })));
   // "Text me about this request" (kept as a record; step 0085 SQL).
-  if (textConsent === true && f.phone) await setTextConsent("booking_requests", { id: rq.id }, true, f.phone, "request");
+  if (textConsent === true && f.phone) await setTextConsent("booking_requests", { id: rq.id }, true, f.phone, "request", svc.stylist.business_name);
   await admin.from("client_activity").insert({ stylist_id: sid, client_name: f.name, action: "requested", detail: svc.name });
   await emailNewRequest({ stylistId: sid, businessName: svc.stylist.business_name, serviceName: svc.name, ...f }).catch(() => {});
   return { success: true };
@@ -463,14 +463,15 @@ export async function joinWaitlist({ slug, serviceId, name, phone, email, days, 
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    const { data: st } = await createAdminClient().from("stylists").select("id").eq("slug", String(slug).toLowerCase()).maybeSingle();
+    const { data: st } = await createAdminClient().from("stylists").select("id, business_name").eq("slug", String(slug).toLowerCase()).maybeSingle();
     if (user?.id && st?.id) {
       await setTextConsent(
         "waitlist_entries",
         { stylist_id: st.id, service_id: String(serviceId), user_id: user.id, status: "waiting" },
         wantsTexts,
         phone,
-        "waitlist"
+        "waitlist",
+        st.business_name
       );
     }
   } catch (e) {
