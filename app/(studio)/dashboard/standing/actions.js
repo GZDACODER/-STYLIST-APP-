@@ -128,6 +128,13 @@ export async function moveStandingVisit(prevState, formData) {
 
   const supabase = await createClient();
   const id = String(formData.get("id") || "");
+  // Moving a visit to the time it already has isn't a move: no text.
+  const { data: before } = await supabase
+    .from("bookings")
+    .select("booking_date, start_time")
+    .eq("id", id)
+    .maybeSingle();
+  const unchanged = before?.booking_date === date && String(before?.start_time || "").slice(0, 5) === time.slice(0, 5);
   const { error } = await supabase.rpc("standing_move", {
     p_booking_id: id,
     p_date: date,
@@ -144,7 +151,7 @@ export async function moveStandingVisit(prevState, formData) {
   // visit. After the action answers, so moving never waits on Twilio. (The
   // database notes the move itself, so a new reminder follows for the new
   // time.)
-  textLater(() => textBookingMoved({ id }));
+  if (!unchanged) textLater(() => textBookingMoved({ id }));
   refresh();
   return { success: "Moved. They'll get an email with the new time.", savedAt: Date.now() };
 }

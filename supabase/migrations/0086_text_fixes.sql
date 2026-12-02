@@ -174,7 +174,7 @@ $$;
 
 -- Marks a text as sent BEFORE it goes, so two every-minute checks running
 -- at once can't both send it. Returns true only to the one that should send.
--- A confirmation sent within 24 hours of the visit also counts as its
+-- A confirmation sent within 26 hours of the visit also counts as its
 -- reminder (however long ago the booking was made), so a reminder never
 -- follows straight after it.
 create or replace function public.booking_claim_text(p_booking_id uuid, p_kind text)
@@ -191,13 +191,13 @@ begin
   set text_confirmed_at = coalesce(b.text_confirmed_at, now()),
       text_reminded_for = case
         when p_kind = 'reminder'
-          or (b.booking_date + b.start_time) at time zone s.timezone <= now() + interval '24 hours'
+          or (b.booking_date + b.start_time) at time zone s.timezone <= now() + interval '26 hours'
           then (b.booking_date + b.start_time) at time zone s.timezone
         else b.text_reminded_for
       end,
       text_reminded_at = case
         when p_kind = 'reminder'
-          or (b.booking_date + b.start_time) at time zone s.timezone <= now() + interval '24 hours'
+          or (b.booking_date + b.start_time) at time zone s.timezone <= now() + interval '26 hours'
           then now()
         else b.text_reminded_at
       end
@@ -420,6 +420,7 @@ create index if not exists text_send_log_sent_idx on public.text_send_log (sent_
 
 alter table public.text_send_log enable row level security;
 revoke all on public.text_send_log from anon, authenticated;
+revoke all on sequence public.text_send_log_id_seq from anon, authenticated;
 
 -- Called just before each client text. If this number has had fewer than
 -- p_max texts in the last 24 hours, notes this one and says yes; otherwise

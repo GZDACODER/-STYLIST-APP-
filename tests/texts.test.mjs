@@ -694,9 +694,10 @@ test("the due-texts query: an unsent 'You're booked' wins over the reminder, and
   assert.match(sql, /where c\.confirmation_due or c\.reminder_due/);
   // A deposit paid lately counts as recent.
   assert.match(sql, /greatest\(b\.created_at, b\.confirmation_sent_at, b\.deposit_paid_at\) as confirmed_lately_at/);
-  // The claim marks the reminder done for any confirmation within 24 hours of the visit.
+  // The claim marks the reminder done for any confirmation within 26 hours of the visit
+  // (a little over the reminder's 24, so a reminder never follows minutes after it).
   const claim = sql.slice(sql.indexOf("function public.booking_claim_text"), sql.indexOf("revoke execute on function public.booking_due_texts"));
-  assert.equal((claim.match(/at time zone s\.timezone <= now\(\) \+ interval '24 hours'/g) || []).length, 2);
+  assert.equal((claim.match(/at time zone s\.timezone <= now\(\) \+ interval '26 hours'/g) || []).length, 2);
   assert.doesNotMatch(claim, />= \(b\.booking_date \+ b\.start_time\) at time zone s\.timezone - interval '24 hours'/);
 });
 
