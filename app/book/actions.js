@@ -16,7 +16,7 @@ import { emailClientCancelled, emailReschedule } from "@/lib/bookingEmails";
 import { headers } from "next/headers";
 import { DEMO_BOOKING_OFF, isDemoSlug } from "@/lib/demo";
 import { finishWaiver, signatureBytes, uploadSignature } from "@/lib/waivers";
-import { emailButton, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailButton, emailCard, emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -408,9 +408,10 @@ async function emailNewRequest(r) {
       subject: `New request from ${r.name}: ${r.serviceName}`,
       html: emailLayout("New booking request", [
         `<p><strong>${escapeHtml(r.name)}</strong> sent a request for <strong>${escapeHtml(r.serviceName)}</strong>.</p>`,
-        `<p style="margin:18px 0;padding:14px 16px;background:#ebe9e4;border-left:3px solid #6e2431;white-space:pre-line;">${escapeHtml(r.idea)}${
-          r.placement ? `\n\nPlacement: ${escapeHtml(r.placement)}` : ""
-        }${r.size ? `\nSize: ${escapeHtml(r.size)}` : ""}</p>`,
+        emailCard(
+          `${escapeHtml(r.idea)}${r.placement ? `\n\nPlacement: ${escapeHtml(r.placement)}` : ""}${r.size ? `\nSize: ${escapeHtml(r.size)}` : ""}`,
+          { preLine: true }
+        ),
         `<p>${emailButton(`${site}/dashboard/requests`, "Review the request")}</p>`,
       ]),
       text: `${r.name} sent a request for ${r.serviceName}.\n\n${r.idea}\n\nReview it: ${site}/dashboard/requests`,

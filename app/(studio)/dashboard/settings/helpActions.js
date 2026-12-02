@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { DEMO_LOCKED, isDemo } from "@/lib/demo";
 import { helpExpiresAt } from "@/lib/helpMode";
 import { blockedInHelpMode } from "@/lib/helpModeServer";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailConfigured, emailLayout, emailLink, escapeHtml, sendEmails } from "@/lib/notify";
 import { siteBase } from "../admin/launch/data";
 
 const timeIn = (iso, zone) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone || "America/Chicago" });
@@ -55,7 +55,7 @@ export async function startHelp() {
         subject: `${name} asked for help`,
         html: emailLayout(`${escapeHtml(name)} asked for help`, [
           `<p>${escapeHtml(me?.first_name || name)} turned on help mode. You can open their account until ${escapeHtml(timeIn(expires, "America/Chicago"))} (Central).</p>`,
-          `<p><a href="${link}" style="color:#6e2431;">Open Help requests</a></p>`,
+          `<p>${emailLink(link, "Open Help requests")}</p>`,
         ]),
         text: `${name} turned on help mode. Open their account until ${timeIn(expires, "America/Chicago")} (Central): ${link}`,
       },

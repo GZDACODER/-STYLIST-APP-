@@ -6,13 +6,12 @@
 import { getUser } from "@/lib/supabase/user";
 import { isAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailConfigured, emailLayout, emailLinkify, emailNote, sendEmails } from "@/lib/notify";
 import { announceFooter, audienceOf, AUDIENCES } from "@/lib/announce";
 import { loadProsAdmin } from "../pros/data";
 import { siteBase } from "../launch/data";
 
-const html = (p) =>
-  `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>').replace(/\n/g, "<br>")}</p>`;
+const html = (p) => `<p>${emailLinkify(p)}</p>`;
 
 function message(to, subject, body, firstName) {
   const hello = firstName ? `Hi ${firstName},` : "Hi,";
@@ -21,7 +20,7 @@ function message(to, subject, body, firstName) {
   return {
     to,
     subject,
-    html: emailLayout(subject, [...paras.map(html), `<p style="color:#8a8378;font-size:12px;">${escapeHtml(foot)}</p>`]),
+    html: emailLayout(subject, [...paras.map(html), emailNote(emailLinkify(foot))]),
     text: [...paras, "", foot].join("\n\n"),
     replyTo: (process.env.ADMIN_EMAILS || "").split(",")[0]?.trim() || undefined,
   };

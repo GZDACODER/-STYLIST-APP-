@@ -8,6 +8,7 @@ import { refundBookingDeposit } from "./actions";
 import SubmitButton from "@/components/SubmitButton";
 import { formatPrice } from "@/lib/money";
 import { depositFeeCents } from "@/lib/plans";
+import { STRIPE_DASHBOARD_PATH } from "@/lib/refunds";
 
 // stillBooked: the booking stays on the calendar (only the deposit goes back).
 export default function RefundDepositButton({ id, clientName, depositCents, stillBooked = false }) {
@@ -60,7 +61,19 @@ export default function RefundDepositButton({ id, clientName, depositCents, stil
           Yes, refund {amount}
         </SubmitButton>
       </div>
-      {state?.error && <p className="message error small-text">{state.error}</p>}
+      {state?.error && (
+        <p className="message error small-text">
+          {state.error}
+          {state.stripeDashboard ? (
+            <>
+              {" "}
+              <a href={STRIPE_DASHBOARD_PATH} target="_blank" rel="noopener noreferrer">
+                Open your Stripe dashboard
+              </a>
+            </>
+          ) : null}
+        </p>
+      )}
     </form>
   );
 }

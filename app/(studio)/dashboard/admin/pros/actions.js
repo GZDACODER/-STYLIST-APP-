@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/supabase/user";
 import { isAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { emailConfigured, emailLayout, escapeHtml, sendEmails } from "@/lib/notify";
+import { emailConfigured, emailLayout, emailLinkify, sendEmails } from "@/lib/notify";
 import { extendTrialEnd, foundingTrialEnd } from "@/lib/adminPlan";
 
 const EXTEND_DAYS = [7, 14, 30];
@@ -96,7 +96,7 @@ export async function emailPro(prev, formData) {
     {
       to,
       subject,
-      html: emailLayout(subject, paras.map((p) => `<p>${escapeHtml(p).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#6e2431;">$1</a>').replace(/\n/g, "<br>")}</p>`)),
+      html: emailLayout(subject, paras.map((p) => `<p>${emailLinkify(p)}</p>`)),
       text: paras.join("\n\n"),
       replyTo,
     },
