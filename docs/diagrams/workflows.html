@@ -223,7 +223,7 @@ const WORKFLOWS = [
       ["claim", 3, 0.3, "user", "Client claims it", "First tap wins", "", "Each offer has a secret Claim this time link. The first person to claim gets the time, and the usual deposit step still applies.", "0008_waitlist.sql"],
       ["retry", 3, 1.8, "timer", "Didn't go through", "Tried again in 15 minutes", "", "If the email or text failed, the reason is kept for the dashboard and it's tried again every 15 minutes, for up to a day.", "lib/waitlist.js, 0009_waitlist_retry.sql"],
       ["booked", 4, 0.3, "check", "Booked", "Gap filled", "", "Confirmed straight away with no deposit, or once the deposit is paid.", "lib/stripe.js"],
-      ["log", 5, 0.3, "log", "Lasting record", "waitlist_log", "end", "The database writes this by itself: a row when an offer is sent, the booking when it's claimed, and the time it's confirmed. The waitlist's tidying never deletes it. Home's Clientele this month and each pro's Monday summary count from it. It needs the 0084 SQL to be run; until then Home counts the old way.", "supabase/migrations/0084_waitlist_log.sql"],
+      ["log", 5, 0.3, "log", "Lasting record", "waitlist_log", "end", "The database writes this by itself: a row when an offer is sent, the booking when it's claimed, and the time it's confirmed. The waitlist's tidying never deletes it. Home's Clientele this month and each pro's Monday summary count from it. Set up by the 0084 SQL (run on Dec 1, 2026).", "supabase/migrations/0084_waitlist_log.sql"],
     ],
     wires: [["open","find"],["find","offer"],["offer","claim","claimed"],["offer","retry","failed",true],["retry","offer","",true],["claim","booked"],["booked","log"]] },
 
