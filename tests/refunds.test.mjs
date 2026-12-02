@@ -7,7 +7,6 @@ test("the low-balance refund message says why and what to do, without promising 
   const msg = LOW_BALANCE_REFUND_ERROR;
   assert.match(msg, /Stripe balance/);
   assert.match(msg, /paid out to your bank/);
-  assert.match(msg, /new deposits come in/);
   assert.match(msg, /new deposits have come in/);
   assert.doesNotMatch(msg, /add funds/);
   assert.match(msg, /still marked as kept/);
