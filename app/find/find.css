@@ -1,4 +1,4 @@
-/* Find a pro (/find), inside .bk. Phone first. */
+/* Find a pro (/find), inside .bk, in the Stone look. Phone first. */
 .bk .fd-form {
   display: grid;
   gap: 10px;
@@ -10,9 +10,9 @@
   width: 100%;
   min-height: 52px;
   padding: 0 14px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: #fff;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background-color: var(--field);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -34,6 +34,9 @@
   padding: 0;
 }
 
+.bk .fd-card:hover {
+  background: rgba(227, 221, 210, 0.55);
+}
 .bk .fd-card {
   display: flex;
   gap: 14px;
@@ -60,20 +63,21 @@
 }
 
 .bk .fd-name {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 1.45rem;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 1.25rem;
   font-weight: 500;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .bk .fd-meta {
-  font-size: 0.86rem;
+  font-size: 0.875rem;
   color: var(--ink-soft);
 }
 
 .bk .fd-next {
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1rem;
 }
 
 .bk .fd-pro {

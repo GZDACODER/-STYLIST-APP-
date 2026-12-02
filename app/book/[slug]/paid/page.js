@@ -98,7 +98,7 @@ async function PaidPageContent({ params, searchParams }) {
       </p>
       <p className="message success">
         Deposit paid: {formatPrice(booking.deposit_cents)}
-        {balance > 0 && <> · {formatPrice(balance)} left to pay at your appointment</>}
+        {balance > 0 && <>. {formatPrice(balance)} left to pay at your appointment.</>}
       </p>
       <p className="muted small-text">
         Times are in {timeZoneLabel(timezone)} time. We&apos;ve emailed you a confirmation. Its

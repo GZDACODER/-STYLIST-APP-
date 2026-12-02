@@ -96,7 +96,7 @@ export default async function FindPage({ searchParams }) {
                     <span className="fd-body">
                       <span className="fd-name">{name}</span>
                       <span className="fd-meta">
-                        {[r.type, r.city, r.owner ? `by ${r.owner}` : null].filter(Boolean).join(" · ")}
+                        {[r.type, r.city, r.owner ? `by ${r.owner}` : null].filter(Boolean).join(", ")}
                       </span>
                       {r.rating && (
                         <span className="fd-meta">

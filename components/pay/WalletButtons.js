@@ -60,7 +60,8 @@ export default function WalletButtons({ amountCents, start, finish, returnPath, 
           mode: "payment",
           amount: amountCents,
           currency: "usd",
-          appearance: { theme: "stripe", variables: { borderRadius: "12px", fontFamily: "Inter, system-ui, sans-serif" } },
+          // Squared, like the Stone pages around it (app/pay/pay.css).
+          appearance: { theme: "stripe", variables: { borderRadius: "2px", fontFamily: "system-ui, sans-serif" } },
         });
         element = elements.create("expressCheckout", {
           buttonHeight: 50,

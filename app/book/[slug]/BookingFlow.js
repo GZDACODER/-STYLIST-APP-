@@ -73,11 +73,11 @@ export default function BookingFlow({
   const verified = viewer_status !== "anonymous";
   const accountLink = myPros ? (
     <>
-      · <Link href="/my">My Pros</Link>
+      Your appointments are in <Link href="/my">My Pros</Link>.
     </>
   ) : proCode ? (
     <>
-      · <Link href={`/client?code=${proCode}`}>Your {W.visits}</Link>
+      See <Link href={`/client?code=${proCode}`}>Your {W.visits}</Link>.
     </>
   ) : null;
   // How they confirmed: their phone number (by text) or their email.
@@ -381,7 +381,7 @@ export default function BookingFlow({
       {viewer_status === "regular" && (
         <p className="message regular">
           <RegularStar label={null} size={13} /> Welcome back. As a Regular, you also see the
-          times kept for Regulars, marked with the gold star.{" "}
+          times kept for Regulars, marked with a star.{" "}
           <button type="button" className="link-button" onClick={notMe} disabled={pending}>
             Not {viewerLabel}?
           </button>{" "}
@@ -473,7 +473,7 @@ export default function BookingFlow({
                 <span className="choice-price">{servicePrice(s.price_cents)}</span>
                 <span className="choice-meta">
                   {formatMinutes(s.duration_minutes)}
-                  {s.deposit_cents > 0 && ` · ${formatPrice(s.deposit_cents)} deposit`}
+                  {s.deposit_cents > 0 && `, with a ${formatPrice(s.deposit_cents)} deposit`}
                 </span>
                 {s.description && <span className="choice-desc">{s.description}</span>}
               </button>
@@ -600,9 +600,7 @@ export default function BookingFlow({
       {/* ---------- Waitlist ---------- */}
       {service && !locked && showWaitlist && (
         <section className="card">
-          <h2>
-            <span className="bk-num">—</span>Waitlist
-          </h2>
+          <h2>Waitlist</h2>
           <p className="bk-lede">{service.name}</p>
           <WaitlistForm
             slug={slug}

@@ -51,10 +51,10 @@ function RegularCard({ home }) {
           <div className="cl-progress" aria-hidden="true">
             <span style={{ width: `${Math.min(100, ((home.visits || 0) / home.regular_after) * 100)}%` }} />
           </div>
-          <p className="muted small-text">Regulars get: {perks.join(" · ")}.</p>
+          <p className="muted small-text">Regulars get: {perks.join(", ")}.</p>
         </>
       ) : (
-        <p className="muted small-text">{home.business_name} chooses their Regulars. Regulars get: {perks.join(" · ")}.</p>
+        <p className="muted small-text">{home.business_name} chooses their Regulars. Regulars get: {perks.join(", ")}.</p>
       )}
     </section>
   );
@@ -84,7 +84,7 @@ function Feedback({ code, due }) {
   return (
     <section className="card" data-guide="feedback">
       <h2>How was your {due.service_name}?</h2>
-      <p className="muted small-text">{formatDate(due.date)} · only your pro sees this</p>
+      <p className="muted small-text">{formatDate(due.date)}. Only your pro sees this.</p>
       <div className="cl-stars" role="group" aria-label="Rate your visit">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -217,7 +217,7 @@ function Birthday({ code, home }) {
       {value && (
         <p className="muted small-text">
           Saved: {MONTHS[Number(value.slice(0, 2)) - 1]} {Number(value.slice(3))}
-          {saved ? " ✓" : ""} ·{" "}
+          {saved ? ". All set." : "."}{" "}
           <button type="button" className="link-button small-text" onClick={() => save("", "")} disabled={pending}>
             Remove
           </button>
@@ -240,7 +240,7 @@ export default function ClientHome({ code, home, upcoming, today, zoneNote, look
       <PageGuide guideKey="client_home" button={false} />
       <header className="cl-head">
         <p className="bk-kicker">
-          {home.business_name} · {home.pro_code}
+          {home.business_name}, ID {home.pro_code}
         </p>
         <h1 className="cl-title">
           Hi{first ? ` ${first}` : ""}
@@ -308,7 +308,7 @@ export default function ClientHome({ code, home, upcoming, today, zoneNote, look
         <section className="card cl-look" data-guide="look">
           <h2>My look</h2>
           <p className="muted small-text">
-            {home.look.service_name} · {formatDate(home.look.date)}
+            {home.look.service_name}, {formatDate(home.look.date)}
           </p>
           {lookPhoto && (
             // eslint-disable-next-line @next/next/no-img-element

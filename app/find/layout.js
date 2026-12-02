@@ -1,18 +1,17 @@
-import { displayFont } from "@/lib/fonts";
+import { stoneFonts } from "@/lib/stoneFonts";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import "../book/book.css";
 import "../p/profile.css";
 import "./find.css";
 
-// Find a pro (/find): the booking pages' editorial look.
-const display = displayFont;
-
-export const viewport = { themeColor: "#ECEBE6" };
+// The Stone look, like the homepage and dashboard: Schibsted Grotesk and
+// Newsreader (lib/stoneFonts.js) on warm stone.
+export const viewport = { themeColor: "#EDE8E0" };
 
 export default function FindLayout({ children }) {
   return (
-    <div className={`bk ${display.variable}`}>
+    <div className={`bk ${stoneFonts}`}>
       {children}
       <footer className="bk-foot">
         <span className="bk-bar-label">Search by</span>

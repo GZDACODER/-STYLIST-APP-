@@ -145,7 +145,7 @@ export default function MyBookings({ slug, businessName, policy, zoneNote, refre
               <div>
                 <div className="service-name">{b.service_name}</div>
                 <div className="muted">
-                  {formatDate(b.booking_date)} · {clockTime(b.start_time)} – {clockTime(b.end_time)}
+                  {formatDate(b.booking_date)}, {clockTime(b.start_time)} – {clockTime(b.end_time)}
                 </div>
                 {b.can_reschedule === false && (
                   <div className="muted small-text">

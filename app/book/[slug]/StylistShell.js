@@ -1,11 +1,12 @@
-// The waitlist, claim and paid pages: a smaller version of the booking
-// page's black panel (the stylist's cover photo, or black, with their name in
-// cursive and a gold rule), next to the page on wide screens and on top on
-// phones.
+// The waitlist, claim, gift, deposit, cancel and reschedule pages: a smaller
+// version of the booking page's panel (the pro's cover photo, or charcoal,
+// with their name), next to the page on wide screens and on top on phones.
+// The pro's logo, if they have one, heads the page.
 import { displayName, httpsUrl, loadBookingHeader } from "@/lib/bookingHeader";
+import { loadBrand } from "@/lib/bookingBrand";
 
 export default async function StylistShell({ slug, children }) {
-  const header = await loadBookingHeader(slug);
+  const [header, brand] = await Promise.all([loadBookingHeader(slug), loadBrand(slug)]);
   const name = displayName(header?.business_name);
   const photo = httpsUrl(header?.cover_photo_url);
 
@@ -24,7 +25,10 @@ export default async function StylistShell({ slug, children }) {
           </div>
         )
       )}
-      <div className="bk-flow">{children}</div>
+      <div className="bk-flow">
+        {brand.logo && <img className="bk-logo bk-logo-small" src={brand.logo} alt="" decoding="async" />}
+        {children}
+      </div>
     </div>
   );
 }
