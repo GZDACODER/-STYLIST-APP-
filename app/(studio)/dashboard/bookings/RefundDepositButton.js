@@ -68,7 +68,7 @@ export default function RefundDepositButton({ id, clientName, depositCents, stil
             <>
               {" "}
               <a href={STRIPE_DASHBOARD_PATH} target="_blank" rel="noopener noreferrer">
-                Open your Stripe dashboard
+                See your Stripe balance
               </a>
             </>
           ) : null}

@@ -8,7 +8,8 @@ test("the low-balance refund message says why and what to do, without promising 
   assert.match(msg, /Stripe balance/);
   assert.match(msg, /paid out to your bank/);
   assert.match(msg, /new deposits come in/);
-  assert.match(msg, /add funds/);
+  assert.match(msg, /new deposits have come in/);
+  assert.doesNotMatch(msg, /add funds/);
   assert.match(msg, /still marked as kept/);
   assert.doesNotMatch(msg, /2 days|hasn't released/);
   assert.ok(msg.split(/(?<=\.)\s+/).length <= 3, "two or three short sentences");
