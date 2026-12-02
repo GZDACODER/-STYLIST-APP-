@@ -52,11 +52,13 @@ function stubFetch() {
   };
 }
 
+// The 5-a-day limit per number (text_number_cap_ok, 0086) says yes unless a
+// test says otherwise (undefined: the function isn't there).
 const rpcCalls = [];
 function useDb(db) {
   rpcCalls.length = 0;
   const wrap = Object.fromEntries(
-    Object.entries(db.rpc || {}).map(([name, v]) => [
+    Object.entries({ text_number_cap_ok: true, ...(db.rpc || {}) }).filter(([, v]) => v !== undefined).map(([name, v]) => [
       name,
       (args) => {
         rpcCalls.push({ name, args });
@@ -649,4 +651,213 @@ test("a hanging Twilio doesn't slow the waitlist check an action runs; the text 
     clearInterval(awake);
     delete process.env.TWILIO_TIMEOUT_MS_FOR_TESTS;
   }
+});
+
+// ---------- 0086: fixes before texts go live ----------
+const readSql = async (name) => (await import("node:fs")).readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), "utf8");
+const chicagoDay = (plusDays = 0) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(Date.now() + plusDays * 86400_000));
+
+// Fix 1: a deposit paid the day before the visit still gets "You're booked".
+test("'You're booked' says today or tomorrow when the visit is that close", async () => {
+  const facts = { business: "Studio Rowe", service: "Silk press", time: "14:30:00", link: "L" };
+  assert.equal(
+    texts.confirmationText({ ...facts, date: "2026-12-03", today: "2026-12-02" }),
+    "Studio Rowe via Clientele: You're booked for Silk press tomorrow at 2:30 PM. Manage or cancel: L"
+  );
+  assert.equal(
+    texts.confirmationText({ ...facts, date: "2026-12-02", today: "2026-12-02" }),
+    "Studio Rowe via Clientele: You're booked for Silk press today at 2:30 PM. Manage or cancel: L"
+  );
+  assert.equal(
+    texts.confirmationText({ ...facts, date: "2026-12-10", today: "2026-12-02" }),
+    "Studio Rowe via Clientele: You're booked for Silk press on Thu Dec 10 at 2:30 PM. Manage or cancel: L"
+  );
+  // Without a day to compare with, the date as before.
+  assert.match(texts.confirmationText({ ...facts, date: "2026-12-10" }), /for Silk press on Thu Dec 10 at 2:30 PM\./);
+  assert.match(texts.movedText({ ...facts, date: "2026-12-03", today: "2026-12-02" }), /Your Silk press is now tomorrow at 2:30 PM\. Manage: L$/);
+  assert.match(texts.movedText({ ...facts, date: "2026-12-10" }), /Your Silk press is now Thu Dec 10 at 2:30 PM\./);
+
+  // The every-minute check uses the business's own today.
+  useDb({
+    tables: { text_consents: [] },
+    rpc: { booking_due_texts: () => [dueRow({ booking_date: chicagoDay(0) })], booking_claim_text: true },
+  });
+  assert.equal((await server.runBookingTexts()).sent, 1);
+  assert.match(sent[0].body, /You're booked for Silk press today at 2:30 PM\./);
+});
+
+test("the due-texts query: an unsent 'You're booked' wins over the reminder, and counts as it within 24 hours", async () => {
+  const sql = await readSql("0086_text_fixes.sql");
+  // The confirmation is picked first when both are due.
+  assert.match(sql, /case when c\.confirmation_due then 'confirmation' else 'reminder' end/);
+  assert.match(sql, /where c\.confirmation_due or c\.reminder_due/);
+  // A deposit paid lately counts as recent.
+  assert.match(sql, /greatest\(b\.created_at, b\.confirmation_sent_at, b\.deposit_paid_at\) as confirmed_lately_at/);
+  // The claim marks the reminder done for any confirmation within 24 hours of the visit.
+  const claim = sql.slice(sql.indexOf("function public.booking_claim_text"), sql.indexOf("revoke execute on function public.booking_due_texts"));
+  assert.equal((claim.match(/at time zone s\.timezone <= now\(\) \+ interval '24 hours'/g) || []).length, 2);
+  assert.doesNotMatch(claim, />= \(b\.booking_date \+ b\.start_time\) at time zone s\.timezone - interval '24 hours'/);
+});
+
+// Fix 2: the business moves a visit.
+test("a standing visit the business moves gets a 'moved' text afterwards; a failed move texts nobody", async () => {
+  const { moveStandingVisit } = await import("../app/(studio)/dashboard/standing/actions.js");
+  const form = () => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries({ id: "b1", date: chicagoDay(9), time: "14:30" })) f.set(k, v);
+    return f;
+  };
+  const booking = {
+    id: "b1",
+    client_phone: "(312) 555-0199",
+    service_name: "Silk press",
+    booking_date: chicagoDay(1),
+    start_time: "14:30:00",
+    cancel_token: TOKEN,
+    text_consent_at: "2026-12-01T00:00:00Z",
+    stylist: { slug: "studio-rowe", business_name: "Studio Rowe", timezone: "America/Chicago" },
+  };
+  const tick = () => new Promise((done) => setTimeout(done, 30));
+
+  useDb({ user: { id: "s1" }, tables: { bookings: [booking], text_consents: [] }, rpc: { standing_move: null, booking_moved_texted: null } });
+  const r = await moveStandingVisit(null, form());
+  assert.ok(r.success);
+  await tick();
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].body, /^Studio Rowe via Clientele: Your Silk press is now tomorrow at 2:30 PM\. Manage: https:\/\/www\.clientelesuite\.com\/v\//);
+  assert.ok(rpcCalls.some((c) => c.name === "booking_moved_texted" && c.args.p_booking_id === "b1"));
+
+  // The move fails (no standing_move here): no text.
+  useDb({ user: { id: "s1" }, tables: { bookings: [booking], text_consents: [] } });
+  assert.ok((await moveStandingVisit(null, form())).error);
+  await tick();
+  assert.equal(sent.length, 1);
+
+  // No consent, no text.
+  useDb({ user: { id: "s1" }, tables: { bookings: [{ ...booking, text_consent_at: null }], text_consents: [] }, rpc: { standing_move: null } });
+  assert.ok((await moveStandingVisit(null, form())).success);
+  await tick();
+  assert.equal(sent.length, 1);
+});
+
+test("only the database can say a visit moved, so the browser can't set off extra reminders", async () => {
+  const sql = await readSql("0086_text_fixes.sql");
+  const guard = sql.slice(sql.indexOf("function public.bookings_text_consent_guard"), sql.indexOf("drop trigger if exists bookings_text_consent_guard"));
+  // From the browser: never set, never changed.
+  assert.match(guard, /if current_user in \('anon', 'authenticated'\) then[\s\S]*new\.text_moved_at := null;\s+new\.rescheduled_at := null;/);
+  assert.match(guard, /new\.text_moved_at := old\.text_moved_at;\s+new\.rescheduled_at := old\.rescheduled_at;/);
+  // The database moving a visit notes when.
+  assert.match(guard, /elsif tg_op = 'UPDATE'\s+and \(new\.booking_date is distinct from old\.booking_date\s+or new\.start_time is distinct from old\.start_time\) then\s+new\.text_moved_at := now\(\);/);
+  // The consent rules from 0085 are all still there.
+  assert.match(guard, /new\.text_consent_at := old\.text_consent_at;/);
+  assert.match(guard, /new\.text_consent_at > now\(\)/);
+  assert.match(guard, /phone_key\(new\.client_phone\) is distinct from public\.phone_key\(old\.client_phone\)/);
+  // Reminders and confirmations go by that, not by rescheduled_at alone.
+  assert.match(sql, /greatest\(b\.text_moved_at, b\.rescheduled_at\) as moved_at/);
+  assert.match(sql, /public\.text_reminder_due\(d\.starts_at, d\.set_at, d\.moved_at, d\.text_reminded_for, d\.text_reminded_at\)/);
+  assert.match(sql, /d\.text_confirmed_at is null\s+and d\.moved_at is null/);
+  // The app sends the business's "moved" text after the action answers.
+  const actions = (await import("node:fs")).readFileSync(new URL("../app/(studio)/dashboard/standing/actions.js", import.meta.url), "utf8");
+  assert.match(actions, /rpc\("standing_move"[\s\S]{0,700}textLater\(\(\) => textBookingMoved\(\{ id \}\)\)/);
+});
+
+// Fix 3: standing visits.
+test("standing visits keep the client's 'Text me' from the series' earlier booking, never past a STOP or a new number", async () => {
+  const sql = await readSql("0086_text_fixes.sql");
+  const fn = sql.slice(sql.indexOf("function public.standing_text_consent"), sql.indexOf("revoke execute on function public.standing_text_consent"));
+  assert.match(fn, /security definer/);
+  assert.match(fn, /public\.phone_key\(b\.client_phone\) = public\.phone_key\(p_phone\)/);
+  assert.match(fn, /t\.opted_out_at >= b\.text_consent_at/);
+  assert.match(fn, /b\.standing_series_id = ss\.id/);
+  assert.match(fn, /b\.client_id = ss\.client_id\s+and b\.service_id = ss\.service_id\s+and b\.created_at <= ss\.created_at/);
+  // The fill saves it on each new visit (as the database, which the guard allows).
+  const fill = sql.slice(sql.indexOf("function public.standing_fill"), sql.indexOf("revoke execute on function public.standing_fill"));
+  assert.match(fill, /security definer/);
+  assert.match(fill, /v_text_consent := public\.standing_text_consent\(v_series\.id, coalesce\(v_client\.phone, ''\)\)/);
+  assert.match(fill, /standing_series_id, standing_date, text_consent_at\s*\)/);
+  assert.match(fill, /v_series\.id, v_date, v_text_consent\s*\)/);
+  // A week ahead, even with no email to set confirmation_sent_at.
+  assert.match(sql, /else d\.starts_at <= now\(\) \+ interval '7 days'\s+and \(d\.confirmed_lately_at > now\(\) - interval '1 day'\s+or d\.starts_at > now\(\) \+ interval '6 days'\)/);
+});
+
+// Fix 4: at most 5 texts a day to one number.
+test("a number past 5 texts in a day is skipped quietly; the limit is checked before Twilio, in the database", async () => {
+  useDb({ tables: { text_consents: [] }, rpc: { text_number_cap_ok: false } });
+  const r = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString(), kind: "reminder" });
+  assert.deepEqual(r, { skipped: "capped" });
+  assert.equal(sent.length, 0);
+  const call = rpcCalls.find((c) => c.name === "text_number_cap_ok");
+  assert.deepEqual(call.args, { p_phone: "+13125550199", p_max: 5 });
+  assert.equal(server.TEXTS_PER_NUMBER_PER_DAY, 5);
+
+  // Before the 0086 SQL there's no limit to check: nothing is sent.
+  useDb({ tables: { text_consents: [] }, rpc: { text_number_cap_ok: undefined } });
+  const early = await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString() });
+  assert.ok(early.skipped);
+  assert.equal(sent.length, 0);
+
+  // Under the limit: counted, then sent.
+  useDb({ tables: { text_consents: [] } });
+  assert.deepEqual(await server.sendClientText({ phone: "(312) 555-0199", body: "x", consentAt: new Date().toISOString() }), { ok: true });
+  assert.equal(sent.length, 1);
+  assert.equal(rpcCalls.filter((c) => c.name === "text_number_cap_ok").length, 1);
+});
+
+test("a capped booking text is dropped (marked done, not retried every minute) and the run carries on", async () => {
+  const claimed = new Set();
+  useDb({
+    tables: { text_consents: [] },
+    rpc: {
+      booking_due_texts: () => [dueRow(), dueRow({ booking_id: "b2", client_phone: "(416) 555-0123" })].filter((r) => !claimed.has(r.booking_id)),
+      booking_claim_text: ({ p_booking_id }) => (claimed.has(p_booking_id) ? false : (claimed.add(p_booking_id), true)),
+      text_number_cap_ok: ({ p_phone }) => p_phone !== "+13125550199",
+    },
+  });
+  const first = await server.runBookingTexts();
+  assert.equal(first.sent, 1);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "+14165550123");
+  // Next minute: nothing is tried again for the capped number.
+  assert.equal((await server.runBookingTexts()).sent, 0);
+  assert.equal(sent.length, 1);
+});
+
+test("a capped waitlist text is noted as such; the Control Room's test text doesn't use the client limit", async () => {
+  Object.assign(process.env, { RESEND_API_KEY: "test-only", EMAIL_FROM: "Clientele <hi@example.invalid>" });
+  const offers = [{ id: "o1", slot_date: "2026-12-11", slot_time: "09:00:00", end_time: "10:30:00", claim_token: TOKEN }];
+  const unmarked = [];
+  useDb({
+    tables: { stylists: [{ id: "s1" }], text_consents: [], waitlist_entries: [{ id: "w1", text_consent_at: "2026-12-01T00:00:00Z" }] },
+    rpc: {
+      waitlist_process: () => [{ entry_id: "w1", stylist_id: "s1", slug: "studio-rowe", manage_token: TOKEN, name: "Maya", business_name: "Studio Rowe", service_name: "Silk press", deposit_cents: 0, regular: false, offers, email: null, phone: "(312) 555-0199" }],
+      waitlist_unmark: (a) => (unmarked.push(a), null),
+      text_number_cap_ok: false,
+    },
+  });
+  await runWaitlist("s1", BASE);
+  assert.equal(sent.length, 0);
+  assert.equal(unmarked.length, 1);
+  assert.match(unmarked[0].p_error, /5 texts today/);
+
+  const src = (await import("node:fs")).readFileSync(new URL("../app/(studio)/dashboard/admin/control/actions.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /text_number_cap_ok|sendClientText/);
+});
+
+test("the 5-a-day limit: one database step that checks and counts, kept from the browser", async () => {
+  const sql = await readSql("0086_text_fixes.sql");
+  const fn = sql.slice(sql.indexOf("function public.text_number_cap_ok"));
+  assert.match(fn, /security definer/);
+  assert.match(fn, /set search_path = ''/);
+  assert.match(fn, /pg_advisory_xact_lock\(hashtext\('text_send_log:' \|\| v_phone\)\)/);
+  assert.match(fn, /sent_at >= now\(\) - interval '24 hours'/);
+  assert.match(fn, /if v_count >= greatest\(coalesce\(p_max, 5\), 0\) then\s+return false;/);
+  assert.match(fn, /insert into public\.text_send_log \(phone\) values \(v_phone\);\s+return true;/);
+  assert.match(sql, /alter table public\.text_send_log enable row level security;/);
+  assert.match(sql, /revoke all on public\.text_send_log from anon, authenticated;/);
+  assert.match(sql, /revoke execute on function public\.text_number_cap_ok\(text, integer\) from public, anon, authenticated;/);
+  // The app checks it before every client text, before Twilio.
+  const src = (await import("node:fs")).readFileSync(new URL("../lib/textsServer.js", import.meta.url), "utf8");
+  assert.ok(src.indexOf('rpc("text_number_cap_ok"') > 0);
+  assert.ok(src.indexOf('rpc("text_number_cap_ok"') < src.indexOf("await sendText("));
 });
