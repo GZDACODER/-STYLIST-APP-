@@ -338,9 +338,9 @@ test("waitlist offers are texted only to spots that ticked the new box; old spot
   assert.equal(emails.length, 2, "both still get the email");
   assert.equal(sent.length, 1, "only the spot with consent gets a text");
   assert.equal(sent[0].to, "+13125550199");
-  assert.match(sent[0].body, /^Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM just opened up for Silk press\. First to claim it gets it: https:\/\/www\.clientelesuite\.com\/book\/studio-rowe\/claim\?t=/);
+  assert.match(sent[0].body, /^Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM opened up for Silk press\. First to claim gets it: https:\/\/www\.clientelesuite\.com\/book\/studio-rowe\/claim\?t=/);
   assert.ok(sent[0].body.endsWith("Reply STOP to opt out, HELP for help."));
-  assert.equal(offerText(entry({ offers: [...offers, { ...offers[0], id: "o2", slot_time: "11:00:00" }] }), BASE).includes("2 times just opened up"), true);
+  assert.equal(offerText(entry({ offers: [...offers, { ...offers[0], id: "o2", slot_time: "11:00:00" }] }), BASE).includes("2 times opened up"), true);
 });
 
 // ---------- The words ----------
@@ -363,7 +363,10 @@ test("every text starts with who it's from, stays plain (GSM) and fits in 2 part
     assert.ok(full.endsWith("Reply STOP to opt out, HELP for help."));
   }
   // Long names are cut at a word, never mid-word.
-  for (const body of samples().slice(0, 6)) assert.ok(body.startsWith("The Very Long Name Hair & Beauty via Clientele: "), body);
+  for (const body of samples().slice(0, 4)) assert.ok(body.startsWith("The Very Long Name Hair & Beauty via Clientele: "), body);
+  // The waitlist and request texts carry longer links, so names are cut harder.
+  assert.ok(samples()[4].startsWith("The Very Long Name via Clientele: "), samples()[4]);
+  assert.ok(samples()[5].startsWith("The Very Long Name Hair via Clientele: "), samples()[5]);
   assert.match(samples()[0], /You're booked for Full head highlights with toner on /);
 });
 
@@ -447,6 +450,8 @@ test("consent is saved through the server's own database client, with everything
   // Every consent write in the booking page's actions uses setTextConsent (the admin client).
   assert.doesNotMatch(actions, /text_consent_at/);
   assert.equal((actions.match(/setTextConsent\(/g) || []).length, 3);
+  // The booking's record names the number the database saved on it.
+  assert.match(actions, /select\("client_phone"\)\.eq\("id", data\.id\)[\s\S]{0,200}setTextConsent\("bookings", \{ id: data\.id \}, true, saved\?\.client_phone \|\| phone/);
   const record = texts.consentRecord("booking", "Studio Rowe");
   assert.match(record, /^Text me about this booking .*Reply STOP to opt out, HELP for help\. Optional\. Texts come from Clientele on behalf of Studio Rowe\. We don't share or sell your number\./);
 });
@@ -530,10 +535,118 @@ test("one every-minute run sends at most 25 booking texts; the rest wait for the
 });
 
 // ---------- Old consent and the "You're booked" text ----------
-test("the due-texts query only confirms bookings set or confirmed in the last day (reminders unchanged)", async () => {
+test("the due-texts query: no late or repeated confirmations, reminders not re-sent by a nudge", async () => {
   const sql = (await import("node:fs")).readFileSync(new URL("../supabase/migrations/0085_text_messages.sql", import.meta.url), "utf8");
-  assert.match(sql, /d\.text_confirmed_at is null[\s\S]{0,200}greatest\(d\.set_at, coalesce\(d\.confirmation_sent_at, d\.set_at\)\) > now\(\) - interval '1 day'/);
+  assert.match(sql, /d\.text_confirmed_at is null\s+and d\.rescheduled_at is null[\s\S]{0,200}greatest\(d\.created_at, coalesce\(d\.confirmation_sent_at, d\.created_at\)\) > now\(\) - interval '1 day'/);
+  assert.match(sql, /p_rescheduled_at > p_reminded_at\s+and p_reminded_at < now\(\) - interval '12 hours'/);
   assert.match(sql, /b\.text_consent_at <= now\(\)/);
   assert.match(sql, /opted_out_at >= b\.text_consent_at/);
   assert.match(sql, /first_texted_at = null/);
+});
+
+// ---------- Worst case: every text within 2 parts ----------
+test("every text, at its longest, fits in 306 plain characters (2 parts) with the STOP/HELP line", () => {
+  // Names far longer than any real one, written so a cut at a word lands
+  // as late as possible; a 40-letter slug; the real token lengths; the
+  // widest dates and times; a two-digit count of times.
+  const BIG = "Wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww";
+  const slug = "a".repeat(33) + "-1f355e";
+  assert.equal(slug.length, 40);
+  const site = BASE;
+  const token = "f".repeat(64);
+  const manage = `${site}/v/${token}`;
+  const bookUrl = `${site}/book/${slug}`;
+  const wide = { business: BIG, service: BIG, date: "2026-12-30", time: "10:30:00" };
+  const offers = Array.from({ length: 12 }, () => ({ slot_date: "2026-12-30", slot_time: "10:30:00", claim_token: token }));
+  const worst = {
+    confirmation: texts.confirmationText({ ...wide, link: manage }),
+    reminder: texts.reminderText({ ...wide, today: "2026-12-01", link: manage }),
+    moved: texts.movedText({ ...wide, link: manage }),
+    cancelled: texts.cancelledText({ ...wide, link: bookUrl }),
+    waitlistOne: texts.waitlistText({ business: BIG, service: BIG, offers: offers.slice(0, 1), bookUrl, manageToken: token }),
+    waitlistMany: texts.waitlistText({ business: BIG, service: BIG, offers, bookUrl, manageToken: token }),
+    requestApproved: texts.requestApprovedText({ business: BIG, service: BIG, link: `${bookUrl}?request=${"c".repeat(48)}` }),
+    test: texts.testText(),
+  };
+  for (const [name, body] of Object.entries(worst)) {
+    const full = texts.withOptOut(body, true);
+    assert.ok(full.length <= 306, `${name}: ${full.length} characters`);
+    assert.ok(texts.smsSegments(full) <= 2, `${name}: ${texts.smsSegments(full)} parts`);
+    process.stdout.write(`# worst case ${name}: ${full.length} characters, ${texts.smsSegments(full)} parts\n`);
+  }
+});
+
+// ---------- Letters, links and numbers in names ----------
+test("letters that don't split into a letter and an accent are swapped for plain ones", () => {
+  assert.equal(texts.safeName("Łucja Studio"), "Lucja Studio");
+  assert.equal(texts.safeName("Đorđe's Barber"), "Dorde's Barber");
+  assert.equal(texts.safeName("Bıçak Œuvre Ħair"), "Bicak OEuvre Hair");
+  assert.equal(texts.safeName("Ærø Straße"), "Ærø Straße"); // already plain GSM-7
+  assert.equal(texts.safeName("美容院"), ""); // another script: the text says "Your pro"
+  assert.match(texts.confirmationText({ business: "美容院", service: "Cut", date: "2026-12-10", time: "09:00:00", link: "L" }), /^Your pro via Clientele: /);
+});
+
+test("anything shaped like a web address or a vanity number is taken out of names; normal names stay", () => {
+  assert.equal(texts.safeName("Glow studio.salon"), "Glow");
+  assert.equal(texts.safeName("Book at glow.beauty/now please"), "Book at please");
+  assert.equal(texts.safeName("Cuts by me.xyz.club"), "Cuts by");
+  assert.equal(texts.safeName("Call 1-800-FLOWERS"), "Call");
+  assert.equal(texts.safeName("Ring 888-NAILS-4U today"), "Ring today");
+  for (const ok of ["St. Louis Barbers", "Ana's Hair", "Studio 54", "888 Nails", "Dr. Kim Tutoring", "Hair & Co.", "J. Rowe Ink"]) {
+    assert.equal(texts.safeName(ok), ok);
+  }
+});
+
+// ---------- Actions never wait on Twilio for waitlist texts ----------
+test("a hanging Twilio doesn't slow the waitlist check an action runs; the text still goes afterwards", async () => {
+  process.env.TWILIO_TIMEOUT_MS_FOR_TESTS = "300";
+  Object.assign(process.env, { RESEND_API_KEY: "test-only", EMAIL_FROM: "Clientele <hi@example.invalid>" });
+  const awake = setInterval(() => {}, 20);
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.startsWith("https://api.twilio.com/")) {
+      sent.push({ to: "pending" });
+      return new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(init.signal.reason)));
+    }
+    if (u.startsWith("https://api.resend.com/")) {
+      emails.push(...[].concat(JSON.parse(init.body)));
+      return new Response(JSON.stringify({ id: "e" }), { status: 200 });
+    }
+    throw new Error(`blocked ${u}`);
+  };
+  try {
+    const { runWaitlistSafely } = await import("@/lib/waitlist");
+    const offers = [{ id: "o1", slot_date: "2026-12-11", slot_time: "09:00:00", end_time: "10:30:00", claim_token: TOKEN }];
+    const entry = (x) => ({ stylist_id: "s1", slug: "studio-rowe", manage_token: TOKEN, name: "Maya Jones", business_name: "Studio Rowe", service_name: "Silk press", deposit_cents: 0, regular: false, offers, ...x });
+    const unmarked = [];
+    useDb({
+      tables: {
+        stylists: [{ id: "s1", reply_email: "pro@example.com" }],
+        text_consents: [],
+        waitlist_entries: [{ id: "w1", text_consent_at: "2026-12-01T00:00:00Z" }, { id: "w2", text_consent_at: "2026-12-01T00:00:00Z" }],
+      },
+      rpc: {
+        // w1 has an email and asked for texts; w2 asked for texts only.
+        waitlist_process: () => [entry({ entry_id: "w1", email: "maya@example.com", phone: "(312) 555-0199" }), entry({ entry_id: "w2", email: null, phone: "(416) 555-0123" })],
+        waitlist_unmark: (a) => (unmarked.push(a), null),
+      },
+    });
+    const t0 = Date.now();
+    const r = await runWaitlistSafely("s1", BASE);
+    const took = Date.now() - t0;
+    assert.ok(took < 150, `the action waited ${took} ms`);
+    assert.equal(r.told, 2);
+    assert.equal(emails.length, 1, "the email went straight away");
+    assert.equal(unmarked.length, 0, "nobody put back yet");
+    // Afterwards: the texts were tried; the text-only client whose text
+    // failed is put back to be tried again in 15 minutes.
+    await new Promise((done) => setTimeout(done, 800));
+    assert.equal(sent.length, 2);
+    assert.equal(unmarked.length, 1);
+    assert.deepEqual(unmarked[0].p_offer_ids, ["o1"]);
+    assert.match(unmarked[0].p_error, /didn't answer/);
+  } finally {
+    clearInterval(awake);
+    delete process.env.TWILIO_TIMEOUT_MS_FOR_TESTS;
+  }
 });

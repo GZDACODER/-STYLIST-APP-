@@ -341,7 +341,12 @@ export async function book({ slug, serviceId, date, time, name, phone, email, in
   }
 
   // They asked for texts about this booking. A problem here never stops it.
-  if (textConsent === true) await setTextConsent("bookings", { id: data.id }, true, phone, "booking", data.business_name);
+  // The record names the number saved on the booking (the database may
+  // have swapped in the number they proved with a code).
+  if (textConsent === true) {
+    const { data: saved } = await admin.from("bookings").select("client_phone").eq("id", data.id).maybeSingle();
+    await setTextConsent("bookings", { id: data.id }, true, saved?.client_phone || phone, "booking", data.business_name);
+  }
 
   // This service needs a deposit: the time is held while they pay on Stripe.
   if (data.status === "pending_payment") {

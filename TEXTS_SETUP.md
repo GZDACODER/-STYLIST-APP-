@@ -115,7 +115,7 @@ Studio Rowe via Clientele: Reminder, Silk press tomorrow at 2:30 PM. Reschedule,
 ```
 
 ```
-Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM just opened up for Color refresh. First to claim it gets it: https://www.clientelesuite.com/book/studio-rowe/claim?t=3f9c2a7be41d8c05a6e2f1b9d7c34e8a0b5f6d2c9e1a7b4f8c3d6e0a2b5f9c1d
+Studio Rowe via Clientele: Fri Dec 11 at 9:00 AM opened up for Color refresh. First to claim gets it: https://www.clientelesuite.com/book/studio-rowe/claim?t=3f9c2a7be41d8c05a6e2f1b9d7c34e8a0b5f6d2c9e1a7b4f8c3d6e0a2b5f9c1d
 ```
 
 | Field | What to put |
@@ -230,8 +230,8 @@ confirmation text within a minute or two.
 | Text | When |
 | --- | --- |
 | You're booked | Within a minute or two of booking (after the deposit is paid, if there is one). Standing appointments: a week ahead |
-| Reminder | 24 hours before (not if they booked within 24 hours: the confirmation is enough) |
-| Moved | Straight after the client reschedules |
+| Reminder | 24 hours before (not if they booked within 24 hours: the confirmation is enough). Only once per visit: again only if the client moves it, and never twice in 12 hours |
+| Moved | Straight after the client reschedules (it also stands in for "You're booked" if that hadn't gone yet) |
 | Cancelled | Straight after you cancel their booking |
 | Waitlist offer | When a time they want opens up (only if they ticked the waitlist's "Text me" box) |
 | Request approved | When you approve a "request first" request (only if they ticked the box on the request) |

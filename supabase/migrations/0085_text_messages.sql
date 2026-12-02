@@ -22,6 +22,7 @@
 --
 -- And so a text is never sent twice:
 --  * bookings.text_confirmed_at: when the "you're booked" text went.
+--  * bookings.text_reminded_at: when the last reminder text went.
 --  * bookings.text_reminded_for: the appointment time the 24-hour reminder
 --    text was about. If the visit moves, the new time gets its own reminder.
 --
@@ -33,6 +34,7 @@
 alter table public.bookings add column if not exists text_consent_at timestamptz;
 alter table public.bookings add column if not exists text_confirmed_at timestamptz;
 alter table public.bookings add column if not exists text_reminded_for timestamptz;
+alter table public.bookings add column if not exists text_reminded_at timestamptz;
 alter table public.waitlist_entries add column if not exists text_consent_at timestamptz;
 alter table public.booking_requests add column if not exists text_consent_at timestamptz;
 
@@ -84,12 +86,14 @@ begin
       new.text_consent_at := null;
       new.text_confirmed_at := null;
       new.text_reminded_for := null;
+      new.text_reminded_at := null;
     else
       if new.text_consent_at is not null then
         new.text_consent_at := old.text_consent_at;
       end if;
       new.text_confirmed_at := old.text_confirmed_at;
       new.text_reminded_for := old.text_reminded_for;
+      new.text_reminded_at := old.text_reminded_at;
     end if;
   end if;
   if new.text_consent_at > now() then
@@ -153,12 +157,40 @@ revoke execute on function public.text_consent_guard() from public, anon, authen
 -- Same timing as the booking emails (booking_due_emails in 0030):
 --  * 'confirmation': soon after a booking is confirmed (straight away with
 --    no deposit, or once the deposit is paid). Standing visits: a week ahead.
---    Only while that's recent (booked, moved or confirmation-emailed in the
---    last day): when texts are first switched on, older bookings don't all
+--    Only while that's recent (booked or confirmation-emailed in the last
+--    day), and never after the client moved it: when texts are first switched on, older bookings don't all
 --    get a late "You're booked" text. Their reminders still go.
 --  * 'reminder': 24 hours before, if it was booked or moved before then.
 -- Only for bookings whose client asked for texts, and not for a number that
 -- opted out after asking. The every-minute check sends them.
+--
+-- Is a reminder text due? 24 hours or less before the visit, if it was
+-- booked or moved before then, and either no reminder has gone yet, or the
+-- client really moved the visit (rescheduled after the last reminder) and
+-- that reminder was more than 12 hours ago. A business nudging the time of
+-- a visit doesn't set off another reminder.
+create or replace function public.text_reminder_due(
+  p_starts_at timestamptz,
+  p_set_at timestamptz,
+  p_rescheduled_at timestamptz,
+  p_reminded_for timestamptz,
+  p_reminded_at timestamptz
+)
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select p_starts_at <= now() + interval '24 hours'
+    and p_set_at < p_starts_at - interval '24 hours'
+    and (
+      p_reminded_at is null
+      or (p_reminded_for is distinct from p_starts_at
+        and p_rescheduled_at > p_reminded_at
+        and p_reminded_at < now() - interval '12 hours')
+    )
+$$;
+
 create or replace function public.booking_due_texts()
 returns table (
   booking_id uuid,
@@ -201,9 +233,7 @@ as $$
   )
   select d.id,
     case
-      when d.text_reminded_for is distinct from d.starts_at
-        and d.starts_at <= now() + interval '24 hours'
-        and d.set_at < d.starts_at - interval '24 hours'
+      when public.text_reminder_due(d.starts_at, d.set_at, d.rescheduled_at, d.text_reminded_for, d.text_reminded_at)
         then 'reminder'
       else 'confirmation'
     end,
@@ -212,12 +242,13 @@ as $$
   from due d
   where d.starts_at > now()
     and (
-      (d.text_reminded_for is distinct from d.starts_at
-        and d.starts_at <= now() + interval '24 hours'
-        and d.set_at < d.starts_at - interval '24 hours')
+      public.text_reminder_due(d.starts_at, d.set_at, d.rescheduled_at, d.text_reminded_for, d.text_reminded_at)
+      -- The confirmation: never for a visit the client has moved (they got
+      -- the "moved" text), and only while the booking is recent.
       or (d.text_confirmed_at is null
+        and d.rescheduled_at is null
         and (d.standing_series_id is null or d.starts_at <= now() + interval '7 days')
-        and greatest(d.set_at, coalesce(d.confirmation_sent_at, d.set_at)) > now() - interval '1 day')
+        and greatest(d.created_at, coalesce(d.confirmation_sent_at, d.created_at)) > now() - interval '1 day')
     )
   order by d.starts_at
   limit 100
@@ -245,6 +276,13 @@ begin
              >= (b.booking_date + b.start_time) at time zone s.timezone - interval '24 hours'
           then (b.booking_date + b.start_time) at time zone s.timezone
         else b.text_reminded_for
+      end,
+      text_reminded_at = case
+        when p_kind = 'reminder'
+          or greatest(b.created_at, coalesce(b.rescheduled_at, b.created_at))
+             >= (b.booking_date + b.start_time) at time zone s.timezone - interval '24 hours'
+          then now()
+        else b.text_reminded_at
       end
   from public.stylists s
   where b.id = p_booking_id
@@ -252,7 +290,10 @@ begin
     and b.text_consent_at is not null
     and case
       when p_kind = 'reminder'
-        then b.text_reminded_for is distinct from (b.booking_date + b.start_time) at time zone s.timezone
+        then public.text_reminder_due(
+          (b.booking_date + b.start_time) at time zone s.timezone,
+          greatest(b.created_at, coalesce(b.rescheduled_at, b.created_at)),
+          b.rescheduled_at, b.text_reminded_for, b.text_reminded_at)
       else b.text_confirmed_at is null
     end
   returning b.id into v_id;
@@ -294,11 +335,28 @@ exception
 end;
 $$;
 
+-- A "moved" text went: that also counts as the booking's confirmation, so
+-- a late "You're booked" never follows it.
+create or replace function public.booking_moved_texted(p_booking_id uuid)
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  update public.bookings set text_confirmed_at = coalesce(text_confirmed_at, now())
+  where id = p_booking_id
+$$;
+
 -- Only the app's server can use these.
 revoke execute on function public.booking_due_texts() from public, anon, authenticated;
 revoke execute on function public.booking_claim_text(uuid, text) from public, anon, authenticated;
 revoke execute on function public.text_opt_out(text) from public, anon, authenticated;
 grant execute on function public.booking_due_texts() to service_role;
+revoke execute on function public.booking_moved_texted(uuid) from public, anon, authenticated;
+grant execute on function public.booking_moved_texted(uuid) to service_role;
+revoke execute on function public.text_reminder_due(timestamptz, timestamptz, timestamptz, timestamptz, timestamptz) from public, anon, authenticated;
+grant execute on function public.text_reminder_due(timestamptz, timestamptz, timestamptz, timestamptz, timestamptz) to service_role;
 grant execute on function public.booking_claim_text(uuid, text) to service_role;
 grant execute on function public.text_opt_out(text) to service_role;
 grant all on public.text_consents to service_role;
