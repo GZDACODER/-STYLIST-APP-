@@ -1,112 +1,148 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Clientele Runs</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* Layout: a workflow editor. Tabs of workflows on top, a dotted canvas of
-     connected nodes (trigger on the left, flowing right), and a details panel
-     for the selected node. Deliberately one dark look, like an editor. */
+  /* Stone: warm stone page, ivory panels, ink and charcoal words, brass only
+     for small details and the connectors. One self-contained file, shown in a
+     sandboxed iframe on Admin, Control Room, Workflows (scripts only: no
+     storage, cookies or top navigation). */
   :root {
-    --bg: #160e10;
-    --canvas: #1d1315;
-    --dot: rgba(231, 211, 207, 0.11);
-    --node: #2a1b1e;
-    --node-line: rgba(231, 211, 207, 0.18);
-    --ink: #f3ece9;
-    --soft: #b3a5a2;
-    --rose: #c99aa0;
-    --blush: #e7d3cf;
-    --ox: #6e2431;
-    --live: #8fcb9b;
-    --wait: #e8b04b;
-    --display: "Bodoni Moda", Didot, Georgia, serif;
-    --text: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
-    color-scheme: dark;
+    --stone: #ede8e0;
+    --tint: #e3ddd2;
+    --ivory: #f7f4ee;
+    --paper: #fcfaf6;
+    --charcoal: #2b2a28;
+    --ink: #161514;
+    --muted: #625e56;
+    --brass: #9c7a45;
+    --rule: #cfc8bc;
+    --sans: "Schibsted Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+    color-scheme: light;
   }
-  body { background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.5; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 48px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 4.4vw, 46px); margin: 0; letter-spacing: -0.015em; color: var(--blush); }
-  .asof { color: var(--soft); font-size: 13px; margin: 0; }
-  .lede { color: var(--soft); max-width: 70ch; margin: 10px 0 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--stone); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 16px 48px; }
+  @media (min-width: 700px) { .wrap { padding: 32px 20px 56px; } }
 
-  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 22px; padding-bottom: 6px; scrollbar-width: thin; }
-  .tab { flex: none; display: grid; gap: 2px; text-align: left; min-width: 150px; padding: 10px 14px; border-radius: 8px;
-    background: transparent; color: var(--soft); border: 1px solid var(--node-line); font: inherit; cursor: pointer; }
-  .tab b { color: var(--ink); font-weight: 600; font-size: 14px; }
-  .tab small { font-size: 12px; display: flex; align-items: center; gap: 6px; }
-  .tab small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
-  .tab.wait small::before { background: var(--wait); }
-  .tab[aria-selected="true"] { background: var(--node); border-color: var(--rose); color: var(--ink); }
-  .tab:focus-visible, .node:focus-visible { outline: 2px solid var(--blush); outline-offset: 2px; }
-  .group { flex: none; align-self: center; font-size: 11px; letter-spacing: 0.08em; color: var(--soft); padding: 0 6px 0 12px; }
+  header.top { border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4.6vw, 48px); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+  .lede { color: var(--charcoal); max-width: 68ch; margin: 12px 0 0; }
+  .lede em { font-family: var(--serif); font-style: italic; }
 
-  .editor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; margin-top: 12px; }
-  @media (max-width: 900px) { .editor { grid-template-columns: minmax(0, 1fr); } }
+  /* Tabs: plain words on a rule, the chosen one underlined in ink. */
+  .tabs-wrap { margin-top: 22px; }
+  .tabs { display: flex; gap: 2px 2px; flex-wrap: wrap; align-items: center; }
+  .group { flex: none; font-size: 14px; color: var(--muted); padding: 0 8px 0 0; }
+  .group + .tab { margin-left: 0; }
+  .group:not(:first-child) { margin-left: 18px; }
+  @media (max-width: 699px) { .group { flex-basis: 100%; margin: 8px 0 0 !important; } }
+  .tab { flex: none; text-align: left; padding: 9px 11px 9px; min-height: 44px;
+    background: transparent; color: var(--charcoal); border: 0; border-bottom: 2px solid transparent; font: inherit; cursor: pointer; }
+  .tab b { font-weight: 600; font-size: 15px; color: var(--ink); }
+  .tab small { font-size: 13px; color: var(--muted); }
+  .tab:hover { border-bottom-color: var(--rule); }
+  .tab[aria-selected="true"] { border-bottom-color: var(--ink); background: var(--ivory); }
+  .tab:focus-visible, .node:focus-visible, .zoom button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-  .frame { position: relative; border: 1px solid var(--node-line); border-radius: 10px; overflow: auto; background:
-    radial-gradient(circle, var(--dot) 1px, transparent 1.2px) 0 0 / 20px 20px, var(--canvas); min-height: 420px; }
-  .wf-head { position: sticky; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 16px 0; }
-  .wf-head h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--blush); }
-  .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(143, 203, 155, 0.5); color: var(--live); }
-  .pill.wait { border-color: rgba(232, 176, 75, 0.5); color: var(--wait); }
-  .wf-head p { flex-basis: 100%; margin: 0; color: var(--soft); font-size: 13px; max-width: 80ch; }
-  .stage { position: relative; margin: 10px 0 18px; }
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  @media (min-width: 1280px) { .editor { grid-template-columns: minmax(0, 1fr) 320px; } }
+
+  .frame { background: var(--ivory); border: 1px solid var(--rule); min-width: 0; }
+  .wf-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--rule); }
+  .wf-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; }
+  .wf-head .when { margin: 4px 0 0; font-size: 15px; color: var(--charcoal); }
+  .wf-head .when::before { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--brass); vertical-align: middle; margin-right: 8px; }
+  .wf-head p.about { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 80ch; }
+  .scroller { overflow: auto; -webkit-overflow-scrolling: touch; }
+  .hint { display: none; margin: 0; padding: 8px 18px 0; font-size: 14px; color: var(--muted); }
+  .frame.overflows .hint { display: block; }
+  .stage { position: relative; margin: 6px 0 14px; }
   .canvas { position: relative; transform-origin: 0 0; }
+
   svg.wires { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
-  .wire { fill: none; stroke: rgba(231, 211, 207, 0.38); stroke-width: 2; }
-  .wire.dash { stroke-dasharray: 6 5; stroke: rgba(201, 154, 160, 0.55); }
-  .wire-label { font-family: var(--text); font-size: 11px; fill: var(--soft); }
-  .pulse { fill: var(--blush); }
-  @media (prefers-reduced-motion: reduce) { .pulse { display: none; } }
+  .wire { fill: none; stroke: var(--brass); stroke-width: 1.6; }
+  .wire.dash { stroke-dasharray: 6 5; }
+  .wire-label { font-family: var(--sans); font-size: 14px; fill: var(--charcoal); paint-order: stroke; stroke: var(--ivory); stroke-width: 5px; stroke-linejoin: round; }
+  .arrow { fill: var(--brass); }
+  .dot { fill: var(--brass); }
+  .draw .wire:not(.dash) { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 0.9s var(--ease) forwards; animation-delay: var(--d, 0s); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
 
-  .node { position: absolute; width: 196px; min-height: 60px; display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center;
-    gap: 10px; padding: 9px 12px 9px 10px; background: var(--node); border: 1px solid var(--node-line); border-radius: 10px;
-    color: var(--ink); text-align: left; font: inherit; cursor: pointer; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.7); }
-  .node.trigger { border-radius: 30px 10px 10px 30px; }
-  .node[aria-pressed="true"] { border-color: var(--blush); box-shadow: 0 0 0 3px rgba(231, 211, 207, 0.15); }
-  .node .ic { width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: rgba(231, 211, 207, 0.08); color: var(--blush); }
-  .node.trigger .ic { border-radius: 50%; background: rgba(110, 36, 49, 0.8); }
-  .node.ai .ic { background: rgba(201, 154, 160, 0.22); }
-  .node .t { font-size: 13.5px; font-weight: 600; line-height: 1.25; }
-  .node .s { font-size: 11.5px; color: var(--soft); line-height: 1.3; margin-top: 2px; }
-  .node::before, .node::after { content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%;
-    background: var(--canvas); border: 1.5px solid rgba(231, 211, 207, 0.5); }
-  .node::before { left: -5px; }
-  .node::after { right: -5px; }
+  .node { position: absolute; width: 176px; height: 86px; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center;
+    gap: 10px; padding: 8px 12px 8px 10px; background: var(--paper); border: 1px solid var(--rule); border-radius: 2px;
+    color: var(--ink); text-align: left; font: inherit; cursor: pointer; transition: border-color 0.2s, transform 0.2s var(--ease); }
+  .node:hover { border-color: var(--charcoal); }
+  .node.trigger { background: var(--charcoal); border-color: var(--charcoal); color: var(--stone); }
+  .node.trigger .s { color: #d9d2c6; }
+  .node.trigger .ic { color: #d6bb8c; }
+  .node.ai { border-left: 3px solid var(--brass); }
+  .node[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .node.trigger[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ivory), 0 0 0 3px var(--ink); }
+  .node .ic { width: 30px; height: 30px; display: grid; place-items: center; color: var(--brass); }
+  .node .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+  .node .s { display: block; font-size: 14px; color: var(--muted); line-height: 1.25; margin-top: 3px; }
+  .node::before, .node::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+    background: var(--ivory); border: 1.5px solid var(--brass); }
+  .node::before { left: -4.5px; }
+  .node::after { right: -4.5px; }
   .node.trigger::before, .node.end::after { display: none; }
+  .enter .node { opacity: 0; transform: translateY(6px); animation: rise 0.5s var(--ease) forwards; animation-delay: var(--d, 0s); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
 
-  aside.panel { border: 1px solid var(--node-line); border-radius: 10px; background: var(--node); padding: 18px; align-self: start; }
-  aside.panel .k { font-size: 12px; color: var(--soft); letter-spacing: 0.04em; }
-  aside.panel h3 { margin: 4px 0 8px; font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--blush); }
-  aside.panel p { margin: 0 0 10px; color: var(--ink); }
-  aside.panel dl { margin: 12px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; font-size: 13px; }
-  aside.panel dt { color: var(--soft); }
-  aside.panel dd { margin: 0; }
-  .note { margin-top: 18px; color: var(--soft); font-size: 13px; max-width: 80ch; }
+  aside.panel { background: var(--ivory); border: 1px solid var(--rule); padding: 18px 18px 20px; align-self: start; }
+  aside.panel .k { font-size: 14px; color: var(--muted); margin: 0; }
+  aside.panel h3 { margin: 2px 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; }
+  aside.panel h3::after { content: ""; display: block; width: 40px; height: 1px; background: var(--brass); margin-top: 10px; }
+  aside.panel p { margin: 0 0 10px; color: var(--ink); max-width: 70ch; }
+  aside.panel dl { margin: 14px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 15px; }
+  aside.panel dt { color: var(--muted); }
+  aside.panel dd { margin: 0; overflow-wrap: anywhere; }
+  aside.panel code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; color: var(--charcoal); }
+
+  .notes { margin-top: 22px; border-top: 1px solid var(--rule); padding-top: 14px; color: var(--charcoal); font-size: 15px; max-width: 82ch; }
+  .notes p { margin: 0 0 8px; }
+  .notes .small { color: var(--muted); font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draw .wire:not(.dash) { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+    .enter .node { animation: none; opacity: 1; transform: none; }
+    .dot { display: none; }
+    .node { transition: none; }
+  }
 </style>
 
 <div class="wrap">
   <header class="top">
     <h1>How Clientele runs</h1>
-    <p class="asof">Status as of Mon, Nov 30, 2026 (Central time)</p>
+    <p class="lede">Every process behind the site, drawn as a workflow. Pick one, then tap a step to see what it does and where it lives in the code.</p>
   </header>
-  <p class="lede">Every process behind the site, drawn as a workflow. Pick one on top; tap any step to see what it does. Light dots show data moving.</p>
 
-  <div class="tabs" role="tablist" aria-label="Workflows" id="tabs"></div>
+  <div class="tabs-wrap"><div class="tabs" role="tablist" aria-label="Workflows" id="tabs"></div></div>
 
   <div class="editor">
-    <div class="frame" id="frame">
+    <div class="frame" id="frame" role="tabpanel" aria-labelledby="">
       <div class="wf-head" id="head"></div>
-      <div class="stage" id="stage"><div class="canvas" id="canvas"></div></div>
+      <p class="hint" id="hint">Scroll sideways to see the whole workflow.</p>
+      <div class="scroller" id="scroller">
+        <div class="stage" id="stage"><div class="canvas" id="canvas"></div></div>
+      </div>
     </div>
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </div>
-  <p class="note">The website workflows run all the time on Vercel and Supabase. The four agents are Claude, scheduled: they read data, write a report, and never send anything to pros or clients, move money, or change settings.</p>
+
+  <div class="notes">
+    <p>The website workflows run all the time on Vercel and Supabase. The four agents are Claude scheduled tasks: they read data, write a report, and never send anything to pros or clients, move money, or change settings. All agent times are Chicago time.</p>
+    <p class="small">This file shows how each process works, not whether it ran. When each agent last reported, the every-minute job, errors and payments are shown live on the Workflows page above these diagrams. The agents' own steps come from their scheduled-task instructions, which live outside the code; their schedules (<code>lib/workflowStatus.js</code>) and where their reports land are checked against it. Drawn from the code on Dec 2, 2026.</p>
+  </div>
 </div>
 
 <script>
@@ -114,145 +150,187 @@ const ICONS = {
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   db: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
-  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
-  hook: '<path d="M18 16a3 3 0 1 1-3-3h-3"/><path d="M6 8a3 3 0 1 1 3 3l3 5"/><path d="M9 11 6 16a3 3 0 1 0 3 3h6"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/>',
+  hook: '<path d="M4 12h6l2-5 3 10 2-5h3"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4M9 2h6"/>',
   branch: '<path d="M6 3v12"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
   ai: '<path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-  phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="1"/><path d="M11 18h2"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  sign: '<path d="M3 17c3-1 4-8 7-8s1 7 4 7 3-3 4-3 2 2 3 2"/><path d="M3 21h18"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  log: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h4"/>',
 };
-const icon = (k) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.code}</svg>`;
+const icon = (k) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k] || ICONS.code}</svg>`;
 
-// Each workflow: nodes at [column, row] and wires [from, to, label?, dashed?].
+// Each workflow: nodes [id, column, row, icon, title, subtitle, kind, what it does, code?]
+// and wires [from, to, label?, dashed?]. kind: "trigger", "ai" (a Claude step), "end".
 const WORKFLOWS = [
-  { id: "deposit", group: "Website", name: "Client books with a deposit", status: "Live, always on",
-    about: "What happens from the moment a client picks a time to the confirmation emails.",
+  { id: "deposit", group: "Website", name: "Client books with a deposit", when: "Always on, whenever a client books",
+    about: "From the moment a client picks a time to the confirmation emails.",
     nodes: [
-      ["pick", 0, 1, "bolt", "Client picks a time", "Booking page", "trigger", "The client chooses a service and an open time on the pro's booking page. Starts the workflow."],
-      ["hold", 1, 1, "db", "Hold the time", "Supabase, 35 min", "", "The time is held so nobody else can take it while the client pays."],
-      ["pay", 2, 1, "card", "Pay the deposit", "Apple Pay, Google Pay, card", "", "On our payment page: Apple Pay or Google Pay right there, or Stripe's card page. Pay over time if the pro turned it on."],
-      ["paid", 3, 0.3, "hook", "Stripe: paid", "Message to the site", "", "Stripe tells the website the deposit is paid (the webhook). The money goes to the pro's own Stripe, minus 3% + 30¢."],
-      ["late", 3, 1.8, "timer", "Not paid in 31 min", "Payment page expires", "", "If nobody pays, Stripe closes the page and tells the site."],
-      ["confirm", 4, 0.3, "db", "Confirm the booking", "Supabase", "", "The booking becomes confirmed and the deposit is marked paid. If the time was given away meanwhile, the deposit is refunded automatically."],
-      ["release", 4, 1.8, "db", "Free the time", "Back to open", "end", "The hold is released, so the time is open again."],
-      ["mailc", 5, -0.2, "mail", "Email the client", "Confirmation + calendar", "end", "Sent through Resend: the time, address, policy and links to reschedule or cancel."],
-      ["mailp", 5, 0.8, "mail", "Email the pro", "New booking", "end", "The pro gets a new-booking email; it also shows on Today."],
+      ["pick", 0, 1, "bolt", "Client picks a time", "Booking page, in the pro's colour", "trigger", "The client chooses a service and an open time on the pro's booking page. The page uses the pro's own brand colour for the main button, links and the chosen service, date and time, adjusted so the words always stay readable. A colour too pale keeps a charcoal button; no colour keeps the Stone defaults.", "app/book, lib/brandAccent.js"],
+      ["hold", 1, 1, "db", "Hold the time", "Supabase, 35 minutes", "", "The time is held so nobody else can take it while the client pays. The hold lasts 35 minutes, a little longer than the payment page, so a last-second payment still counts.", "supabase/migrations (book with deposit)"],
+      ["pay", 2, 1, "card", "Pay the deposit", "Wallet, card or pay over time", "", "On our payment page: Apple Pay or Google Pay right there, or Stripe's card page. Klarna, Afterpay or Affirm show for $50 and up when the pro has turned pay over time on.", "lib/stripe.js, lib/walletCheckout.js, lib/payLater.js"],
+      ["paid", 3, 0.3, "hook", "Stripe: paid", "Webhook to the site", "", "Stripe tells the website the deposit is paid. The money goes to the pro's own Stripe account, minus Clientele's fee: 3% + 30¢, or 6% + 30¢ for pay over time.", "app/api/stripe/webhook/route.js, lib/plans.js"],
+      ["late", 3, 1.8, "timer", "Not paid in 31 minutes", "Payment page closes", "", "If nobody pays, Stripe closes the payment page and tells the site.", "lib/stripe.js"],
+      ["confirm", 4, 0.3, "check", "Confirm the booking", "Supabase", "", "The booking becomes confirmed and the deposit is marked paid. If the time was given away meanwhile (very rare), the deposit is refunded automatically.", "lib/stripe.js (finalizeCheckoutSession)"],
+      ["release", 4, 1.8, "db", "Free the time", "Open again", "end", "The hold is released, so the time is open again.", "lib/stripe.js (releaseCheckoutSession)"],
+      ["mailc", 5, -0.2, "mail", "Email the client", "You're booked, then a reminder", "end", "The every-minute job sends \"You're booked\" with the time, address and policy, and links to manage, reschedule, cancel or add it to a calendar. A reminder follows 24 hours before. Both use the shared email layout and go out through Resend.", "lib/bookingEmails.js, lib/notify.js"],
+      ["mailp", 5, 0.8, "mail", "Email the pro", "New booking", "end", "Sent with the client's confirmation, for bookings clients made themselves, unless the pro turned it off in Settings, Notifications.", "lib/bookingEmails.js"],
     ],
-    wires: [["pick","hold"],["hold","pay"],["pay","paid","paid"],["pay","late","no payment",true],["paid","confirm"],["late","release"],["confirm","mailc"],["confirm","mailp"]] },
+    wires: [["pick","hold"],["hold","pay"],["pay","paid","paid"],["pay","late","unpaid",true],["paid","confirm"],["late","release"],["confirm","mailc"],["confirm","mailp"]] },
 
-  { id: "link", group: "Website", name: "Payment link", status: "Live, always on",
+  { id: "refund", group: "Website", name: "Pro refunds a deposit", when: "Whenever a pro asks",
+    about: "Money has its own Refunds tab. A refund goes through one path, and a refusal says why.",
+    nodes: [
+      ["tap", 0, 1, "undo", "Pro taps Refund deposit", "Money, Refunds tab", "trigger", "The Refunds tab lists every paid deposit the pro can refund (past, upcoming or cancelled, newest first, whatever month is picked) and the ones already refunded. The same button is in a booking's details. A confirm step comes first.", "app/(studio)/dashboard/money/RefundsBody.js"],
+      ["check", 1, 1, "branch", "Can it be refunded?", "Same rules everywhere", "", "Only a paid deposit with an amount and a Stripe payment is offered or accepted, so nothing is shown that would be refused. The demo salon can't refund.", "lib/refunds.js, dashboard/bookings/actions.js"],
+      ["pend", 2, 1, "db", "Mark refund pending", "Supabase", "", "Marked first, so the same deposit can never be refunded twice.", "lib/stripe.js (refundDeposit)"],
+      ["stripe", 3, 1, "card", "Ask Stripe to refund", "The whole deposit", "", "The whole deposit goes back to the client's card and is taken back from the pro's own Stripe account. Clientele's fee isn't returned.", "lib/stripe.js (refundDeposit)"],
+      ["ok", 4, 0.3, "check", "Mark refunded", "Supabase", "", "The deposit shows as refunded in Money and on the booking. The booking itself doesn't change.", "lib/stripe.js"],
+      ["no", 4, 1.8, "timer", "Stripe says no", "Back to paid", "", "The deposit goes back to paid, still marked as kept, so the pro can try again later.", "lib/stripe.js"],
+      ["mail", 5, 0.3, "mail", "Email the client", "Your deposit was refunded", "end", "Tells the client the amount and that banks usually take 5 to 10 business days to show it. Replies go to the pro.", "lib/bookingEmails.js (emailDepositRefunded)"],
+      ["low", 5, 1.8, "user", "Tell the pro why", "A clear low-balance message", "end", "When the pro's Stripe balance is too low, usually because recent money was already paid out to their bank, the message says so, says to try again once new deposits have come in, links to their Stripe balance, and says the deposit is still marked as kept. Any other refusal shows Stripe's own reason.", "lib/refunds.js (LOW_BALANCE_REFUND_ERROR)"],
+    ],
+    wires: [["tap","check"],["check","pend"],["pend","stripe"],["stripe","ok","refunded"],["stripe","no","refused",true],["ok","mail"],["no","low"]] },
+
+  { id: "link", group: "Website", name: "Payment link", when: "Always on, whenever a pro sends one",
     about: "A pro asks for any amount; the client pays from a link.",
     nodes: [
-      ["make", 0, 1, "bolt", "Pro makes a link", "Money → Payment links", "trigger", "Amount, what it's for, and optionally the client's name."],
-      ["share", 1, 1, "share", "Share the link", "Text, Instagram, anywhere", "", "One tap opens the phone's share sheet with a ready message."],
-      ["open", 2, 1, "user", "Client opens it", "clientelesuite.com/pay", "", "A clean card: who's asking, the amount and what it's for."],
-      ["wallet", 3, 0, "phone", "Apple / Google Pay", "On the page", "", "Pays right on the page if the phone has a wallet."],
-      ["card", 3, 1, "card", "Pay with card", "Stripe's page", "", "Opens Stripe's secure page."],
-      ["later", 3, 2, "card", "Pay over time", "Klarna, Afterpay, Affirm", "", "Shown for $50+ when the pro turns it on and Stripe has the methods on. Fee 6% + 30¢."],
-      ["hook", 4, 1, "hook", "Stripe: paid", "Message to the site", "", "Stripe tells the site; the money goes to the pro's own Stripe."],
-      ["record", 5, 1, "db", "Mark paid + record", "In Money, Paid by link", "", "The link turns Paid and the payment appears in Money."],
-      ["tell", 6, 1, "mail", "Email the pro", "You got paid", "end", "\"You got paid: $60 from Maya\"."],
+      ["make", 0, 1, "share", "Pro makes a link", "Money, Payment links tab", "trigger", "Amount, what it's for, and the client's name if they like. One tap opens the phone's share sheet with a ready message, for a text, Instagram or anywhere.", "app/(studio)/dashboard/money/PaymentLinksBody.js"],
+      ["open", 1, 1, "user", "Client opens it", "clientelesuite.com/pay", "", "A clean page: who's asking, the amount and what it's for.", "app/pay"],
+      ["wallet", 2, 0, "phone", "Apple Pay or Google Pay", "On the page", "", "Pays right on the page if the phone has a wallet.", "lib/paymentLinksServer.js"],
+      ["card", 2, 1, "card", "Pay with a card", "Stripe's page", "", "Opens Stripe's secure page.", "lib/paymentLinksServer.js"],
+      ["later", 2, 2, "card", "Pay over time", "Klarna, Afterpay, Affirm", "", "Shown for $50 and up when the pro has it on and Stripe has the methods switched on. Fee 6% + 30¢.", "lib/payLater.js"],
+      ["hook", 3, 1, "hook", "Stripe: paid", "Webhook to the site", "", "Stripe tells the site; the money goes to the pro's own Stripe account.", "app/api/stripe/webhook/route.js"],
+      ["record", 4, 1, "db", "Mark paid and record it", "Shows in Money", "", "The link turns Paid and the payment appears in Money.", "lib/paymentLinksServer.js"],
+      ["tell", 5, 1, "mail", "Email the pro", "You got paid", "end", "A short email with the amount and who paid, in the shared email layout.", "lib/paymentLinksServer.js, lib/notify.js"],
     ],
-    wires: [["make","share"],["share","open"],["open","wallet"],["open","card"],["open","later","$50+",true],["wallet","hook"],["card","hook"],["later","hook"],["hook","record"],["record","tell"]] },
+    wires: [["make","open"],["open","wallet"],["open","card"],["open","later","from $50",true],["wallet","hook"],["card","hook"],["later","hook"],["hook","record"],["record","tell"]] },
 
-  { id: "minute", group: "Website", name: "Every minute", status: "Live, every minute",
-    about: "The site's heartbeat: one timer wakes the site every minute, and it sends whatever is due.",
+  { id: "waitlist", group: "Website", name: "Waitlist fills an opening", when: "Right away, and every minute",
+    about: "A time that opens up is offered to people waiting, regulars first, and the database keeps a lasting record of what happened.",
     nodes: [
-      ["tick", 0, 3.5, "clock", "Every minute", "Supabase timer", "trigger", "A timer in the database calls the website once a minute with a secret key."],
-      ["job", 1, 3.5, "code", "Site job runs", "Checks what's due", "", "One job checks everything below and only sends what is due right now."],
-      ["wl", 2, 0, "branch", "Waitlist offers", "Regulars first", "", "Offers freed times to people waiting, regulars first."],
-      ["rem", 2, 1, "mail", "Booking reminders", "Before each visit", "", "Reminder emails to clients ahead of their appointment."],
-      ["wrap", 2, 2, "mail", "Wrap-up nudges", "After the day", "", "Asks the pro to mark visits done or no-show."],
-      ["week", 2, 3, "chart", "Weekly summaries", "To each pro", "", "A short recap of the week's bookings and money."],
-      ["onb", 2, 4, "mail", "Onboarding emails", "New pros, days 2–9", "", "Step-by-step help for new pros: services, first booking, deposits."],
-      ["cli", 2, 5, "mail", "Client emails", "Follow-ups, aftercare", "", "Aftercare and check-ins after visits."],
-      ["fol", 2, 6, "bolt", "Opening alerts", "To followers", "", "Tells followers when a pro posts new openings."],
-      ["plan", 2, 7, "card", "Plan reminders", "Trial ending, paused", "", "Trial-ending and paused-plan emails to pros."],
-      ["send", 3, 3.5, "mail", "Resend sends", "Every email", "end", "All email goes out through Resend and is logged."],
+      ["open", 0, 1, "bolt", "A time opens up", "Cancellation or new openings", "trigger", "A client cancels from their link, the pro cancels a booking, or the pro posts new openings.", "app/book/actions.js, dashboard/openings/actions.js"],
+      ["find", 1, 1, "branch", "Find who's waiting", "Right away and every minute", "", "The database notices times that just opened and lists who wants that service on that day and time of day. It runs straight after the change and again in the every-minute job.", "lib/waitlist.js (runWaitlist), 0008_waitlist.sql"],
+      ["offer", 2, 1, "mail", "Send the offer", "Regulars first, then everyone", "", "Regulars hear first. If the time is still free after the pro's regulars-first minutes (30 by default), everyone else waiting hears too; if no regular wants it, everyone hears straight away. By email, and by text once texts are switched on.", "lib/waitlist.js, lib/notify.js"],
+      ["claim", 3, 0.3, "user", "Client claims it", "First tap wins", "", "Each offer has a secret Claim this time link. The first person to claim gets the time, and the usual deposit step still applies.", "0008_waitlist.sql"],
+      ["retry", 3, 1.8, "timer", "Didn't go through", "Tried again in 15 minutes", "", "If the email or text failed, the reason is kept for the dashboard and it's tried again every 15 minutes, for up to a day.", "lib/waitlist.js, 0009_waitlist_retry.sql"],
+      ["booked", 4, 0.3, "check", "Booked", "Gap filled", "", "Confirmed straight away with no deposit, or once the deposit is paid.", "lib/stripe.js"],
+      ["log", 5, 0.3, "log", "Lasting record", "waitlist_log", "end", "The database writes this by itself: a row when an offer is sent, the booking when it's claimed, and the time it's confirmed. The waitlist's tidying never deletes it. Home's Clientele this month and each pro's Monday summary count from it. It needs the 0084 SQL to be run; until then Home counts the old way.", "supabase/migrations/0084_waitlist_log.sql"],
     ],
-    wires: [["tick","job"],["job","wl"],["job","rem"],["job","wrap"],["job","week"],["job","onb"],["job","cli"],["job","fol"],["job","plan"],["wl","send"],["rem","send"],["wrap","send"],["week","send"],["onb","send"],["cli","send"],["fol","send"],["plan","send"]] },
+    wires: [["open","find"],["find","offer"],["offer","claim","claimed"],["offer","retry","failed",true],["retry","offer","",true],["claim","booked"],["booked","log"]] },
 
-  { id: "waitlist", group: "Website", name: "Waitlist fills a cancellation", status: "Live, always on",
-    about: "A cancelled time gets offered out until someone claims it.",
+  { id: "minute", group: "Website", name: "Every minute", when: "Every minute, all day",
+    about: "The site's heartbeat: a timer in the database wakes the site once a minute, and it does whatever is due.",
     nodes: [
-      ["cancel", 0, 1, "bolt", "Client cancels", "From their email link", "trigger", "The client cancels inside the pro's rules."],
-      ["open", 1, 1, "db", "Time opens up", "Supabase", "", "The slot is free again."],
-      ["find", 2, 1, "branch", "Find who's waiting", "Every-minute job", "", "Looks for waitlist entries that fit the time."],
-      ["offer", 3, 1, "mail", "Offer it", "Regulars first", "", "Emails the next person an offer to claim the time."],
-      ["claim", 4, 0.3, "user", "Client claims", "One tap", "", "They tap the link and book it, paying a deposit if needed."],
-      ["next", 4, 1.8, "timer", "No answer", "Offer the next person", "", "If the offer isn't claimed in time, it moves on down the list."],
-      ["booked", 5, 0.3, "db", "Booked", "Gap filled", "end", "The pro's gap is filled without lifting a finger."],
+      ["tick", 0, 4.5, "clock", "Every minute", "Supabase timer", "trigger", "A timer in the database (pg_cron) calls the website once a minute with a secret key.", "supabase/waitlist_every_minute.sql"],
+      ["job", 1, 4.5, "code", "Site job runs", "Checks what's due", "", "One job runs each part below in turn and only sends what is due right now. A part that fails is reported to you by email and doesn't stop the rest.", "app/api/waitlist/run/route.js"],
+      ["plan", 2, 0, "card", "Plans", "Lapsed add-ons, trial ending", "", "Switches off Regulars-only mode and the waitlist where a plan has lapsed, and sends the trial-ending and plan-paused emails.", "lib/planReminders.js"],
+      ["cli", 2, 1, "mail", "Client emails", "Aftercare, stars, birthdays", "", "Two hours after a visit: the service's aftercare tips and How was it? with one-tap stars. On a birthday: the pro's birthday perk.", "lib/clientEmails.js"],
+      ["own", 2, 2, "chart", "Your Monday summary", "To you, from 9 am", "", "How Clientele did last week, once each Monday.", "lib/ownerSummary.js"],
+      ["onb", 2, 3, "mail", "Getting-started emails", "New pros, trial days 2 to 9", "", "Up to four short tips during the trial, each only if it still applies: finish setup, first booking, deposits, features.", "lib/onboardingEmails.js"],
+      ["book", 2, 4, "mail", "Booking emails", "You're booked, 24-hour reminder", "", "Standing appointments roll forward, then \"You're booked\" and the 24-hour reminder to clients, with \"New booking\" to the pro.", "lib/bookingEmails.js"],
+      ["wrap", 2, 5, "mail", "Wrap-up nudges", "8 pm, mark today's visits", "", "\"How did today go?\" to each business with visits to mark done or no-show.", "lib/wrapupEmails.js"],
+      ["week", 2, 6, "chart", "Weekly summaries", "To each pro, Mondays", "", "Last week's recap to each pro, from 8 am Monday. Waitlist numbers come from the lasting record.", "lib/weeklySummary.js"],
+      ["pkg", 2, 7, "db", "Packages", "Count sessions used", "end", "Counts package sessions that have started. Nothing is sent.", "package_apply_due (SQL)"],
+      ["fol", 2, 8, "bolt", "Opening alerts", "To followers", "", "Tells clients who follow a pro when new openings are posted, regulars first.", "lib/followers.js"],
+      ["wl", 2, 9, "branch", "Waitlist offers", "Regulars first", "", "Offers newly opened times to people waiting (see the waitlist tab).", "lib/waitlist.js"],
+      ["send", 3, 4.5, "mail", "Resend sends", "One shared email layout", "end", "Every email is built from one shared layout: warm stone around an ivory sheet, a Georgia heading, charcoal buttons and dark-mode colours, with a plain-text copy. It goes out through Resend, and each send is noted (never the address) for the Control Room's daily count.", "lib/notify.js (emailLayout, sendEmails)"],
     ],
-    wires: [["cancel","open"],["open","find"],["find","offer"],["offer","claim","claimed"],["offer","next","no reply",true],["next","offer","",true],["claim","booked"]] },
+    wires: [["tick","job"],["job","plan"],["job","cli"],["job","own"],["job","onb"],["job","book"],["job","wrap"],["job","week"],["job","pkg"],["job","fol"],["job","wl"],["plan","send"],["cli","send"],["own","send"],["onb","send"],["book","send"],["wrap","send"],["week","send"],["fol","send"],["wl","send"]] },
 
-  { id: "autopilot", group: "Agents", name: "Nightly autopilot", status: "Last run Mon 2:24 am, finished",
+  { id: "join", group: "Website", name: "Pro joins and picks a plan", when: "Whenever a pro signs up",
+    about: "From sign-up to a paid plan: the agreement, the free trial and the prices.",
+    nodes: [
+      ["signup", 0, 1, "user", "Pro signs up", "Sign-up page", "trigger", "A new pro creates an account and starts a 14-day free trial with every feature.", "app/(site)/signup, lib/plans.js (TRIAL_DAYS)"],
+      ["sign", 1, 1, "sign", "Sign the agreement", "Version 2", "", "Before the dashboard opens, the pro ticks three boxes, types their legal and business names and signs. A PDF copy is kept in private storage and emailed to them. Version 2 (Dec 2026) no longer lists team-member prices, so every pro signs once more at their next login. Demo accounts skip it.", "lib/agreements.js, app/(site)/agreement"],
+      ["trial", 2, 1, "timer", "Free trial", "14 days, every feature", "", "Getting-started tips on days 2, 4, 6 and 9 if they still apply, and a reminder 3 days before the trial ends, from the every-minute job.", "lib/onboardingEmails.js, lib/planReminders.js"],
+      ["choose", 3, 1, "card", "Choose a plan", "Settings", "", "All-in is $25 a month, or $250 a year. Team members are $15 a month each, the same as each extra chair in a shop, and can be changed later (charged or credited for the rest of the period). The Assistant is an optional $10 a month.", "lib/plans.js, dashboard/settings/billingActions.js"],
+      ["pay", 4, 1, "card", "Stripe payment page", "Card now, billed after the trial", "", "If at least 2 days of the trial are left, the card is saved now and the first payment is taken when the trial ends.", "dashboard/settings/billingActions.js"],
+      ["on", 5, 1, "check", "Plan switched on", "Stripe webhook", "end", "Stripe tells the site, which saves the plan, team members, chairs and add-ons. If a payment fails, the pro is emailed; if the plan lapses, the every-minute job switches the paid-only features off.", "lib/billing.js (syncSubscription)"],
+    ],
+    wires: [["signup","sign"],["sign","trial"],["trial","choose"],["choose","pay"],["pay","on"]] },
+
+  { id: "autopilot", group: "Agents", name: "Nightly autopilot", when: "Every night, 2:23 am",
     about: "Every night Claude checks the whole site and fixes small, safe things.",
     nodes: [
-      ["t", 0, 1, "clock", "2:23 am nightly", "Schedule", "trigger", "Runs every night at 2:23 am Central."],
-      ["ai", 1, 1, "ai", "Claude autopilot", "Scheduled agent", "ai", "A Claude session with the site's code."],
-      ["checks", 2, 0.3, "code", "Run site checks", "Pages, payments, CI", "", "Opens key pages, checks payments are live, checks the last deploys."],
-      ["errs", 2, 1.8, "db", "Read error log", "Last 24 hours", "", "Looks at errors the site reported."],
-      ["if", 3, 1, "branch", "Anything broken?", "Decide", "", "Small and clearly safe → fix. Anything else → ask you."],
-      ["fix", 4, 0.3, "code", "Push a small fix", "Separate branch", "", "A fix on its own branch; it goes live only when merged."],
-      ["save", 4, 1.8, "db", "Save the report", "Site health", "", "Summary, what was fixed and what needs you."],
-      ["you", 5, 1.8, "phone", "Phone alert", "And Admin → Site health", "end", "You get a notification with the one-line result."],
+      ["t", 0, 1, "clock", "Every night, 2:23 am", "Chicago time", "trigger", "A Claude scheduled task, every night at 2:23 am Chicago time.", "lib/workflowStatus.js (AGENT_SCHEDULES)"],
+      ["ai", 1, 1, "ai", "Claude autopilot", "Scheduled agent", "ai", "A Claude session with the site's code.", ""],
+      ["checks", 2, 1, "code", "Run the nightly checks", "Database, pages, GitHub", "", "The database answers, the every-minute job, errors in the last 24 hours, emails sent and failed, aftercare on time, database and photo storage against the free plan, growth, key pages opened in a browser, and whether the latest update passed its checks.", "scripts/nightly-check.mjs"],
+      ["if", 3, 1, "branch", "Anything broken?", "Decide", "ai", "Small and clearly safe: fix it. Anything else: list it for you.", ""],
+      ["fix", 4, 0.1, "code", "Push a small fix", "On its own branch", "", "A fix on its own branch. It goes live only when it's merged.", ""],
+      ["save", 4, 1.9, "db", "Save the report", "ops_reports", "", "Overall status, a summary, every check, what needs you and what was fixed.", "scripts/nightly-check.mjs --save, 0052_control_room.sql"],
+      ["you", 5, 1.9, "phone", "You see it", "Control Room, Health", "end", "The report shows in Admin, Control Room, Health, and its time in the Workflows page's live status. The scheduled task also notifies you with the one-line result.", "dashboard/admin/control"],
     ],
-    wires: [["t","ai"],["ai","checks"],["ai","errs"],["checks","if"],["errs","if"],["if","fix","small fix",true],["if","save"],["fix","save"],["save","you"]] },
+    wires: [["t","ai"],["ai","checks"],["checks","if"],["if","fix","small fix",true],["if","save"],["fix","save"],["save","you"]] },
 
-  { id: "chief", group: "Agents", name: "Chief of staff", status: "Last run Mon 7:44 am, finished",
-    about: "Monday briefing: what happened, what needs you, your top 3 for the week.",
+  { id: "chief", group: "Agents", name: "Chief of staff", when: "Mondays, 7:43 am",
+    about: "The Monday briefing: what happened, what needs you, your top three for the week.",
     nodes: [
-      ["t", 0, 1.5, "clock", "Mondays 7:43 am", "Schedule", "trigger", "Every Monday at 7:43 am Central."],
-      ["ai", 1, 1.5, "ai", "Claude", "Chief of staff", "ai", "Reads, never changes anything."],
-      ["pros", 2, 0, "db", "Pros + setup", "Supabase", "", "New sign-ups, who's stuck at which step, trials ending."],
-      ["money", 2, 1, "card", "Money", "Stripe", "", "Balance, payouts, deposit fees, subscriptions."],
-      ["team", 2, 2, "db", "Team reports", "Marketing + Growth", "", "Pulls anything you should act on from the other agents."],
-      ["site", 2, 3, "code", "Deploys + errors", "Vercel", "", "Is the site healthy?"],
-      ["write", 3, 1.5, "ai", "Write briefing", "Under 400 words", "ai", "Headline, numbers, needs you today, top 3."],
-      ["save", 4, 1.5, "db", "Save to Briefings", "Admin → Briefings", "", "Stored in the database."],
-      ["you", 5, 1.5, "mail", "Email + alert", "To you", "end", "Latest: \"quiet week, 1 new pro stuck at step one, refund bug fixed\"."],
+      ["t", 0, 1.5, "clock", "Mondays, 7:43 am", "Chicago time", "trigger", "Every Monday at 7:43 am Chicago time.", "lib/workflowStatus.js (AGENT_SCHEDULES)"],
+      ["ai", 1, 1.5, "ai", "Claude", "Chief of staff", "ai", "Reads, never changes anything.", ""],
+      ["pros", 2, 0, "db", "Pros and setup", "Supabase", "", "New sign-ups, who's stuck at which step, trials ending.", ""],
+      ["money", 2, 1, "card", "Money", "Stripe", "", "Balance, payouts, deposit fees, subscriptions.", ""],
+      ["team", 2, 2, "db", "The other agents", "Marketing and growth reports", "", "Reads the latest reports from the other agents and pulls out anything you should act on.", "0079_agent_reports.sql"],
+      ["site", 2, 3, "code", "Deploys and errors", "Vercel", "", "Is the site healthy?", ""],
+      ["write", 3, 1.5, "ai", "Write the briefing", "Under 400 words", "ai", "Headline, numbers, what needs you today, top three.", ""],
+      ["save", 4, 1.5, "db", "Save to Briefings", "agent_reports", "", "Stored in the database and listed in Admin, Briefings.", "dashboard/admin/briefings"],
+      ["you", 5, 1.5, "mail", "Email to you", "With a notification", "end", "The briefing is emailed to you.", ""],
     ],
     wires: [["t","ai"],["ai","pros"],["ai","money"],["ai","team"],["ai","site"],["pros","write"],["money","write"],["team","write"],["site","write"],["write","save"],["save","you"]] },
 
-  { id: "marketing", group: "Agents", name: "Marketing & sales", status: "Last run Fri 1:48 pm, finished",
+  { id: "marketing", group: "Agents", name: "Marketing and sales", when: "Tuesdays and Fridays, 1:47 pm",
     about: "Twice a week: Instagram posts, DM openers and follow-ups, drafted for you to approve.",
     nodes: [
-      ["t", 0, 1, "clock", "Tue + Fri 1:47 pm", "Schedule", "trigger", "Tuesdays and Fridays at 1:47 pm Central."],
-      ["ai", 1, 1, "ai", "Claude", "Marketing agent", "ai", "Drafts only, never posts or sends."],
-      ["pros", 2, 0, "db", "New pros", "Supabase", "", "Who signed up and where they're stuck, plus past nudges."],
-      ["past", 2, 1, "db", "Past drafts", "So nothing repeats", "", "The last two drafts."],
-      ["plan", 2, 2, "code", "Posting plan", "Repo docs", "", "The Instagram plan and DM scripts."],
-      ["draft", 3, 1, "ai", "Draft", "2 posts, 3 DMs, follow-ups", "ai", "Captions, hashtags, DM openers by trade, and emails for stalled pros."],
-      ["save", 4, 1, "db", "Save + email you", "Admin → Briefings", "", "Latest: barber carousel, tutor Reel, 3 DMs, 1 stalled tutor."],
-      ["you", 5, 1, "user", "You post / send", "When you approve", "end", "Nothing goes out until you do it."],
+      ["t", 0, 1, "clock", "Tue and Fri, 1:47 pm", "Chicago time", "trigger", "Tuesdays and Fridays at 1:47 pm Chicago time.", "lib/workflowStatus.js (AGENT_SCHEDULES)"],
+      ["ai", 1, 1, "ai", "Claude", "Marketing agent", "ai", "Drafts only; never posts or sends.", ""],
+      ["pros", 2, 0, "db", "New pros", "Supabase", "", "Who signed up and where they're stuck, plus past nudges.", ""],
+      ["past", 2, 1, "db", "Past drafts", "So nothing repeats", "", "The last two drafts.", "agent_reports"],
+      ["plan", 2, 2, "code", "Posting plan", "Instagram plan, outreach kit", "", "The Instagram plan and the DM scripts kept in the repo.", "docs/instagram/PLAN.md, docs/OUTREACH_KIT.md"],
+      ["draft", 3, 1, "ai", "Draft", "Posts, DMs, follow-ups", "ai", "Captions and hashtags, DM openers by trade, and emails for pros who have stalled.", ""],
+      ["save", 4, 1, "db", "Save and email you", "Admin, Briefings", "", "Saved as a report and emailed to you.", "agent_reports"],
+      ["you", 5, 1, "user", "You post or send", "When you approve", "end", "Nothing goes out until you do it.", ""],
     ],
-    wires: [["t","ai"],["ai","pros"],["ai","past"],["ai","plan"],["pros","draft"],["past","draft"],["plan","draft"],["draft","save"],["save","you","you decide",true]] },
+    wires: [["t","ai"],["ai","pros"],["ai","past"],["ai","plan"],["pros","draft"],["past","draft"],["plan","draft"],["draft","save"],["save","you","you send",true]] },
 
-  { id: "growth", group: "Agents", name: "Growth strategist", status: "First run Tue Dec 1, 7:21 am", wait: true,
+  { id: "growth", group: "Agents", name: "Growth strategist", when: "1st of the month, 7:21 am",
     about: "Monthly: where pros drop off between sign-up and paying, and what to change.",
     nodes: [
-      ["t", 0, 1.5, "clock", "1st, 7:21 am", "Monthly", "trigger", "The 1st of each month at 7:21 am Central."],
-      ["ai", 1, 1.5, "ai", "Claude", "Growth agent", "ai", "Reads, never changes anything."],
-      ["fun", 2, 0, "db", "Sign-up funnel", "Supabase", "", "Signed up → services → bookable → first booking → paying, by trade."],
-      ["mrr", 2, 1, "card", "Revenue", "Stripe", "", "Monthly revenue, new and lost plans, deposit fees."],
-      ["vis", 2, 2, "chart", "Visitors", "Vercel", "", "Homepage and sign-up visits, if available."],
-      ["prev", 2, 3, "db", "Past reports", "Follow-ups", "", "Checks last month's recommendations."],
-      ["find", 3, 1.5, "ai", "Biggest drop-off", "With the counts", "ai", "Finds where pros stall and why."],
-      ["recs", 4, 1.5, "ai", "2–3 changes", "Ranked by effect", "ai", "What to change, expected effect, how to measure."],
-      ["you", 5, 1.5, "mail", "Save + email you", "Admin → Briefings", "end", "First report tomorrow morning."],
+      ["t", 0, 1.5, "clock", "1st of the month, 7:21 am", "Chicago time", "trigger", "The 1st of each month at 7:21 am Chicago time.", "lib/workflowStatus.js (AGENT_SCHEDULES)"],
+      ["ai", 1, 1.5, "ai", "Claude", "Growth agent", "ai", "Reads, never changes anything.", ""],
+      ["fun", 2, 0, "db", "Sign-up funnel", "Supabase", "", "Signed up, added services, bookable, first booking, paying: counted by trade.", ""],
+      ["mrr", 2, 1, "card", "Revenue", "Stripe", "", "Monthly revenue, new and lost plans, deposit fees.", ""],
+      ["vis", 2, 2, "chart", "Visitors", "Vercel", "", "Homepage and sign-up visits, when available.", ""],
+      ["prev", 2, 3, "db", "Past reports", "Follow-ups", "", "Checks last month's recommendations.", "agent_reports"],
+      ["find", 3, 1.5, "ai", "Biggest drop-off", "With the counts", "ai", "Finds where pros stall and why.", ""],
+      ["recs", 4, 1.5, "ai", "Two or three changes", "Ranked by effect", "ai", "What to change, the expected effect, and how to measure it.", ""],
+      ["you", 5, 1.5, "mail", "Save and email you", "Admin, Briefings", "end", "Saved as a report and emailed to you.", "agent_reports"],
     ],
     wires: [["t","ai"],["ai","fun"],["ai","mrr"],["ai","vis"],["ai","prev"],["fun","find"],["mrr","find"],["vis","find"],["prev","find"],["find","recs"],["recs","you"]] },
 ];
 
-const COL = 240, ROW = 92, W = 196, H = 60, PAD = 36;
-const tabs = document.getElementById("tabs"), canvas = document.getElementById("canvas"), head = document.getElementById("head"), panel = document.getElementById("panel");
+const COL = 240, ROW = 104, W = 176, H = 86, PAD = 30;
+const $ = (id) => document.getElementById(id);
+const tabs = $("tabs"), canvas = $("canvas"), head = $("head"), panel = $("panel"), frame = $("frame"), scroller = $("scroller"), stage = $("stage");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let current = WORKFLOWS[0], selected = null;
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function pick(wf, focusTab) {
+  current = wf; selected = null;
+  render(true);
+  if (focusTab) $("tab-" + wf.id).focus();
+}
 
 function renderTabs() {
   let lastGroup = "";
@@ -260,83 +338,117 @@ function renderTabs() {
   for (const wf of WORKFLOWS) {
     if (wf.group !== lastGroup) {
       const g = document.createElement("span");
-      g.className = "group"; g.textContent = wf.group.toUpperCase(); tabs.append(g); lastGroup = wf.group;
+      g.className = "group"; g.textContent = wf.group === "Agents" ? "Scheduled agents" : "The website"; g.setAttribute("aria-hidden", "true");
+      tabs.append(g); lastGroup = wf.group;
     }
     const b = document.createElement("button");
-    b.type = "button"; b.role = "tab"; b.id = "tab-" + wf.id;
-    b.className = "tab" + (wf.wait ? " wait" : "");
-    b.setAttribute("aria-selected", wf === current ? "true" : "false");
-    b.innerHTML = `<b>${wf.name}</b><small>${wf.status}</small>`;
-    b.addEventListener("click", () => { current = wf; selected = null; try { history.replaceState(null, "", "#" + wf.id); } catch {} render(); });
+    const on = wf === current;
+    b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + wf.id; b.className = "tab";
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.setAttribute("aria-controls", "frame");
+    b.tabIndex = on ? 0 : -1;
+    b.innerHTML = `<b>${esc(wf.name)}</b>`;
+    b.addEventListener("click", () => pick(wf));
     tabs.append(b);
   }
 }
 
-function render() {
+tabs.addEventListener("keydown", (e) => {
+  const i = WORKFLOWS.indexOf(current), last = WORKFLOWS.length - 1;
+  const to = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  pick(WORKFLOWS[to], true);
+});
+
+function render(animate) {
   renderTabs();
   const wf = current;
-  head.innerHTML = `<h2>${wf.name}</h2><span class="pill${wf.wait ? " wait" : ""}">${wf.status}</span><p>${wf.about}</p>`;
+  frame.setAttribute("aria-labelledby", "tab-" + wf.id);
+  head.innerHTML = `<h2>${esc(wf.name)}</h2><p class="when">${esc(wf.when)}${wf.group === "Agents" ? " (Chicago time)" : ""}</p><p class="about">${esc(wf.about)}</p>`;
   const rows = wf.nodes.map((n) => n[2]), cols = wf.nodes.map((n) => n[1]);
   const minRow = Math.min(...rows);
   const pos = {};
-  wf.nodes.forEach((n) => { pos[n[0]] = { x: PAD + n[1] * COL, y: PAD + (n[2] - minRow) * ROW }; });
-  const width = PAD * 2 + Math.max(...cols) * COL + W, height = PAD * 2 + (Math.max(...rows) - minRow) * ROW + H;
+  wf.nodes.forEach((n) => { pos[n[0]] = { x: PAD + n[1] * COL, y: PAD + (n[2] - minRow) * ROW, col: n[1] }; });
+  const hasLoop = wf.wires.some(([a, b]) => pos[b].x <= pos[a].x);
+  const width = PAD * 2 + Math.max(...cols) * COL + W, height = PAD * 2 + (Math.max(...rows) - minRow) * ROW + H + (hasLoop ? 50 : 0);
   canvas.style.width = width + "px"; canvas.style.height = height + "px";
-  fit(width, height);
+  canvas.className = "canvas" + (animate && !reduce ? " enter draw" : "");
+  fit();
 
   let svg = `<svg class="wires" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" aria-hidden="true">`;
+  svg += `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="arrow" d="M0 1 L9 5 L0 9 z"/></marker></defs>`;
+  const labels = [];
   wf.wires.forEach(([a, b, label, dashed], i) => {
     const p = pos[a], q = pos[b];
-    let d;
-    if (q.x <= p.x) { // loop back
+    let d, lx, ly;
+    if (q.x <= p.x) { // loops back underneath
       const x1 = p.x + W / 2, y1 = p.y + H, x2 = q.x + W / 2, y2 = q.y + H;
-      d = `M${x1} ${y1} C${x1} ${y1 + 50}, ${x2} ${y2 + 50}, ${x2} ${y2}`;
+      d = `M${x1} ${y1} C${x1} ${y1 + 56}, ${x2} ${y2 + 56}, ${x2 + 1} ${y2 + 2}`;
+      lx = (x1 + x2) / 2; ly = Math.max(y1, y2) + 50;
     } else {
-      const x1 = p.x + W, y1 = p.y + H / 2, x2 = q.x, y2 = q.y + H / 2, c = Math.max(40, (x2 - x1) / 2);
+      const x1 = p.x + W + 4, y1 = p.y + H / 2, x2 = q.x - 5, y2 = q.y + H / 2, c = Math.max(36, (x2 - x1) / 2);
       d = `M${x1} ${y1} C${x1 + c} ${y1}, ${x2 - c} ${y2}, ${x2} ${y2}`;
+      lx = (x1 + x2) / 2; ly = (y1 + y2) / 2 - 7;
     }
-    svg += `<path id="w${i}" class="wire${dashed ? " dash" : ""}" d="${d}"/>`;
-    if (label) {
-      const mx = (p.x + W + q.x) / 2, my = (p.y + q.y) / 2 + H / 2 - 6;
-      svg += `<text class="wire-label" x="${q.x <= p.x ? (p.x + q.x) / 2 + W / 2 : mx}" y="${q.x <= p.x ? Math.max(p.y, q.y) + H + 44 : my}" text-anchor="middle">${label}</text>`;
+    const delay = (0.15 + Math.min(p.col, 6) * 0.12).toFixed(2);
+    svg += `<path id="w${i}" class="wire${dashed ? " dash" : ""}" d="${d}"${dashed ? "" : ` pathLength="100" style="--len:100;--d:${delay}s"`} marker-end="url(#ah)"/>`;
+    if (label) labels.push(`<text class="wire-label" x="${lx}" y="${ly}" text-anchor="middle">${esc(label)}</text>`);
+    if (!reduce && !dashed) { // hidden until it starts moving, so it never sits at the corner
+      const begin = (1 + (i % 5) * 0.6).toFixed(1);
+      svg += `<circle class="dot" r="2.6" visibility="hidden"><set attributeName="visibility" to="visible" begin="${begin}s"/><animateMotion dur="${3.2 + (i % 4) * 0.5}s" begin="${begin}s" repeatCount="indefinite"><mpath href="#w${i}"/></animateMotion></circle>`;
     }
-    if (!reduce && !dashed) svg += `<circle class="pulse" r="3" cx="0" cy="0"><animateMotion dur="${2.2 + (i % 3) * 0.4}s" repeatCount="indefinite" begin="0s"><mpath href="#w${i}"/></animateMotion></circle>`;
   });
-  svg += "</svg>";
+  svg += labels.join("") + "</svg>";
   canvas.innerHTML = svg;
 
-  wf.nodes.forEach(([id, , , ic, title, sub, kind, more]) => {
+  wf.nodes.forEach(([id, col, , ic, title, sub, kind], i) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "node " + (kind || "");
     b.style.left = pos[id].x + "px"; b.style.top = pos[id].y + "px";
+    b.style.setProperty("--d", (col * 0.12 + (i % 3) * 0.03).toFixed(2) + "s");
     b.setAttribute("aria-pressed", selected === id ? "true" : "false");
-    b.innerHTML = `<span class="ic">${icon(ic)}</span><span><span class="t">${title}</span><span class="s" style="display:block">${sub}</span></span>`;
-    b.addEventListener("click", () => { selected = id; render(); });
+    b.innerHTML = `<span class="ic">${icon(ic)}</span><span><span class="t">${esc(title)}</span><span class="s">${esc(sub)}</span></span>`;
+    b.addEventListener("click", () => select(id));
     canvas.append(b);
   });
-
-  const n = wf.nodes.find((x) => x[0] === selected) || wf.nodes[0];
-  const kindName = n[6] === "trigger" ? "Trigger" : n[6] === "ai" ? "Claude step" : n[6] === "end" ? "Final step" : "Step";
-  const outs = wf.wires.filter((w) => w[0] === n[0]).map((w) => wf.nodes.find((x) => x[0] === w[1])[4]);
-  const ins = wf.wires.filter((w) => w[1] === n[0]).map((w) => wf.nodes.find((x) => x[0] === w[0])[4]);
-  panel.innerHTML = `<div class="k">${kindName}</div><h3>${n[4]}</h3><p>${n[7]}</p>
-    <dl><dt>Where</dt><dd>${n[5]}</dd>${ins.length ? `<dt>After</dt><dd>${ins.join(", ")}</dd>` : ""}${outs.length ? `<dt>Then</dt><dd>${outs.join(", ")}</dd>` : ""}</dl>`;
+  showPanel();
 }
 
-// Zoom to fit the panel (like "fit view"); on phones keep it readable and scroll.
-function fit(width, height) {
-  const avail = document.getElementById("frame").clientWidth - 8;
-  const s = Math.max(0.62, Math.min(1, avail / width));
-  canvas.style.transform = `scale(${s})`;
-  const stage = document.getElementById("stage");
+function select(id) {
+  selected = id;
+  canvas.querySelectorAll(".node").forEach((b, i) => b.setAttribute("aria-pressed", current.nodes[i][0] === id ? "true" : "false"));
+  showPanel();
+}
+
+function showPanel() {
+  const wf = current;
+  const n = wf.nodes.find((x) => x[0] === selected) || wf.nodes[0];
+  const kindName = n[6] === "trigger" ? "Starts the workflow" : n[6] === "ai" ? "A Claude step" : n[6] === "end" ? "Last step" : "A step";
+  const name = (id) => wf.nodes.find((x) => x[0] === id)[4];
+  const outs = wf.wires.filter((w) => w[0] === n[0]).map((w) => name(w[1]));
+  const ins = wf.wires.filter((w) => w[1] === n[0]).map((w) => name(w[0]));
+  panel.innerHTML = `<p class="k">${kindName}${selected ? "" : ", tap any step for its details"}</p><h3>${esc(n[4])}</h3><p>${esc(n[7])}</p>
+    <dl><dt>Where</dt><dd>${esc(n[5])}</dd>${ins.length ? `<dt>After</dt><dd>${esc(ins.join(", "))}</dd>` : ""}${outs.length ? `<dt>Then</dt><dd>${esc(outs.join(", "))}</dd>` : ""}${n[8] ? `<dt>In the code</dt><dd><code>${esc(n[8])}</code></dd>` : ""}</dl>`;
+}
+
+// Zoom out a little to fit, but never so far that the words get hard to
+// read: past that, the canvas scrolls sideways instead.
+function fit() {
+  const width = parseFloat(canvas.style.width), height = parseFloat(canvas.style.height);
+  if (!width) return;
+  const avail = scroller.clientWidth;
+  const s = Math.max(0.8, Math.min(1, avail / width));
+  canvas.style.transform = s < 1 ? `scale(${s})` : "";
   stage.style.width = Math.ceil(width * s) + "px";
   stage.style.height = Math.ceil(height * s) + "px";
+  frame.classList.toggle("overflows", width * s > avail + 2);
 }
-window.addEventListener("resize", () => { const w = parseFloat(canvas.style.width), h = parseFloat(canvas.style.height); if (w) fit(w, h); });
+window.addEventListener("resize", fit);
 
 const fromHash = WORKFLOWS.find((w) => "#" + w.id === location.hash);
 if (fromHash) current = fromHash;
-window.addEventListener("hashchange", () => { const w = WORKFLOWS.find((x) => "#" + x.id === location.hash); if (w) { current = w; selected = null; render(); } });
-render();
+render(true);
 </script>
+</html>
