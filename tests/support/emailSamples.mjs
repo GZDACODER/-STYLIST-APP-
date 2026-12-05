@@ -508,7 +508,8 @@ async function renderAll() {
   const planRow = { stylist_id: PRO_ID, first_name: "Maya", business_name: "Maya Cuts", slug: "maya-cuts", trial_ends_at: new Date(Date.now() + 3 * 86400000).toISOString() };
   add("welcome", "pro", direct(plan.welcomeEmail(planRow, "maya@example.com", SITE)));
   add("trial-ending", "pro", direct(plan.trialEndingEmail(planRow, "maya@example.com", SITE)));
-  add("plan-paused", "pro", direct(plan.pausedEmail(planRow, "maya@example.com", SITE)));
+  add("trial-ended", "pro", direct(plan.pausedEmail({ ...planRow, trial_ends_at: new Date(Date.now() - 86400000).toISOString() }, "maya@example.com", SITE)));
+  add("plan-paused", "pro", direct(plan.pausedEmail({ ...planRow, trial_ends_at: new Date(Date.now() - 90 * 86400000).toISOString() }, "maya@example.com", SITE)));
   add("payment-failed", "pro", direct(plan.paymentFailedEmail({ to: "maya@example.com", businessName: "Maya Cuts", firstName: "Maya" })));
   for (const kind of ["finish_setup", "first_booking", "deposits", "features"]) {
     add(`getting-started-${kind.replace("_", "-")}`, "pro", direct(onboardingEmail({ ...planRow, kind, has_services: false, has_hours: false, has_openings: true }, "maya@example.com", SITE)));
