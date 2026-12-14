@@ -138,3 +138,12 @@ test("the Supabase sign-in templates share the Stone frame and keep their placeh
     assert.ok(!/\{\{(?! \.(Token|SiteURL|TokenHash) \}\})/.test(html), `${file}: only Supabase's own {{ }} parts`);
   }
 });
+
+test("a trial that just ended asks 'Are you staying?'; a paid plan that stopped says it's paused", () => {
+  const ended = byName["trial-ended"];
+  assert.equal(ended.subject, "Are you staying with Clientele?");
+  assert.match(visibleText(ended.html), /free trial for Maya Cuts has ended/);
+  assert.match(visibleText(ended.html), /just reply and tell us why/);
+  assert.match(ended.text, /Choose a plan: /);
+  assert.equal(byName["plan-paused"].subject, "Your Clientele plan is paused");
+});

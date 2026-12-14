@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isValidDateString } from "@/lib/availability";
 import { planErrorMessage } from "@/lib/plan";
 import { emailBookingCancelled } from "@/lib/bookingEmails";
+import { textBookingMoved, textLater } from "@/lib/textsServer";
 
 const ERRORS = {
   not_regular: "Only Regulars can have a standing appointment.",
@@ -126,8 +127,16 @@ export async function moveStandingVisit(prevState, formData) {
   if (!isValidDateString(date) || !TIME_PATTERN.test(time)) return { error: ERRORS.invalid_time };
 
   const supabase = await createClient();
+  const id = String(formData.get("id") || "");
+  // Moving a visit to the time it already has isn't a move: no text.
+  const { data: before } = await supabase
+    .from("bookings")
+    .select("booking_date, start_time")
+    .eq("id", id)
+    .maybeSingle();
+  const unchanged = before?.booking_date === date && String(before?.start_time || "").slice(0, 5) === time.slice(0, 5);
   const { error } = await supabase.rpc("standing_move", {
-    p_booking_id: String(formData.get("id") || ""),
+    p_booking_id: id,
     p_date: date,
     p_time: time,
   });
@@ -138,6 +147,11 @@ export async function moveStandingVisit(prevState, formData) {
         : message(error),
     };
   }
+  // A text with the new time too, if the client asked for texts about this
+  // visit. After the action answers, so moving never waits on Twilio. (The
+  // database notes the move itself, so a new reminder follows for the new
+  // time.)
+  if (!unchanged) textLater(() => textBookingMoved({ id }));
   refresh();
   return { success: "Moved. They'll get an email with the new time.", savedAt: Date.now() };
 }

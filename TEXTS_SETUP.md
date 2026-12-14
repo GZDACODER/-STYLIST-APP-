@@ -26,9 +26,14 @@ days to a few weeks waiting for Twilio to approve your number.
 2. In Supabase go to **SQL Editor → New query**, paste, tap **Run**. You should
    see "Success. No rows returned". Running it twice is safe.
 
+3. Do the same with `supabase/migrations/0086_text_fixes.sql` (after 0085).
+
 This adds the places that remember which clients asked for texts (and when),
-and which texts were already sent, so nobody gets the same text twice. Before
-it's run, the app sends no client texts at all, even with Twilio set up.
+and which texts were already sent, so nobody gets the same text twice. 0086
+adds the limit of 5 texts a day to any one number, texts for standing
+appointments and for visits you move, and a fix so a deposit paid the day
+before still gets "You're booked". Until both are run, the app sends no
+client texts at all, even with Twilio set up.
 
 ## Part 2: Make a Twilio account and upgrade it
 
@@ -177,9 +182,11 @@ That's it. What happens next:
   - moved/cancelled notices and waitlist offers go by text from now on.
 - **Clients who booked or joined the waitlist before the box existed** (before
   the step 0085 SQL) never ticked it, so they get emails only.
-- **Standing appointments you set up for a client** are emails only: the
-  client never ticked a box for them. (If the client books a visit themselves
-  and ticks the box, that visit gets texts.)
+- **Standing appointments you set up for a client** get texts only if the
+  client ticked "Text me about this booking" when they booked that same
+  service with you themselves, before you set up the standing appointment,
+  and their number hasn't changed or replied STOP since. Otherwise they're
+  emails only: the client never ticked a box for them.
 
 To switch client texts off again without deleting anything, add
 `TEXT_MESSAGES` = `off` in Vercel and redeploy. Delete it (and redeploy) to
@@ -229,9 +236,9 @@ confirmation text within a minute or two.
 
 | Text | When |
 | --- | --- |
-| You're booked | Within a minute or two of booking (after the deposit is paid, if there is one). Standing appointments: a week ahead |
+| You're booked | Within a minute or two of booking (after the deposit is paid, if there is one). Standing appointments: a week ahead. Within 24 hours of the visit it also counts as the reminder |
 | Reminder | 24 hours before (not if they booked within 24 hours: the confirmation is enough). Only once per visit: again only if the client moves it, and never twice in 12 hours |
-| Moved | Straight after the client reschedules (it also stands in for "You're booked" if that hadn't gone yet) |
+| Moved | Straight after the client reschedules, or you move a standing visit from the Calendar (it also stands in for "You're booked" if that hadn't gone yet). If the reminder had already gone, a new one goes 24 hours before the new time |
 | Cancelled | Straight after you cancel their booking |
 | Waitlist offer | When a time they want opens up (only if they ticked the waitlist's "Text me" box) |
 | Request approved | When you approve a "request first" request (only if they ticked the box on the request) |
@@ -244,6 +251,13 @@ tick the "Text me" box again the next time they book (their next text repeats
 the STOP and HELP line). **HELP** gets Twilio's standard help
 reply; to change its words, in Twilio open **Messaging → Services** (or your
 number's settings) → **Opt-out management**.
+
+No number gets more than **5 texts in any 24 hours** from Clientele, counting
+every business together, so a number someone typed in by mistake (or on
+purpose) can't be flooded. A text past that is skipped (the email still goes);
+a "You're booked" or reminder that's skipped isn't sent later, and a waitlist
+offer to a client with no email is tried again in 15 minutes. Your Control
+Room test texts don't count toward it (they have their own 3 an hour).
 
 ## What it costs
 
