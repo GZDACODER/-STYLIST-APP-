@@ -215,6 +215,52 @@ async function renderAll() {
   add("after-visit", "client", direct(client.afterVisitEmail(visit, "maya@example.com", { ...templateFor("barber"), slug: "maya-cuts" })));
   add("healing-check-in", "client", direct(client.healingEmail({ ...visit, service_name: "Half sleeve session" }, "maya@example.com", { ...templateFor("tattoo"), slug: "maya-cuts" })));
   add("birthday", "client", direct(client.birthdayEmail(visit, "maya@example.com")));
+  add("birthday-rewards-member", "client", direct(client.birthdayEmail({ ...visit, rewards_id: "R-1004" }, "maya@example.com")));
+
+  // Rewards program (0087 SQL): the invite from the every-minute job, and
+  // "You're in" when a client joins on their client home.
+  const { runRewardsInvites } = await import("@/lib/rewardsEmails");
+  const inviteRow = {
+    client_id: "c1",
+    stylist_id: PRO_ID,
+    client_email: "taura@example.com",
+    client_name: "Taura Jones",
+    client_phone: "+15550100123",
+    business_name: "Maya Cuts",
+    slug: "maya-cuts",
+    pro_code: "MAYA42",
+    invite_text: "",
+    regular_perks: "A free deep condition every 5th visit",
+    birthday_perk: "15% off any visit this month",
+  };
+  useDb({ tables: { stylists: [stylistRow] }, rpc: { rewards_invites_claim: [inviteRow], rewards_invite_sent: null, rewards_invite_release: null } });
+  add("rewards-invite", "client", await capture(() => runRewardsInvites()));
+  useDb({
+    tables: { stylists: [stylistRow] },
+    rpc: { rewards_invites_claim: [{ ...inviteRow, invite_text: "You've been with us a while now.\nJoin and get a free fringe trim each visit.", regular_perks: "", birthday_perk: "" }], rewards_invite_sent: null, rewards_invite_release: null },
+  });
+  add("rewards-invite-own-words", "client", await capture(() => runRewardsInvites()));
+  const clientActions = await import("@/app/client/actions");
+  useDb({
+    tables: { stylists: [stylistRow] },
+    rpc: {
+      client_rewards_join: [
+        {
+          rewards_id: "R-1001",
+          joined: true,
+          stylist_id: PRO_ID,
+          client_email: "taura@example.com",
+          client_name: "Taura Jones",
+          business_name: "Maya Cuts",
+          slug: "maya-cuts",
+          pro_code: "MAYA42",
+          birthday: "03-07",
+          birthday_perk: "15% off any visit this month",
+        },
+      ],
+    },
+  });
+  add("rewards-welcome", "client", await capture(() => clientActions.joinRewards("CL-7KQ4", "Taura Jones", 3, 7)));
 
   // Gift card: the recipient, the buyer and the pro.
   const { finalizeGiftSession } = await import("@/lib/giftCards");
@@ -243,7 +289,6 @@ async function renderAll() {
   );
 
   // "Forgot your ID": the client's ID codes.
-  const clientActions = await import("@/app/client/actions");
   useDb({
     rpc: {
       rate_ok: true,

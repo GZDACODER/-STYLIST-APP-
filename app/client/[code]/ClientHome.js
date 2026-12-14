@@ -3,7 +3,8 @@
 // The client's home with one pro (/client/<pro ID>): Regular status,
 // feedback on their last visit, upcoming visits (add to calendar, running
 // late, reschedule, cancel), Book my usual, My look, aftercare tips and
-// birthday. Data from client_home (step 46 SQL).
+// birthday, and the rewards program (join, your rewards ID, leave). Data
+// from client_home (step 46 SQL) and client_rewards (0087 SQL).
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,17 @@ import MyBookings from "@/app/book/[slug]/MyBookings";
 import PageGuide from "@/components/guide/PageGuide";
 import RegularStar from "@/components/RegularStar";
 import { formatDate } from "@/lib/availability";
-import { clientSignOut, leaveFeedback, lookConsent as saveLookConsent, runningLate, saveBirthday } from "../actions";
+import {
+  clientSignOut,
+  dismissRewards,
+  joinRewards,
+  leaveFeedback,
+  leaveRewards,
+  lookConsent as saveLookConsent,
+  runningLate,
+  saveBirthday,
+} from "../actions";
+import { birthdayWords, inviteWords } from "@/lib/rewards";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const duration = (min) => {
@@ -159,6 +170,186 @@ function RunningLate({ code, booking }) {
   );
 }
 
+// Month and day pickers (never a year), shared by the birthday card and the
+// rewards join form.
+function MonthDay({ month, day, setMonth, setDay }) {
+  return (
+    <>
+      <select aria-label="Month" name="birthday_month" value={month} onChange={(e) => setMonth(e.target.value ? Number(e.target.value) : "")}>
+        <option value="">Month</option>
+        {MONTHS.map((m, i) => (
+          <option key={m} value={i + 1}>
+            {m}
+          </option>
+        ))}
+      </select>
+      <select aria-label="Day" name="birthday_day" value={day} onChange={(e) => setDay(e.target.value ? Number(e.target.value) : "")}>
+        <option value="">Day</option>
+        {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+          <option key={d} value={d}>
+            {d}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
+// The rewards program (0087 SQL). Invited Regulars see a "Join rewards"
+// banner until they join or tap "Not now"; members see their rewards ID and
+// can leave. Nothing shows while the business has rewards off (unless
+// they're already a member).
+function Rewards({ code, home, rewards, onChanged }) {
+  const [member, setMember] = useState(rewards.member);
+  const [view, setView] = useState(rewards.member ? "member" : rewards.can_join ? "banner" : null);
+  const [name, setName] = useState(rewards.name || home.client_name || "");
+  const saved = rewards.birthday || home.birthday || "";
+  const [month, setMonth] = useState(saved ? Number(saved.slice(0, 2)) : "");
+  const [day, setDay] = useState(saved ? Number(saved.slice(3)) : "");
+  const [note, setNote] = useState(null);
+  const [error, setError] = useState(null);
+  const [pending, startTransition] = useTransition();
+  const business = home.business_name;
+
+  const run = (fn) =>
+    startTransition(async () => {
+      setError(null);
+      await fn();
+    });
+
+  if (!view) {
+    return note ? (
+      <p className="message success" role="status">
+        {note}
+      </p>
+    ) : null;
+  }
+
+  if (view === "member" || view === "leave") {
+    const bdayText = birthdayWords(home.birthday);
+    return (
+      <section className="card cl-rewards" data-guide="rewards">
+        <PageGuide guideKey="client_rewards" button={false} />
+        <h2>Your rewards</h2>
+        <p className="cl-rewards-id">{member.rewards_id}</p>
+        <p className="muted small-text">Your rewards ID with {business}.</p>
+        {note && (
+          <p className="message success" role="status">
+            {note}
+          </p>
+        )}
+        {home.birthday_perk && bdayText && (
+          <p>
+            On your birthday ({bdayText}) you&apos;ll get an email with your treat: <strong>{home.birthday_perk}</strong>
+          </p>
+        )}
+        {view === "member" ? (
+          <button type="button" className="link-button small-text" onClick={() => setView("leave")}>
+            Leave rewards
+          </button>
+        ) : (
+          <div className="cl-rewards-leave">
+            <p className="small-text">
+              Leave {business}&apos;s rewards? Your ID {member.rewards_id} won&apos;t be used again. If you join later, you&apos;ll get a new one.
+            </p>
+            <div className="row">
+              <button
+                type="button"
+                className="button secondary small"
+                disabled={pending}
+                onClick={() =>
+                  run(async () => {
+                    const res = await leaveRewards(code);
+                    if (res.error) return setError(res.error);
+                    setMember(null);
+                    setNote("You've left the rewards.");
+                    setView(null);
+                    onChanged();
+                  })
+                }
+              >
+                {pending ? "Leaving..." : "Yes, leave"}
+              </button>
+              <button type="button" className="link-button small-text" disabled={pending} onClick={() => setView("member")}>
+                Stay
+              </button>
+            </div>
+          </div>
+        )}
+        {error && <p className="message error">{error}</p>}
+      </section>
+    );
+  }
+
+  return (
+    <section className="card cl-rewards cl-rewards-invite" data-guide="rewards">
+      <PageGuide guideKey="client_rewards" button={false} />
+      <h2>Join {business}&apos;s rewards</h2>
+      {view === "banner" ? (
+        <>
+          <p className="cl-rewards-words">{inviteWords(rewards.invite_text)}</p>
+          {home.birthday_perk && <p className="muted small-text">Birthday treat: {home.birthday_perk}</p>}
+          <div className="row cl-rewards-actions">
+            <button type="button" className="button small" onClick={() => setView("form")}>
+              Join
+            </button>
+            <button
+              type="button"
+              className="link-button small-text"
+              disabled={pending}
+              onClick={() =>
+                run(async () => {
+                  const res = await dismissRewards(code);
+                  if (res.error) return setError(res.error);
+                  setView(null);
+                })
+              }
+            >
+              Not now
+            </button>
+          </div>
+        </>
+      ) : (
+        <form
+          className="stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            run(async () => {
+              const res = await joinRewards(code, name, month, day);
+              if (res.error) return setError(res.error);
+              setMember({ rewards_id: res.rewardsId });
+              setNote(res.emailed ? "You're in. We've emailed your ID to you too." : "You're in.");
+              setView("member");
+              onChanged();
+            });
+          }}
+        >
+          <label>
+            Full name
+            <input name="full_name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <fieldset className="cl-fieldset">
+            <legend>Birthday</legend>
+            <div className="cl-bday">
+              <MonthDay month={month} day={day} setMonth={setMonth} setDay={setDay} />
+            </div>
+            <p className="muted small-text">Month and day only. We never ask for the year.</p>
+          </fieldset>
+          <div className="row cl-rewards-actions">
+            <button type="submit" className="button small" disabled={pending || !name.trim() || !month || !day}>
+              {pending ? "Joining..." : "Join rewards"}
+            </button>
+            <button type="button" className="link-button small-text" disabled={pending} onClick={() => setView("banner")}>
+              Back
+            </button>
+          </div>
+        </form>
+      )}
+      {error && <p className="message error">{error}</p>}
+    </section>
+  );
+}
+
 function Birthday({ code, home }) {
   const [value, setValue] = useState(home.birthday || "");
   const [month, setMonth] = useState(value ? Number(value.slice(0, 2)) : "");
@@ -194,22 +385,7 @@ function Birthday({ code, home }) {
           save(month, day);
         }}
       >
-        <select aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value ? Number(e.target.value) : "")}>
-          <option value="">Month</option>
-          {MONTHS.map((m, i) => (
-            <option key={m} value={i + 1}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Day" value={day} onChange={(e) => setDay(e.target.value ? Number(e.target.value) : "")}>
-          <option value="">Day</option>
-          {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        <MonthDay month={month} day={day} setMonth={setMonth} setDay={setDay} />
         <button type="submit" className="button small" disabled={pending || !month || !day}>
           {pending ? "Saving..." : "Save"}
         </button>
@@ -228,7 +404,7 @@ function Birthday({ code, home }) {
   );
 }
 
-export default function ClientHome({ code, home, upcoming, today, zoneNote, lookPhoto, lookConsent, google }) {
+export default function ClientHome({ code, home, upcoming, today, zoneNote, lookPhoto, lookConsent, google, rewards = null }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const first = String(home.client_name || "").trim().split(/\s+/)[0];
@@ -249,6 +425,10 @@ export default function ClientHome({ code, home, upcoming, today, zoneNote, look
       </header>
 
       <RegularCard home={home} />
+
+      {rewards && (
+        <Rewards code={code} home={home} rewards={rewards} onChanged={() => router.refresh()} />
+      )}
 
       {home.feedback_due && <Feedback code={code} due={home.feedback_due} />}
 
@@ -326,7 +506,8 @@ export default function ClientHome({ code, home, upcoming, today, zoneNote, look
         </section>
       )}
 
-      <Birthday code={code} home={home} />
+      {/* Keyed by the saved birthday: joining rewards can change it. */}
+      <Birthday key={home.birthday || "none"} code={code} home={home} />
 
       <p className="muted small-text cl-foot">
         Signed in on this device.{" "}

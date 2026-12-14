@@ -7,6 +7,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_LOCKED, isDemo } from "@/lib/demo";
+import { cleanInviteText } from "@/lib/rewards";
 
 async function me() {
   const supabase = await createClient();
@@ -26,6 +27,26 @@ export async function savePerks(prev, formData) {
   if (error) return { error: "Couldn't save. Run supabase/migrations/0051_client_home.sql if you haven't." };
   revalidatePath("/dashboard/settings/regulars");
   return { success: "Saved." };
+}
+
+// Settings → Regulars: the rewards program switch and the invite's wording
+// (0087 SQL). Only clients who become Regulars after this is on are
+// invited, once each; nobody already a Regular is emailed.
+export async function saveRewards(prev, formData) {
+  const { supabase, user } = await me();
+  if (!user) return { error: "Please log in again." };
+  if (isDemo(user)) return { error: DEMO_LOCKED };
+  const on = formData.get("rewards_on") === "on";
+  const text = cleanInviteText(formData.get("rewards_invite_text"));
+  const { error } = await supabase.from("stylists").update({ rewards_on: on, rewards_invite_text: text }).eq("id", user.id);
+  if (error) return { error: "Couldn't save. Run supabase/migrations/0087_rewards.sql if you haven't." };
+  revalidatePath("/dashboard/settings/regulars");
+  revalidatePath("/dashboard/clients");
+  return {
+    success: on
+      ? "Saved. Rewards is on: clients who become Regulars from now on get one invite."
+      : "Saved. Rewards is off: no invites go out, and members keep their IDs.",
+  };
 }
 
 // Services: aftercare tips emailed after each visit for that service.

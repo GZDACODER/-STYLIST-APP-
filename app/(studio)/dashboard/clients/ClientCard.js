@@ -25,6 +25,18 @@ const todayMonthDay = () => {
   return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+// "Dec 14, 2026"
+const joinedText = (iso) =>
+  iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "";
+// Where their one rewards invite is up to.
+function inviteText(i, email) {
+  if (i.sent_at) return `invited ${joinedText(i.sent_at)}${i.dismissed_at ? ", said not now" : ", not joined yet"}.`;
+  if (i.dismissed_at) return "said not now on their client home.";
+  // Invites go within 30 days of becoming a Regular, or not at all.
+  if (Date.now() - new Date(i.queued_at).getTime() > 30 * 86400000) return "no invite went (no email on file in time).";
+  return email ? "invite on its way." : "add their email so the invite can go.";
+}
+
 const TABS = [
   ["overview", "Overview"],
   ["visits", "Visits & notes"],
@@ -80,6 +92,7 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
         <div className="client-name">
           {client.name}
           {client.invited_at && <span className="badge invited">Invited</span>}
+          {client.rewards && <span className="badge rewards">Rewards member, {client.rewards.id}</span>}
         </div>
         <button type="button" className="link-button" onClick={() => setEditing(true)}>
           Edit
@@ -112,8 +125,20 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
         </div>
       )}
       {client.notes && <p className="client-notes">{client.notes}</p>}
-      {(client.birthday || client.feedback) && (
+      {(client.birthday || client.feedback || client.rewards || client.rewards_invite) && (
         <div className="client-extras">
+          {client.rewards ? (
+            <p className="small-text">
+              <strong>Rewards:</strong> ID {client.rewards.id}, joined {joinedText(client.rewards.joined_at)}. The ID is
+              given by the app and can&apos;t be changed.
+            </p>
+          ) : (
+            client.rewards_invite && (
+              <p className="small-text">
+                <strong>Rewards:</strong> {inviteText(client.rewards_invite, client.email)}
+              </p>
+            )
+          )}
           {client.birthday && (
             <p className="small-text">
               <strong>Birthday:</strong> {birthdayText(client.birthday)}

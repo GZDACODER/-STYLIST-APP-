@@ -1995,6 +1995,9 @@ body:has(dialog.pf-viewer[open]) {
 
 .bk .cl-bday {
   display: flex;
+  /* A row even when it's a form (.bk form stacks in a column, which made
+     the pickers 120px tall). */
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
@@ -2003,6 +2006,63 @@ body:has(dialog.pf-viewer[open]) {
 .bk .cl-bday select {
   flex: 1 1 120px;
   width: auto;
+}
+
+/* Rewards (0087 SQL): the invite on a quiet tint with a brass edge, and
+   the member's ID set large in the voice. */
+.bk .cl-main .card.cl-rewards-invite {
+  padding: 24px 22px 26px;
+  margin: 0 0 28px;
+  background: var(--tint);
+  border-left: 2px solid var(--brass);
+}
+
+.bk .cl-main .card.cl-rewards-invite::before {
+  content: none;
+}
+
+.bk .cl-rewards-words {
+  white-space: pre-line;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.bk .cl-rewards-actions {
+  align-items: center;
+  margin-top: 6px;
+}
+
+.bk .cl-rewards-id {
+  margin: 4px 0 2px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bk .cl-rewards-leave {
+  margin-top: 10px;
+}
+
+.bk .cl-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.bk .cl-fieldset legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.bk .cl-fieldset .muted {
+  margin: 6px 0 0;
 }
 
 .bk .cl-foot {
