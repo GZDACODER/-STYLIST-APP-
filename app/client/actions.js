@@ -15,7 +15,9 @@ import { createBookingClient } from "@/lib/supabase/booking";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailButton, emailCard, emailConfigured, emailLayout, emailLink, emailNote, escapeHtml, sendEmails } from "@/lib/notify";
 import { publicSiteUrl } from "@/lib/siteUrl";
-import { stylistEmails } from "@/lib/waitlist";
+import { clientReplyEmails, stylistEmails } from "@/lib/waitlist";
+import { monthDay } from "@/lib/rewards";
+import { rewardsWelcomeEmail } from "@/lib/rewardsEmails";
 import { clockTime } from "@/lib/availability";
 import { reportError } from "@/lib/errorAlerts";
 
@@ -236,6 +238,58 @@ export async function saveBirthday(codeText, month, day) {
   const booking = await createBookingClient();
   const { error } = await booking.rpc("client_set_birthday", { p_code: cleanCode(codeText), p_birthday: value });
   return error ? { error: "That date doesn't look right." } : { ok: true, birthday: value || null };
+}
+
+// ---------- Rewards (0087 SQL) ----------
+// Every step goes through a database function that checks the signed-in
+// client is this business's client, so nobody can join, leave or dismiss
+// for someone else. The rewards ID is given out by the database.
+
+// Join: full name and birthday (month and day only). Emails "You're in"
+// with the ID the first time.
+export async function joinRewards(codeText, fullName, month, day) {
+  const name = String(fullName || "").trim().replace(/\s+/g, " ").slice(0, 100);
+  if (!name) return { error: "Please enter your full name." };
+  const birthday = monthDay(month, day);
+  if (!birthday) return { error: "Please pick the month and day of your birthday." };
+  const booking = await createBookingClient();
+  const { data, error } = await booking.rpc("client_rewards_join", {
+    p_code: cleanCode(codeText),
+    p_full_name: name,
+    p_birthday: birthday,
+  });
+  if (error) {
+    if (/invalid_birthday/.test(error.message)) return { error: "That date doesn't look right." };
+    if (/rewards_off|not_invited/.test(error.message)) return { error: "Rewards aren't open to join right now." };
+    if (/not_signed_in/.test(error.message)) return { error: "Please sign in again." };
+    return { error: "That didn't go through. Please try again." };
+  }
+  const row = data?.[0];
+  if (!row) return { error: "That didn't go through. Please try again." };
+  if (row.joined && row.client_email && emailConfigured()) {
+    try {
+      const admin = createAdminClient();
+      const replyTo = (await clientReplyEmails(admin, [row.stylist_id]))[row.stylist_id];
+      await sendEmails([rewardsWelcomeEmail(row, replyTo)]);
+    } catch (e) {
+      await reportError("Rewards", e, { extra: "Couldn't send the You're in email" });
+    }
+  }
+  return { ok: true, rewardsId: row.rewards_id, birthday: row.birthday, emailed: Boolean(row.joined && row.client_email) };
+}
+
+// "Not now" on the Join rewards banner.
+export async function dismissRewards(codeText) {
+  const booking = await createBookingClient();
+  const { error } = await booking.rpc("client_rewards_dismiss", { p_code: cleanCode(codeText) });
+  return error ? { error: "That didn't save. Please try again." } : { ok: true };
+}
+
+// Leave the rewards: the membership goes, and the ID isn't used again.
+export async function leaveRewards(codeText) {
+  const booking = await createBookingClient();
+  const { error } = await booking.rpc("client_rewards_leave", { p_code: cleanCode(codeText) });
+  return error ? { error: "That didn't go through. Please try again." } : { ok: true };
 }
 
 // One-tap feedback from the after-visit email (no sign-in: the email's link).

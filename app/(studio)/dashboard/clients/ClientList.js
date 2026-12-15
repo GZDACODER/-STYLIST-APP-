@@ -14,10 +14,43 @@ import RegularStar from "@/components/RegularStar";
 import Sheet from "@/components/Sheet";
 import { ExampleCard, ExampleTag } from "@/components/dash/Example";
 import Words from "@/components/Words";
+import PageGuide from "@/components/guide/PageGuide";
+import { birthdayWords, birthdaysThisMonth, rewardsNumber } from "@/lib/rewards";
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// Rewards members whose birthday is this month (members only: a birthday a
+// client added without joining isn't listed here).
+function BirthdaysThisMonth({ clients, today, onOpen }) {
+  const list = birthdaysThisMonth(clients, today);
+  const month = MONTH_NAMES[Number(String(today || "").slice(5, 7)) - 1] || "This month";
+  return (
+    <div className="rw-birthdays" data-guide="rewards-birthdays">
+      <h3 className="list-title">Birthdays in {month}</h3>
+      <p className="muted small-text">Rewards members only. They get your birthday treat email on the day.</p>
+      {list.length === 0 ? (
+        <p className="muted small-text">No member birthdays this month.</p>
+      ) : (
+        <ul className="rw-birthday-list">
+          {list.map((c) => (
+            <li key={c.id}>
+              <button type="button" className="link-button" onClick={() => onOpen(c.id)}>
+                {c.name}
+              </button>
+              <span className="muted small-text">
+                {birthdayWords(c.birthday)}, {c.rewards.id}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 // Lowercase, and also keep just the digits so "555-1234" matches "5551234".
 function matches(client, search) {
-  const text = [client.name, client.phone, client.email, client.notes]
+  const text = [client.name, client.phone, client.email, client.notes, client.rewards?.id]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -64,6 +97,7 @@ function ClientRow({ client, next, last, today, duplicate, onOpen }) {
       <button type="button" className={client.example ? "client-row is-example" : "client-row"} onClick={onOpen} aria-haspopup="dialog">
         <span className="ct-cell ct-name">
           {client.name}
+          {client.rewards && <span className="ct-reward"> {client.rewards.id}</span>}
           {client.example && <> <ExampleTag /></>}
           {duplicate && <span className="dup-dot" title="Possible duplicate" aria-label="Possible duplicate" />}
         </span>
@@ -105,27 +139,43 @@ function ClientRow({ client, next, last, today, duplicate, onOpen }) {
 
 // examples: example clients (lib/examples.js), shown only while there are
 // no real ones.
-export default function ClientList({ clients: realClients, standing, nextVisits = {}, lastVisits = {}, upcomingCounts = {}, examples = [], openId = null }) {
+export default function ClientList({
+  clients: realClients,
+  standing,
+  nextVisits = {},
+  lastVisits = {},
+  upcomingCounts = {},
+  examples = [],
+  openId = null,
+  rewardsOn = false,
+  initialFilter = "all",
+}) {
   const exampleMode = realClients.length === 0 && examples.length > 0;
   const clients = exampleMode ? examples : realClients;
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(initialFilter);
   // The open card: { id, mergeWith } or null.
   // ?client=<id> (from quick-actions search) opens that client's card.
   const [open, setOpen] = useState(openId ? { id: openId, mergeWith: null } : null);
 
   // "Invited" isn't a status: invited clients are New (or Regular later).
+  // "Rewards": members of the rewards program (0087 SQL).
   const inFilter = (c, value) =>
-    value === "all" || (value === "invited" ? Boolean(c.invited_at) : c.status === value);
+    value === "all" ||
+    (value === "invited" ? Boolean(c.invited_at) : value === "rewards" ? Boolean(c.rewards) : c.status === value);
 
   const filters = [{ value: "all", label: "All" }, ...CLIENT_STATUSES];
   if (clients.some((c) => c.invited_at)) filters.push({ value: "invited", label: "Invited" });
+  const showRewards = rewardsOn || clients.some((c) => c.rewards);
+  if (showRewards) filters.push({ value: "rewards", label: "Rewards" });
 
   const counts = {};
   for (const f of filters) counts[f.value] = clients.filter((c) => inFilter(c, f.value)).length;
 
   const query = search.trim().toLowerCase();
   const shown = clients.filter((c) => inFilter(c, filter) && (!query || matches(c, query)));
+  // Members in rewards ID order.
+  if (filter === "rewards") shown.sort((a, b) => rewardsNumber(a.rewards?.id) - rewardsNumber(b.rewards?.id));
 
   const duplicateGroups = useMemo(() => findDuplicateGroups(clients), [clients]);
   const duplicateIds = useMemo(
@@ -150,6 +200,7 @@ export default function ClientList({ clients: realClients, standing, nextVisits 
         onChange={(e) => setSearch(e.target.value)}
       />
 
+      {showRewards && <PageGuide guideKey="clients_rewards" button={false} />}
       <div className="filter-chips">
         {filters.map((f) => (
           <button
@@ -206,6 +257,10 @@ export default function ClientList({ clients: realClients, standing, nextVisits 
             ))}
           </ul>
         </details>
+      )}
+
+      {filter === "rewards" && (
+        <BirthdaysThisMonth clients={clients} today={standing?.today} onOpen={(id) => setOpen({ id, mergeWith: null })} />
       )}
 
       {exampleMode && (
@@ -278,6 +333,8 @@ export default function ClientList({ clients: realClients, standing, nextVisits 
               ["Phone", displayPhone(openClient.phone)],
               ["Email", openClient.email],
               ["Visits", String(openClient.visits)],
+              ...(openClient.rewards ? [["Rewards", `Member, ID ${openClient.rewards.id}`]] : []),
+              ...(openClient.birthday ? [["Birthday", birthdayWords(openClient.birthday)]] : []),
               ["Next visit", nextVisits[openClient.id] ? nextVisitText(nextVisits[openClient.id], standing?.today) : "None booked"],
               ["Notes", openClient.notes],
             ]}

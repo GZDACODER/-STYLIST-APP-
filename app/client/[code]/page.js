@@ -25,7 +25,12 @@ export default async function ClientHomePage({ params }) {
   if (!home) redirect(`/client?code=${code}`);
   if (raw !== code) redirect(`/client/${code}`);
 
-  const { data: upcoming } = await supabase.rpc("get_my_bookings", { p_slug: home.slug });
+  // Their visits, and their rewards with this business (0087 SQL; null
+  // before it's run, which shows nothing).
+  const [{ data: upcoming }, { data: rewards }] = await Promise.all([
+    supabase.rpc("get_my_bookings", { p_slug: home.slug }),
+    supabase.rpc("client_rewards", { p_code: code }),
+  ]);
 
   // The style photo: a short-lived link, made only after the check above.
   let lookPhoto = null;
@@ -67,6 +72,7 @@ export default async function ClientHomePage({ params }) {
       zoneNote={`Times are in ${timeZoneLabel(home.timezone)} time.`}
       lookPhoto={lookPhoto}
       lookConsent={lookConsent}
+      rewards={rewards || null}
     />
   );
 }

@@ -23,7 +23,7 @@ import SplitMenu from "../shell/SplitMenu";
 export const metadata = { title: `Clients · ${BRAND_NAME}` };
 
 export default async function ClientsPage({ searchParams }) {
-  const { client: clientParam } = await searchParams;
+  const { client: clientParam, filter: filterParam } = await searchParams;
   const supabase = await createClient();
   const user = await getUser();
   if (!user) redirect("/login");
@@ -43,6 +43,8 @@ export default async function ClientsPage({ searchParams }) {
     examplesOn(supabase, user.id),
     getMyTemplate(),
   ]);
+  // The rewards switch (0087 SQL; off before it's run).
+  const rewardsQuery = supabase.from("stylists").select("rewards_on").eq("id", user.id).maybeSingle();
   const stylist = stylistRow;
   const depositRow = stylistRow;
   const timeZone = depositRow?.timezone || "America/Chicago";
@@ -62,6 +64,9 @@ export default async function ClientsPage({ searchParams }) {
     { data: pastRows },
     { data: bdayRows, error: bdayError },
     { data: fbRows, error: fbError },
+    { data: rewardsRow },
+    { data: memberRows, error: memberError },
+    { data: inviteRewardRows, error: inviteRewardError },
   ] = await Promise.all([
     supabase
       .from("clients")
@@ -107,6 +112,11 @@ export default async function ClientsPage({ searchParams }) {
       .select("client_id, rating, comment, created_at, booking:bookings(service_name, booking_date)")
       .order("created_at", { ascending: false })
       .limit(2000),
+    rewardsQuery,
+    // Rewards members and invites (0087 SQL): only this pro's, by the
+    // database's rules. Nothing before it's run.
+    supabase.from("rewards_members").select("client_id, rewards_id, joined_at"),
+    supabase.from("rewards_invites").select("client_id, queued_at, sent_at, dismissed_at"),
   ]);
 
   // Each client's last visit (most recent one that went ahead).
@@ -137,6 +147,13 @@ export default async function ClientsPage({ searchParams }) {
     x.count += 1;
     x.total += f.rating;
   }
+  const memberOf = memberError ? {} : Object.fromEntries((memberRows || []).map((m) => [m.client_id, m]));
+  const rewardInviteOf = inviteRewardError ? {} : Object.fromEntries((inviteRewardRows || []).map((i) => [i.client_id, i]));
+  for (const c of clients || []) {
+    if (memberOf[c.id]) c.rewards = { id: memberOf[c.id].rewards_id, joined_at: memberOf[c.id].joined_at };
+    if (rewardInviteOf[c.id]) c.rewards_invite = rewardInviteOf[c.id];
+  }
+  const rewardsOn = Boolean(rewardsRow?.rewards_on);
   for (const c of clients) {
     if (birthdayOf[c.id]) c.birthday = birthdayOf[c.id];
     if (feedbackOf[c.id]) c.feedback = { ...feedbackOf[c.id], average: feedbackOf[c.id].total / feedbackOf[c.id].count };
@@ -205,6 +222,8 @@ export default async function ClientsPage({ searchParams }) {
           lastVisits={lastVisits}
           examples={examples}
           upcomingCounts={upcomingCounts}
+          rewardsOn={rewardsOn}
+          initialFilter={filterParam === "rewards" ? "rewards" : "all"}
           openId={typeof clientParam === "string" && /^[0-9a-f-]{36}$/i.test(clientParam) ? clientParam : null}
         />
       </section>

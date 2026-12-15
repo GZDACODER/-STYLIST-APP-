@@ -1,6 +1,7 @@
 -- Pricing update (Dec 2026): counting each pro's texts, and the founders price.
 -- Paste this whole file into Supabase -> SQL Editor -> New query, then press Run.
--- Run 0085_text_messages.sql and 0086_text_fixes.sql first. Running this
+-- Run 0085_text_messages.sql and 0086_text_fixes.sql first (0087_rewards.sql
+-- is separate: either order works). Running this
 -- again later is safe (once or twice makes no difference).
 --
 -- What this adds:

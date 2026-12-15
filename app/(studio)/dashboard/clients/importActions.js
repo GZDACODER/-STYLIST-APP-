@@ -80,8 +80,17 @@ export async function importClients(rows, status) {
     });
   }
 
+  // Through clients_import (0087 SQL), so imported Regulars, however many,
+  // get no rewards invite. Before that SQL is run there are no invites, and
+  // a plain insert does the same.
   for (let i = 0; i < toAdd.length; i += 500) {
-    const { error } = await supabase.from("clients").insert(toAdd.slice(i, i + 500));
+    const chunk = toAdd.slice(i, i + 500);
+    let { error } = await supabase.rpc("clients_import", {
+      p_rows: chunk.map(({ name, phone, email, notes, status }) => ({ name, phone, email, notes, status })),
+    });
+    if (error && (error.code === "PGRST202" || /clients_import/.test(error.message || ""))) {
+      ({ error } = await supabase.from("clients").insert(chunk));
+    }
     if (error) {
       revalidatePath("/dashboard/clients");
       return { error: `Import stopped after ${i} clients: ${error.message}` };

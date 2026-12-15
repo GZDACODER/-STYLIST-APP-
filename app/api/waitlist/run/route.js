@@ -12,6 +12,7 @@ import { runWeeklySummaries } from "@/lib/weeklySummary";
 import { reportError } from "@/lib/errorAlerts";
 import { runOnboardingEmails } from "@/lib/onboardingEmails";
 import { runClientEmails } from "@/lib/clientEmails";
+import { runRewardsInvites } from "@/lib/rewardsEmails";
 import { runOwnerSummary } from "@/lib/ownerSummary";
 import { runFollowerAlerts } from "@/lib/followers";
 
@@ -47,6 +48,15 @@ export async function POST(request) {
     clientEmails = await runClientEmails();
   } catch (error) {
     await reportError("Every-minute job", error, { extra: "Client emails failed" });
+  }
+
+  // Rewards invites (0087 SQL): once per client, when they become a
+  // Regular while their business has rewards on.
+  let rewardsInvites = { sent: 0 };
+  try {
+    rewardsInvites = await runRewardsInvites();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Rewards invites failed" });
   }
 
   // The owner's Monday summary.
@@ -111,7 +121,7 @@ export async function POST(request) {
   // The same confirmations and reminders as texts, for clients who asked
   // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
   // This runs after every email job above (plan reminders, client emails,
-  // booking emails, wrap-ups, summaries, packages, opening alerts) and is
+  // rewards invites, booking emails, wrap-ups, summaries, packages, opening alerts) and is
   // capped at 25 texts or 20 seconds, so a slow Twilio can't hold those up.
   // Only the waitlist check below comes after it; it sends its emails first,
   // then its own texts (with the same cap).
@@ -143,6 +153,7 @@ export async function POST(request) {
       onboardingEmails: onboarding.sent,
       afterVisitEmails: clientEmails.afterVisit,
       birthdayEmails: clientEmails.birthdays,
+      rewardsInvites: rewardsInvites.sent,
       standingHeld: bookingEmails.held,
       bookingEmails: bookingEmails.sent,
       bookingTexts: bookingTexts.sent,
