@@ -282,5 +282,6 @@ test("changing 'Regular after' in Settings recomputes quietly", async () => {
 test("leaving rewards says plainly it's final here", () => {
   const home = readFileSync(new URL("../app/client/[code]/ClientHome.js", import.meta.url), "utf8");
   assert.ok(!/If you join later/.test(home));
-  assert.match(home, /can&apos;t be undone here/);
+  assert.match(home, /Leaving can&apos;t be undone/);
+  assert.ok(!/change your mind/.test(home));
 });

@@ -250,8 +250,7 @@ function Rewards({ code, home, rewards, onChanged }) {
         ) : (
           <div className="cl-rewards-leave">
             <p className="small-text">
-              Leave {business}&apos;s rewards? This can&apos;t be undone here, and your ID {member.rewards_id} won&apos;t be used again.
-              If you change your mind later, just ask {business}.
+              Leave {business}&apos;s rewards? Leaving can&apos;t be undone, and your ID {member.rewards_id} won&apos;t be used again.
             </p>
             <div className="row">
               <button
