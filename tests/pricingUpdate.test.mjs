@@ -106,7 +106,7 @@ test("extra texts are billed once per month, and only on test keys until switche
 });
 
 test("the text count table can only be changed by the server", () => {
-  const sql = read("supabase/migrations/0087_text_usage_founders.sql");
+  const sql = read("supabase/migrations/0088_text_usage_founders.sql");
   assert.match(sql, /alter table public\.text_usage enable row level security/);
   assert.match(sql, /revoke all on public\.text_usage from anon, authenticated/);
   assert.match(sql, /revoke execute on function public\.text_usage_add\(uuid\) from public, anon, authenticated/);

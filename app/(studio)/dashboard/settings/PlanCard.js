@@ -19,7 +19,7 @@ const daysText = (n) => (n <= 1 ? "less than a day" : `${n} days`);
 // assistantAvailable: the Assistant is switched on for this app (its API key is set).
 // extraChairs: other chairs in the shop this pro owns (added to the plan).
 // founderSpots: founders-price spots left for this pro to take (0 = not offered).
-// textUsage: { texts, included } this month, or null before the 0087 SQL.
+// textUsage: { texts, included } this month, or null before the 0088 SQL.
 export default function PlanCard({ plan, billingNotice, canPay, assistantAvailable = false, extraChairs = 0, founderSpots = 0, textUsage = null }) {
   const notice = NOTICES[billingNotice];
   const yearly = plan.interval === "year";

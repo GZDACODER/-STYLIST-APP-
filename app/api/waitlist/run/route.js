@@ -124,7 +124,7 @@ export async function POST(request) {
 
   // Once an hour: bill last month's extra texts (over 1,000, $2 per 100).
   // Only on Stripe test keys, or once TEXT_OVERAGE_BILLING is on
-  // (lib/textBilling.js). Does nothing before the 0087 SQL is run.
+  // (lib/textBilling.js). Does nothing before the 0088 SQL is run.
   try {
     await runTextOverage();
   } catch (error) {
