@@ -176,6 +176,27 @@ const FAQ = [
 ];
 
 // A ruled list of name and what it does; each rule draws in on scroll.
+// For pros moving from another booking app: what changes, and the three
+// steps of moving (the full walk-through is /switch). Prices come from
+// lib/plans.js, so this can't drift from the price list.
+const SWITCH_POINTS = [
+  [
+    "One price, everything in.",
+    `${price(PLANS.allin.monthlyCents)} a month for your chair. No tiers to climb, and clients never pay a booking fee. ${TEXTS_INCLUDED.toLocaleString("en-US")} texts a month included.`,
+  ],
+  ["The clients you bring stay yours.", "No marketplace and no cut of new clients."],
+  ["Your deposits go to your Stripe.", "You pay Stripe\u2019s standard rate, and we add nothing on top."],
+  [
+    "A real person, fast.",
+    `Instant answers from the in-app helper, and a person replies within an hour, ${SUPPORT.hours}.`,
+  ],
+];
+const SWITCH_STEPS = [
+  ["Send us your menu and client list.", "Screenshots and your old app\u2019s client export are enough; we set it up free."],
+  ["Open your times.", "Mark regulars-only hours and block times already booked elsewhere."],
+  ["Share your link with regulars first, then your bio.", "Old appointments finish in your old app."],
+];
+
 function Ruled({ items, className = "" }) {
   return (
     <dl className={`st-ruled ${className}`}>
@@ -467,6 +488,61 @@ export default async function HomePage() {
               </li>
             ))}
           </TradeRow>
+        </section>
+
+        {/* ---------- Switching from another app ---------- */}
+        <section id="switching" className="st-switch" aria-labelledby="switch-title">
+          <div className="st-frame">
+            <span className="st-rule" data-reveal="rule" aria-hidden="true" />
+            <div className="st-grid st-switch-top">
+              <div className="st-switch-copy">
+                <p className="st-eyebrow" data-reveal>
+                  Switching from Booksy or GlossGenius
+                </p>
+                <h2 id="switch-title" className="st-h2" data-reveal style={{ "--d": "60ms" }}>
+                  Bring your regulars. Leave the fees behind.
+                </h2>
+                <p className="st-lede" data-reveal style={{ "--d": "120ms" }}>
+                  One plan with everything in it, no cut of the clients you bring, and deposits that land in your own Stripe
+                  account. Moving takes about an hour, and you keep your old app until its last appointment is done.
+                </p>
+                <div className="st-actions" data-reveal style={{ "--d": "180ms" }}>
+                  <Link href="/signup?next=import" className="st-btn">
+                    Start free
+                  </Link>
+                  <Link href="/switch" className="st-textlink">
+                    See the switching steps
+                  </Link>
+                </div>
+                <p className="st-note" data-reveal style={{ "--d": "220ms" }}>
+                  {TRIAL_DAYS} days free. No card needed.
+                </p>
+              </div>
+              <Ruled items={SWITCH_POINTS} className="st-switch-points" />
+            </div>
+
+            <h3 className="st-h3 st-switch-how" data-reveal>
+              How switching works
+            </h3>
+            <ol className="st-switch-steps">
+              {SWITCH_STEPS.map(([name, what], i) => (
+                <li key={name} data-reveal style={{ "--d": `${i * 90}ms` }}>
+                  <span className="st-switch-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <strong>{name}</strong>
+                  <span>{what}</span>
+                </li>
+              ))}
+            </ol>
+
+            {founderSpots > 0 && (
+              <p className="st-switch-founders" data-reveal>
+                Be one of our first {FOUNDERS.spots} founding pros and pay{" "}
+                <strong>{price(FOUNDERS.monthlyCents)} a month</strong>, locked in for {FOUNDERS.months} months.
+              </p>
+            )}
+          </div>
         </section>
 
         {/* ---------- Price list ---------- */}

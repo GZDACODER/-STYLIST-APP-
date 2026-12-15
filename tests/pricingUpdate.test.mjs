@@ -134,3 +134,14 @@ test("support: an AI helper, and a real person within 1 hour, 9 AM to 9 PM Centr
   assert.match(helper, /if \(!user\) return \{ error: "Please log in again\." \}/);
   assert.match(read("lib/helpKnowledge.js"), /Never guess at a price/);
 });
+
+test("switchers section is on the homepage, and founders no longer get 2 free months", () => {
+  const home = readFileSync(new URL("../app/(home)/page.js", import.meta.url), "utf8");
+  assert.match(home, /Switching from Booksy or GlossGenius/);
+  assert.match(home, /Bring your regulars\. Leave the fees behind\./);
+  assert.match(home, /href="\/switch"/);
+  for (const doc of ["../docs/OUTREACH_KIT.md", "../docs/instagram/PLAN.md"]) {
+    const text = readFileSync(new URL(doc, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /free\s+for\s+2\s+months|get\s+2\s+months\s+free|pros: 2 months free/i);
+  }
+});

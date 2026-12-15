@@ -997,6 +997,116 @@ button.st-book-btn:focus-visible {
   cursor: default;
 }
 
+/* ---------- Switching from another app ---------- */
+.st-eyebrow {
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.st-switch {
+  padding-bottom: 112px;
+}
+.st-switch-top {
+  padding-top: 72px;
+  row-gap: 48px;
+}
+.st-switch-copy {
+  grid-column: 1 / span 6;
+}
+.st-switch-copy .st-h2 {
+  margin-top: 18px;
+  text-wrap: balance;
+}
+.st-switch-copy .st-lede {
+  margin-top: 24px;
+  font-size: 19px;
+}
+.st-switch-copy .st-actions {
+  margin-top: 32px;
+}
+.st-switch-copy .st-note {
+  margin-top: 14px;
+}
+.st-switch-points {
+  grid-column: 8 / span 5;
+  align-self: end;
+}
+/* Here the name sits above its line, so the longer names don't crowd it. */
+.st-switch-points > div {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.st-switch-points dd {
+  text-wrap: pretty;
+}
+.st-switch-how {
+  margin-top: 80px;
+}
+.st-switch-steps {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  list-style: none;
+  padding: 0;
+}
+.st-switch-steps li {
+  padding-top: 18px;
+  border-top: 1px solid var(--charcoal);
+}
+.st-switch-num {
+  display: block;
+  font: 400 34px/1 var(--serif);
+  color: var(--brass);
+}
+.st-switch-steps strong {
+  display: block;
+  margin-top: 14px;
+  font: 500 17px/1.3 var(--sans);
+  text-wrap: balance;
+}
+.st-switch-steps strong + span {
+  display: block;
+  margin-top: 6px;
+  font: 400 17px/1.4 var(--serif);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.st-switch-founders {
+  margin-top: 48px;
+  padding-top: 18px;
+  border-top: 1px solid var(--brass);
+  font: 400 19px/1.4 var(--serif);
+  color: var(--muted);
+}
+.st-switch-founders strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+@media (max-width: 1100px) {
+  .st-switch-copy,
+  .st-switch-points {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .st-switch {
+    padding-bottom: 72px;
+  }
+  .st-switch-top {
+    padding-top: 48px;
+    row-gap: 36px;
+  }
+  .st-switch-how {
+    margin-top: 56px;
+  }
+  .st-switch-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
 /* ---------- Price list ---------- */
 .st-prices {
   padding: 104px 0 112px;
