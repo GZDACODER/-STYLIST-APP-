@@ -17,6 +17,11 @@ import { todayInTimeZone } from "@/lib/availability";
 import { nowLocal } from "@/lib/localTime";
 import { getMyTemplate } from "@/lib/templates/server";
 import Words from "@/components/Words";
+import { retentionByClient } from "@/lib/retention";
+import { mergeTemplates } from "@/lib/messageTemplates";
+import { swapWords } from "@/lib/templates";
+import { publicSiteUrl } from "@/lib/siteUrl";
+import MondayNote from "./MondayNote";
 import AddPanel from "../shell/AddPanel";
 import SplitMenu from "../shell/SplitMenu";
 
@@ -24,6 +29,7 @@ export const metadata = { title: `Clients · ${BRAND_NAME}` };
 
 export default async function ClientsPage({ searchParams }) {
   const { client: clientParam, filter: filterParam } = await searchParams;
+  const startFilter = ["rewards", "due"].includes(filterParam) ? filterParam : "all";
   const supabase = await createClient();
   const user = await getUser();
   if (!user) redirect("/login");
@@ -67,6 +73,10 @@ export default async function ClientsPage({ searchParams }) {
     { data: rewardsRow },
     { data: memberRows, error: memberError },
     { data: inviteRewardRows, error: inviteRewardError },
+    { data: gapRows, error: gapError },
+    { data: templateRows, error: templateError },
+    { data: logRows, error: logError },
+    { data: mondayRow, error: mondayError },
   ] = await Promise.all([
     supabase
       .from("clients")
@@ -91,7 +101,7 @@ export default async function ClientsPage({ searchParams }) {
       .order("created_at"),
     supabase
       .from("bookings")
-      .select("client_id, booking_date, start_time, service_name")
+      .select("id, client_id, booking_date, start_time, service_name, outcome")
       .eq("status", "confirmed")
       .not("client_id", "is", null)
       .gte("booking_date", today)
@@ -100,7 +110,7 @@ export default async function ClientsPage({ searchParams }) {
       .limit(2000),
     supabase
       .from("bookings")
-      .select("client_id, booking_date, outcome")
+      .select("id, client_id, booking_date, start_time, outcome, service_name")
       .eq("status", "confirmed")
       .not("client_id", "is", null)
       .lte("booking_date", today)
@@ -117,6 +127,19 @@ export default async function ClientsPage({ searchParams }) {
     // database's rules. Nothing before it's run.
     supabase.from("rewards_members").select("client_id, rewards_id, joined_at"),
     supabase.from("rewards_invites").select("client_id, queued_at, sent_at, dismissed_at"),
+    // Retention (0088 SQL; each read on its own, so nothing breaks before
+    // it's run): gaps set by hand, the pro's own template wording, what was
+    // sent in the last 6 months, and the Monday client list switch.
+    supabase.from("clients").select("id, usual_gap_days").not("usual_gap_days", "is", null),
+    supabase.from("message_templates").select("template_key, subject, body"),
+    supabase
+      .from("message_log")
+      .select("client_id, template_key, sent_at, sent_by")
+      .eq("status", "sent")
+      .gte("sent_at", new Date(Date.now() - 180 * 86400000).toISOString())
+      .order("sent_at", { ascending: false })
+      .limit(3000),
+    supabase.from("stylists").select("retention_weekly_on, retention_note_seen_at").eq("id", user.id).maybeSingle(),
   ]);
 
   // Each client's last visit (most recent one that went ahead).
@@ -154,6 +177,39 @@ export default async function ClientsPage({ searchParams }) {
     if (rewardInviteOf[c.id]) c.rewards_invite = rewardInviteOf[c.id];
   }
   const rewardsOn = Boolean(rewardsRow?.rewards_on);
+
+  // Each client's usual gap and when they're next due (lib/retention.js),
+  // from the same visits as Last visit and Next visit above.
+  const gapOf = gapError ? {} : Object.fromEntries((gapRows || []).map((g) => [g.id, g.usual_gap_days]));
+  const visitRows = new Map();
+  for (const b of [...(pastRows || []), ...(upcomingRows || [])]) visitRows.set(b.id, { ...b, status: "confirmed" });
+  const retention = retentionByClient({
+    clients: clients.map((c) => ({ id: c.id, usual_gap_days: gapOf[c.id] ?? null })),
+    bookings: [...visitRows.values()],
+    today,
+    now: nowLocal(timeZone),
+    tradeDays: tpl.rebookWeeks ? tpl.rebookWeeks * 7 : null,
+  });
+  const logOf = {};
+  for (const m of logError ? [] : logRows || []) {
+    (logOf[m.client_id] ??= []).push({ key: m.template_key, sent_at: m.sent_at, sent_by: m.sent_by });
+  }
+  for (const c of clients) {
+    const r = retention.get(c.id);
+    if (r) {
+      c.retention = { visits: r.visits, lastVisit: r.lastVisit, lastService: r.lastService, next: r.next, gap: r.gap, due: r.due };
+    }
+    if (logOf[c.id]) c.messages = logOf[c.id];
+  }
+  const messaging = {
+    ready: !templateError && !logError,
+    templates: mergeTemplates(templateError ? [] : templateRows || [], (text) => swapWords(text, tpl.words)),
+    business: stylist?.business_name || "",
+    bookingLink: stylist?.slug ? `${publicSiteUrl("https://www.clientelesuite.com")}/book/${stylist.slug}` : "",
+  };
+  // The one-time note about the Monday client list (until it's on or
+  // dismissed). Hidden before the 0088 SQL is run.
+  const showMondayNote = !mondayError && mondayRow && !mondayRow.retention_weekly_on && !mondayRow.retention_note_seen_at;
   for (const c of clients) {
     if (birthdayOf[c.id]) c.birthday = birthdayOf[c.id];
     if (feedbackOf[c.id]) c.feedback = { ...feedbackOf[c.id], average: feedbackOf[c.id].total / feedbackOf[c.id].count };
@@ -167,6 +223,7 @@ export default async function ClientsPage({ searchParams }) {
     if (next) nextVisits[e.id] = { date: next.booking_date, time: next.start_time.slice(0, 5), service: next.service_name };
     const last = exAll.past.find((b) => b.client_name === e.name);
     if (last) lastVisits[e.id] = last.booking_date;
+    if (e.retention) lastVisits[e.id] = e.retention.lastVisit;
   }
 
   const standing = {
@@ -214,6 +271,8 @@ export default async function ClientsPage({ searchParams }) {
         }
       />
 
+      {showMondayNote && <MondayNote />}
+
       <section className="card">
         <ClientList
           clients={clients}
@@ -223,7 +282,8 @@ export default async function ClientsPage({ searchParams }) {
           examples={examples}
           upcomingCounts={upcomingCounts}
           rewardsOn={rewardsOn}
-          initialFilter={filterParam === "rewards" ? "rewards" : "all"}
+          messaging={messaging}
+          initialFilter={startFilter}
           openId={typeof clientParam === "string" && /^[0-9a-f-]{36}$/i.test(clientParam) ? clientParam : null}
         />
       </section>

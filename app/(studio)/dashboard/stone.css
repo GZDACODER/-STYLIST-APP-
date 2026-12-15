@@ -1720,3 +1720,264 @@
   gap: 2px 10px;
   min-width: 0;
 }
+
+/* ---------- Retention (roadmap phase 2, 0088 SQL) ---------- */
+/* When a client is next due: words with a small square, brass once
+   they're due. Brass is only ever the mark, never the words. */
+.db .rt-gap {
+  margin: 14px 0 4px;
+  min-width: 0;
+}
+
+.db .rt-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.db .rt-gap .rt-due {
+  display: flex;
+  font-size: 1rem;
+}
+
+.db .rt-due-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--muted);
+}
+
+.db .rt-due.rt-due .rt-due-dot,
+.db .rt-due.rt-overdue .rt-due-dot {
+  border-color: var(--brass);
+  background: var(--brass);
+}
+
+.db .rt-due.rt-booked .rt-due-dot {
+  background: var(--muted);
+}
+
+.db .rt-due.rt-none,
+.db .rt-due.rt-later,
+.db .rt-due.rt-gone {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.db .rt-gap-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 8px 0 4px;
+}
+
+.db .rt-gap-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.db .rt-gap-form input {
+  width: 5.5em;
+  min-height: 40px;
+}
+
+/* Send a message, on the card. */
+.db .rt-messages {
+  margin: 18px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.db .rt-messages .list-title {
+  margin-top: 0;
+}
+
+.db .rt-pick select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.db .rt-compose {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+.db .rt-compose textarea,
+.db .rt-compose input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.db .rt-compose textarea {
+  line-height: 1.5;
+}
+
+.db .rt-compose .button {
+  justify-self: start;
+}
+
+.db .rt-log {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.db .rt-log li {
+  padding: 2px 0;
+}
+
+.db .rt-confirm {
+  padding: 10px 12px;
+  background: var(--tint);
+  border-left: 2px solid var(--brass);
+}
+
+.db .rt-confirm p {
+  margin: 0 0 8px;
+}
+
+/* Clients → Due for a visit. */
+.db .rt-due-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.db .rt-due-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.db .rt-due-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.db .rt-due-name {
+  justify-self: start;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.db .rt-due-last {
+  overflow-wrap: anywhere;
+}
+
+.db .rt-send {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.db .rt-due-list .rt-confirm {
+  flex: 1 1 100%;
+}
+
+/* The one-time note about the Monday client list. */
+.db .rt-note {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  background: var(--tint);
+  border-left: 2px solid var(--brass);
+}
+
+.db .rt-note p {
+  margin: 0 0 10px;
+}
+
+.db .rt-note .row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.db .rt-note .row > * {
+  flex: 0 0 auto;
+}
+
+/* Settings → Messages: each template folds open to edit. */
+.db .rt-templates {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.db .rt-templates > li {
+  border-bottom: 1px solid var(--border);
+}
+
+.db .rt-templates summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 12px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.db .rt-templates summary::-webkit-details-marker {
+  display: none;
+}
+
+.db .rt-templates summary strong {
+  font-weight: 600;
+}
+
+.db .rt-templates form {
+  display: grid;
+  gap: 10px;
+  padding: 0 0 16px;
+  min-width: 0;
+}
+
+.db .rt-templates textarea,
+.db .rt-templates input[type="text"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.db .rt-placeholders {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.db .rt-placeholders code {
+  font-size: 0.8125rem;
+  color: var(--ink);
+}
+
+.db .rt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
