@@ -1,5 +1,5 @@
 // Admin > Money: Clientele's own money, straight from Stripe. What's in the
-// balance, what's on the way to the bank, deposit fees (3% + 30¢) and
+// balance, what's on the way to the bank, deposit fees (2.9% + 30¢) and
 // subscriptions this month against last, and monthly recurring revenue.
 // Owner only (ADMIN_EMAILS). Numbers boiled down in lib/adminMoney.js.
 import { notFound, redirect } from "next/navigation";
@@ -96,7 +96,7 @@ export default async function AdminMoneyPage() {
             </div>
           </dl>
           <p className="muted small-text">
-            Deposit fees are the 3% + 30¢ Clientele keeps on each client deposit (after refunds). Stripe&apos;s own card fees come out of these before payout.
+            Deposit fees are Stripe&apos;s card rate (2.9% + 30¢) passed on from each client deposit (after refunds). Stripe&apos;s own card fees come out of these before payout, so on US cards this nets out at about zero: Clientele makes nothing on deposits.
           </p>
         </section>
 

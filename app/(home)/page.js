@@ -21,7 +21,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BRAND_NAME } from "@/lib/brand";
-import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { DEPOSIT_FEE_LABEL, FOUNDERS, PLANS, SUPPORT, TEXTS_INCLUDED, TEXT_PACK_CENTS, TEXT_PACK_SIZE, TRIAL_DAYS } from "@/lib/plans";
+import { founderSpotsLeft } from "@/lib/billing";
 import { formatPrice } from "@/lib/money";
 import { payLaterAvailable } from "@/lib/payLaterServer";
 import { PAY_LATER_FEE_FIXED_CENTS, PAY_LATER_FEE_PERCENT, payLaterNames } from "@/lib/payLater";
@@ -146,7 +147,15 @@ const FAQ = [
   },
   {
     q: "What does taking deposits cost?",
-    a: `${DEPOSIT_FEE_PERCENT}% + ${DEPOSIT_FEE_FIXED_CENTS}¢ per deposit, which covers card processing. It goes straight to your own Stripe account. Your clients never pay booking fees.`,
+    a: `Only Stripe's own card rate, ${DEPOSIT_FEE_LABEL} per deposit. Clientele adds nothing on top. The deposit goes straight to your own Stripe account, and your clients never pay booking fees.`,
+  },
+  {
+    q: "Are text reminders included?",
+    a: `Yes. ${TEXTS_INCLUDED.toLocaleString("en-US")} texts a month are included with your plan. If you ever send more, it's ${price(TEXT_PACK_CENTS)} for each extra ${TEXT_PACK_SIZE}. Emails are always free.`,
+  },
+  {
+    q: "How do I get help?",
+    a: `Ask the AI helper in your dashboard for an answer straight away, any time. Or email us and ${SUPPORT.human} answers, ${SUPPORT.hours}, every day.`,
   },
   {
     q: "I'm on Booksy, GlossGenius or Square. How hard is it to move?",
@@ -167,6 +176,27 @@ const FAQ = [
 ];
 
 // A ruled list of name and what it does; each rule draws in on scroll.
+// For pros moving from another booking app: what changes, and the three
+// steps of moving (the full walk-through is /switch). Prices come from
+// lib/plans.js, so this can't drift from the price list.
+const SWITCH_POINTS = [
+  [
+    "One price, everything in.",
+    `${price(PLANS.allin.monthlyCents)} a month for your chair. No tiers to climb, and clients never pay a booking fee. ${TEXTS_INCLUDED.toLocaleString("en-US")} texts a month included.`,
+  ],
+  ["The clients you bring stay yours.", "No marketplace and no cut of new clients."],
+  ["Your deposits go to your Stripe.", "You pay Stripe\u2019s standard rate, and we add nothing on top."],
+  [
+    "A real person, fast.",
+    `Instant answers from the in-app helper, and a person replies within an hour, ${SUPPORT.hours}.`,
+  ],
+];
+const SWITCH_STEPS = [
+  ["Send us your menu and client list.", "Screenshots and your old app\u2019s client export are enough; we set it up free."],
+  ["Open your times.", "Mark regulars-only hours and block times already booked elsewhere."],
+  ["Share your link with regulars first, then your bio.", "Old appointments finish in your old app."],
+];
+
 function Ruled({ items, className = "" }) {
   return (
     <dl className={`st-ruled ${className}`}>
@@ -189,6 +219,8 @@ export default async function HomePage() {
   const account = user ? { href: "/dashboard", label: "Your dashboard" } : { href: "/login", label: "Log in" };
   const { allin, chair } = PLANS;
   const later = await payLaterAvailable().catch(() => []);
+  // Founders price ($19 for the first 50): shown while spots are left.
+  const founderSpots = await founderSpotsLeft().catch(() => 0);
   const faq = later.length
     ? [
         ...FAQ.slice(0, 2),
@@ -458,6 +490,61 @@ export default async function HomePage() {
           </TradeRow>
         </section>
 
+        {/* ---------- Switching from another app ---------- */}
+        <section id="switching" className="st-switch" aria-labelledby="switch-title">
+          <div className="st-frame">
+            <span className="st-rule" data-reveal="rule" aria-hidden="true" />
+            <div className="st-grid st-switch-top">
+              <div className="st-switch-copy">
+                <p className="st-eyebrow" data-reveal>
+                  Switching from Booksy or GlossGenius
+                </p>
+                <h2 id="switch-title" className="st-h2" data-reveal style={{ "--d": "60ms" }}>
+                  Bring your regulars. Leave the fees behind.
+                </h2>
+                <p className="st-lede" data-reveal style={{ "--d": "120ms" }}>
+                  One plan with everything in it, no cut of the clients you bring, and deposits that land in your own Stripe
+                  account. Moving takes about an hour, and you keep your old app until its last appointment is done.
+                </p>
+                <div className="st-actions" data-reveal style={{ "--d": "180ms" }}>
+                  <Link href="/signup?next=import" className="st-btn">
+                    Start free
+                  </Link>
+                  <Link href="/switch" className="st-textlink">
+                    See the switching steps
+                  </Link>
+                </div>
+                <p className="st-note" data-reveal style={{ "--d": "220ms" }}>
+                  {TRIAL_DAYS} days free. No card needed.
+                </p>
+              </div>
+              <Ruled items={SWITCH_POINTS} className="st-switch-points" />
+            </div>
+
+            <h3 className="st-h3 st-switch-how" data-reveal>
+              How switching works
+            </h3>
+            <ol className="st-switch-steps">
+              {SWITCH_STEPS.map(([name, what], i) => (
+                <li key={name} data-reveal style={{ "--d": `${i * 90}ms` }}>
+                  <span className="st-switch-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <strong>{name}</strong>
+                  <span>{what}</span>
+                </li>
+              ))}
+            </ol>
+
+            {founderSpots > 0 && (
+              <p className="st-switch-founders" data-reveal>
+                Be one of our first {FOUNDERS.spots} founding pros and pay{" "}
+                <strong>{price(FOUNDERS.monthlyCents)} a month</strong>, locked in for {FOUNDERS.months} months.
+              </p>
+            )}
+          </div>
+        </section>
+
         {/* ---------- Price list ---------- */}
         <section id="prices" className="st-prices st-tint" aria-labelledby="prices-title">
           <div className="st-frame">
@@ -478,6 +565,13 @@ export default async function HomePage() {
                 </p>
                 <h3 className="st-h3">Your chair, the whole menu included</h3>
                 <p className="st-price-note">Every item on the menu. {TRIAL_DAYS} days free, no card.</p>
+                {founderSpots > 0 && (
+                  <p className="st-price-note st-founders">
+                    <strong>Founders price: {price(FOUNDERS.monthlyCents)} a month</strong> for the first {FOUNDERS.spots} pros,
+                    locked for {FOUNDERS.months} months.
+                    {founderSpots < FOUNDERS.spots && ` ${founderSpots} left.`}
+                  </p>
+                )}
                 <Link href="/signup?next=import" className="st-btn">
                   Start {TRIAL_DAYS} days free
                 </Link>
@@ -499,7 +593,17 @@ export default async function HomePage() {
                   <tr>
                     <th scope="row">Deposits and payments online</th>
                     <td>
-                      {DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢
+                      Stripe&apos;s rate, {DEPOSIT_FEE_LABEL}
+                      <small>Clientele adds nothing</small>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Text reminders</th>
+                    <td>
+                      {TEXTS_INCLUDED.toLocaleString("en-US")} a month included
+                      <small>
+                        then {price(TEXT_PACK_CENTS)} per {TEXT_PACK_SIZE}
+                      </small>
                     </td>
                   </tr>
                   <tr>
@@ -509,6 +613,15 @@ export default async function HomePage() {
                   <tr>
                     <th scope="row">Setting up your services</th>
                     <td>Free, we do it</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Support</th>
+                    <td>
+                      Instant AI helper
+                      <small>
+                        and {SUPPORT.human}, {SUPPORT.hours}
+                      </small>
+                    </td>
                   </tr>
                 </tbody>
               </table>

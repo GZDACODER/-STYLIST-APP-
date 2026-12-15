@@ -6,6 +6,7 @@ import { useActionState } from "react";
 import SubmitButton from "@/components/SubmitButton";
 import FormMessage from "@/components/FormMessage";
 import { savePayLater } from "./payLaterActions";
+import { DEPOSIT_FEE_LABEL } from "@/lib/plans";
 
 export default function PayLaterForm({ on, live, stripeReady }) {
   const [state, action] = useActionState(savePayLater, null);
@@ -20,7 +21,7 @@ export default function PayLaterForm({ on, live, stripeReady }) {
       </label>
       <p className="muted small-text">
         You&apos;re paid in full right away; the client pays them back in installments. Those payments cost more to take, so the
-        fee on them is 6% + 30¢ instead of 3% + 30¢. Card, Apple Pay and Google Pay payments don&apos;t change.
+        fee on them is 6% + 30¢ instead of {DEPOSIT_FEE_LABEL}. Card, Apple Pay and Google Pay payments don&apos;t change.
       </p>
       {!stripeReady && <p className="message info">Connect Stripe above first.</p>}
       {stripeReady && !live && (

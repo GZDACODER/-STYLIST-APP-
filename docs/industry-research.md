@@ -11,8 +11,8 @@ one of the vendors, or are affiliate pages. Prices change often and sources disa
 pricing page before quoting them. Points marked *(our view)* are Clientele's own
 judgement, not something a source said.
 
-Clientele today: $25/month all-in, plus a 3% + 30¢ fee on deposits only (it covers
-Stripe's card fee). Clients book without making an account. Included: Regulars-only
+Clientele today: $25/month all-in, with deposits at Stripe's own card rate (2.9% + 30¢,
+nothing added). Clients book without making an account. Included: Regulars-only
 times, a waitlist, deposits, standing appointments, intake forms and a waiver,
 aftercare emails, My look, a client home with Pro ID sign-in, an Assistant add-on
 ($10/month), and templates for Hair stylist, Barber, Tattoo artist and Tutor.

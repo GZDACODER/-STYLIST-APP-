@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/money";
 import { formatDate } from "@/lib/availability";
 import { paymentsConfigured } from "@/lib/stripe";
-import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT } from "@/lib/plans";
+import { DEPOSIT_FEE_LABEL } from "@/lib/plans";
 import { DEMO_LOCKED } from "@/lib/demo";
 import { exampleData, examplesOn } from "@/lib/examples";
 import { getMyTemplate } from "@/lib/templates/server";
@@ -69,7 +69,7 @@ export function RefundsView({ refundable, refunded, examples, error, demo, ready
         <h2>Deposits you can refund</h2>
         <p className="muted small-text">
           A refund sends the whole deposit back to the client&apos;s card (5 to 10 business days) and comes out of your
-          Stripe balance. Clientele&apos;s fee ({DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢) isn&apos;t returned.
+          Stripe balance. Stripe&apos;s card fee ({DEPOSIT_FEE_LABEL}) isn&apos;t returned.
           The booking itself doesn&apos;t change. You can also refund from a booking&apos;s details in{" "}
           <Link href="/dashboard/bookings">Bookings</Link>.
         </p>

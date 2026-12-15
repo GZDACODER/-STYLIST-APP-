@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { runPlanReminders } from "@/lib/planReminders";
 import { runBookingEmails } from "@/lib/bookingEmails";
 import { runBookingTexts } from "@/lib/textsServer";
+import { runTextOverage } from "@/lib/textBilling";
 import { runWrapups } from "@/lib/wrapupEmails";
 import { runWeeklySummaries } from "@/lib/weeklySummary";
 import { reportError } from "@/lib/errorAlerts";
@@ -129,6 +130,15 @@ export async function POST(request) {
     bookingTexts = await runBookingTexts();
   } catch (error) {
     await reportError("Every-minute job", error, { extra: "Booking texts failed" });
+  }
+
+  // Once an hour: bill last month's extra texts (over 1,000, $2 per 100).
+  // Only on Stripe test keys, or once TEXT_OVERAGE_BILLING is on
+  // (lib/textBilling.js). Does nothing before the 0088 SQL is run.
+  try {
+    await runTextOverage();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Extra texts billing failed" });
   }
 
   if (!waitlistConfigured()) {

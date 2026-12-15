@@ -22,8 +22,17 @@ subscription (0 by default), so 2 team members on a monthly plan is
 $25 + 2 × $15 = $55/month. Changes are prorated.
 
 New stylists get a 14-day free trial with everything on and no card needed.
-Clientele keeps 3% + 30¢ of each deposit a client pays (about what Stripe
-charges for the card payment), so deposits cost Clientele nothing.
+On each deposit a client pays, the pro pays Stripe's own card rate (2.9% + 30¢)
+and Clientele adds nothing. Stripe bills that rate to Clientele, and the app
+passes the same amount on from the deposit, so deposits cost Clientele nothing
+on US cards (a foreign card costs Stripe 1.5% more, which Clientele absorbs).
+
+Founders price: the first 50 pros to start a monthly plan pay $19/month for 12
+months. The app makes one Stripe coupon for it (`clientele_founders_19`: $6 off
+All-in, 12 months, 50 uses) and applies it at checkout while uses are left.
+
+Texts: 1,000 a month are included, then $2 per 100, billed after the month ends
+(`lib/textBilling.js`, needs `supabase/migrations/0088_text_usage_founders.sql`).
 
 You don't have to make the prices in Stripe yourself. The first time someone
 opens the payment page, the app makes the products and prices

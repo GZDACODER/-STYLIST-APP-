@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatDate } from "@/lib/availability";
 import { formatPrice } from "@/lib/money";
 import { PERIODS } from "@/lib/reports";
+import { DEPOSIT_FEE_LABEL } from "@/lib/plans";
 import RevenueChart from "./RevenueChart";
 import PageHeader from "@/components/dash/PageHeader";
 import { ExampleTag } from "@/components/dash/Example";
@@ -169,7 +170,7 @@ export default function ReportsView({ tab = "revenue", insight = null, period, r
           <table className="rp-table">
             <tbody>
               <tr><th scope="row">Collected</th><td>{money(s.depositsCents)}</td></tr>
-              <tr><th scope="row">Clientele fee (3% + 30¢ each)</th><td>−{money(s.feesCents)}</td></tr>
+              <tr><th scope="row">Stripe card fee ({DEPOSIT_FEE_LABEL} each)</th><td>−{money(s.feesCents)}</td></tr>
               <tr className="rp-total"><th scope="row">To your Stripe account</th><td>{money(s.depositsCents - s.feesCents)}</td></tr>
               <tr><th scope="row">Kept from cancellations</th><td>{money(s.keptCents)}{s.keptCount ? ` (${s.keptCount})` : ""}</td></tr>
               {s.refundedCents > 0 && (

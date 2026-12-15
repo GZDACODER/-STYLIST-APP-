@@ -30,7 +30,7 @@ Clientele | Booking for Pros
 ```
 Booking app for stylists, barbers, tattoo artists & tutors ✂️
 One link. Deposits. Fewer no-shows.
-Founding pros: 2 months free ↓
+Founding pros: $19/mo for 12 months ↓
 ```
 
 **Link:** `https://www.clientelesuite.com`
@@ -79,7 +79,7 @@ Clientele is one link for your bio where clients pick a service, see your real o
 
 Made for hair stylists, barbers, tattoo artists and tutors.
 
-We're opening to a small group of founding pros: 2 months free, and I'll set you up myself. Link in bio.
+We're opening to a small group of founding pros: $19 a month locked for 12 months (14 days free first), and I'll set you up myself. Link in bio.
 
 #hairstylist #barber #tattooartist #smallbusiness #bookingapp #chicagosmallbusiness
 ```
@@ -147,7 +147,7 @@ I built it after watching independent pros run their whole business from their D
 
 Clientele puts all of that behind one link, made for stylists, barbers, tattoo artists and tutors.
 
-I'm looking for a few founding pros to use it free for 2 months and tell me what to fix. If that's you, DM me "founding".
+I'm looking for a few founding pros to lock in $19 a month for a year (14 days free first) and tell me what to fix. If that's you, DM me "founding".
 ```
 
 ### Week 2
@@ -158,7 +158,7 @@ Barbers: keep the chair full. 💈
 
 Fades, lineups, beard work: clients pick the cut and a real open time from one link. Reminders go out on their own, cancellations go to your waitlist, and your regulars get first pick.
 
-Founding barbers get 2 months free. Link in bio.
+Founding barbers pay $19 a month, locked for 12 months. Link in bio.
 
 #barber #barberlife #chicagobarber #fades #barbershop
 ```
@@ -167,7 +167,7 @@ Founding barbers get 2 months free. Link in bio.
 Script:
 > "If you're a stylist, barber or tattoo artist, you're probably running your whole business from your DMs. *(beat)* I built Clientele so your clients can book themselves: one link, real open times, deposits up front, reminders on their own. *(beat)* I'm letting a few founding pros use it free for two months. Link's in my bio."
 
-Caption: `Why I built Clientele. 2 months free for founding pros, link in bio.`
+Caption: `Why I built Clientele. $19 a month for founding pros, link in bio.`
 
 **Day 10 · Carousel · For tattoo artists** (`posts/day10-for-tattoo-artists-1…3.png`)
 ```
@@ -175,7 +175,7 @@ Tattoo artists: requests, deposits and consent in one place. 🖋️
 
 Clients send their idea, placement and references first. You approve, they book and pay the deposit, and they sign your consent form before they sit down. Healing check-ins go out on their own.
 
-Founding artists get 2 months free. Link in bio.
+Founding artists pay $19 a month, locked for 12 months. Link in bio.
 
 #tattooartist #tattooapprentice #chicagotattoo #tattooshop #tattoobusiness
 ```
@@ -186,16 +186,16 @@ Tutors: parents book in a minute. 📚
 
 Online or in person, session notes emailed home after each lesson, and packages that count down on their own.
 
-Founding tutors get 2 months free. Link in bio.
+Founding tutors pay $19 a month, locked for 12 months. Link in bio.
 
 #tutor #onlinetutoring #mathtutor #satprep #tutoringbusiness
 ```
 
 **Day 12 · Carousel · Founding pros** (`posts/day12-founding-pros-1…3.png`) · Pin this one
 ```
-Founding pros: 2 months free. ✨
+Founding pros: $19/mo for 12 months. ✨
 
-I'm opening Clientele to a small group of independent pros. You get everything free for 2 months, I set up your services, hours and booking link with you, and you get a direct line to me.
+I'm opening Clientele to a small group of independent pros. You pay $19 a month, locked in for 12 months (14 days free first, no card), I set up your services, hours and booking link with you, and you get a direct line to me.
 
 In return: use it with real clients and tell me what to fix.
 
@@ -216,7 +216,7 @@ Set up in about 10 minutes. ⏱️
 3. Open some times for clients to book
 4. Tap Share my link and put it in your bio
 
-That's it. Founding pros get 2 months free. Link in bio.
+That's it. Founding pros pay $19 a month, locked for 12 months. Link in bio.
 
 #smallbusiness #hairstylist #barber #bookingapp #salonowner
 ```
@@ -228,7 +228,7 @@ That's it. Founding pros get 2 months free. Link in bio.
 - **Reply to every comment and DM** within a few hours. Early on, this matters more than posting.
 - **Comment on 5–10 local pros' posts** (real comments about their work, not "check out my app"). This is how they find you.
 - **Share each new post to your story.** On Day 1, also post `stories/story-link.png` with a **Link** sticker to clientelesuite.com, and save it to the *Founding* highlight.
-- When someone DMs "founding": send them the one-pager for their trade (`docs/outreach/`), then make them a founding pro in **Admin → Pros** once they sign up.
+- When someone DMs "founding": send them the one-pager for their trade (`docs/outreach/`), then tell them to pick the Monthly plan after their 14 days free: the $19 price applies itself at checkout.
 
 ## 4. After 2 weeks
 

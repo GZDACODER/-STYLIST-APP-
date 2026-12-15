@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getMyPlan } from "@/lib/plan";
-import { MAX_TEAM_MEMBERS, ensureCustomer, ensurePrice, setAssistant, setTeamMembers } from "@/lib/billing";
+import { MAX_TEAM_MEMBERS, ensureCustomer, ensurePrice, founderCouponFor, setAssistant, setTeamMembers } from "@/lib/billing";
 import { revalidatePath } from "next/cache";
 import { paymentsConfigured, getStripe } from "@/lib/stripe";
 import { publicSiteUrl } from "@/lib/siteUrl";
@@ -75,20 +75,38 @@ export async function startCheckout(prevState, formData) {
     // Stripe needs the trial to end at least 2 days from now.
     const useTrial = trialEnd && trialEnd > Date.now() / 1000 + 2 * 24 * 60 * 60;
 
-    const session = await getStripe().checkout.sessions.create({
-      mode: "subscription",
-      customer,
-      client_reference_id: user.id,
-      line_items: lineItems,
-      subscription_data: {
-        metadata: { stylist_id: user.id },
-        ...(useTrial ? { trial_end: trialEnd } : {}),
-      },
-      metadata: { stylist_id: user.id, kind: "subscription" },
-      allow_promotion_codes: true,
-      success_url: `${site}/dashboard/settings/plan?billing=success`,
-      cancel_url: `${site}/dashboard/settings/plan?billing=cancelled`,
+    // Founders price: $19 a month for 12 months for the first 50 monthly
+    // plans (lib/plans.js). If Stripe can't be asked about it, the normal
+    // price is used rather than stopping the pro from paying.
+    // Once only: not for someone who has had it before.
+    const founderCoupon = plan.founderUntil ? null : await founderCouponFor(interval).catch((error) => {
+      console.error("Couldn't check the founders price", error?.message);
+      return null;
     });
+    const open = (coupon) =>
+      getStripe().checkout.sessions.create({
+        mode: "subscription",
+        customer,
+        client_reference_id: user.id,
+        line_items: lineItems,
+        subscription_data: {
+          metadata: { stylist_id: user.id, ...(coupon ? { founder: "1" } : {}) },
+          ...(useTrial ? { trial_end: trialEnd } : {}),
+        },
+        metadata: { stylist_id: user.id, kind: "subscription" },
+        // Stripe allows a discount or a promo-code box, not both.
+        ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
+        success_url: `${site}/dashboard/settings/plan?billing=success`,
+        cancel_url: `${site}/dashboard/settings/plan?billing=cancelled`,
+      });
+    let session;
+    try {
+      session = await open(founderCoupon);
+    } catch (error) {
+      // The last founders spot went a moment ago: carry on at the normal price.
+      if (!founderCoupon || !/coupon/i.test(`${error?.param || ""} ${error?.message || ""}`)) throw error;
+      session = await open(null);
+    }
     url = session.url;
   } catch (error) {
     console.error("Couldn't start Clientele checkout", error);

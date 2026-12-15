@@ -4,6 +4,7 @@ import Link from "next/link";
 import LegalShell from "../LegalShell";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/legal";
+import { SUPPORT } from "@/lib/plans";
 
 export const metadata = {
   title: `Help · ${BRAND_NAME}`,
@@ -82,7 +83,12 @@ export default function HelpPage() {
 
       <h2>Contact us</h2>
       <p>
-        Email <Mail />. We read every message and usually reply within one business day.
+        Pros: for an answer straight away, ask the AI helper in your dashboard (<strong>Settings → Help</strong>), any
+        time of day.
+      </p>
+      <p>
+        Or email <Mail />. {SUPPORT.human[0].toUpperCase() + SUPPORT.human.slice(1)} answers, {SUPPORT.hours}, every
+        day. Messages sent outside those hours are answered first thing the next morning.
       </p>
     </LegalShell>
   );
