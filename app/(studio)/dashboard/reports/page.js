@@ -76,6 +76,9 @@ export default async function ReportsPage({ searchParams }) {
       supabase.from("payments").select("kind, amount_cents, paid_on").gte("paid_on", range.from).lte("paid_on", range.to).limit(5000),
       supabase.from("working_hours").select("weekday, is_working, start_time, end_time"),
       supabase.from("clients").select("id, email, invited_back_at"),
+      // Usual gaps set on client cards (0088 SQL; none before it's run).
+      supabase.from("clients").select("id, usual_gap_days").not("usual_gap_days", "is", null),
+      getMyTemplate(),
     ]),
   ]);
   let rows = first.error ? null : first.data || [];
@@ -171,7 +174,8 @@ export default async function ReportsPage({ searchParams }) {
   // Insights (step 63 SQL): about a year of bookings plus what's booked ahead.
   let insightData = null;
   if (!example) {
-    const [{ data: all, error: allError }, { data: pays }, { data: hours }, { data: inv }] = insightRes;
+    const [{ data: all, error: allError }, { data: pays }, { data: hours }, { data: inv }, gapRes, tplNow] = insightRes;
+    const gapOf = gapRes.error ? {} : Object.fromEntries((gapRes.data || []).map((g) => [g.id, g.usual_gap_days]));
     if (!allError) {
       const toLocal = (iso) => (iso ? new Intl.DateTimeFormat("sv-SE", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)).replace(" ", "T") : null);
       const workingCells = new Set();
@@ -190,6 +194,8 @@ export default async function ReportsPage({ searchParams }) {
           now,
           today,
           workingCells,
+          gapOf,
+          tradeDays: tplNow?.rebookWeeks ? tplNow.rebookWeeks * 7 : null,
         }),
         invitedRecently: new Set((inv || []).filter((c) => c.invited_back_at && Date.now() - new Date(c.invited_back_at).getTime() < 30 * 86400000).map((c) => c.id)),
         emailOf: Object.fromEntries((inv || []).filter((c) => c.email).map((c) => [c.id, true])),

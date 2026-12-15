@@ -13,6 +13,8 @@ import StandingSection from "../standing/StandingSection";
 import { HistorySummary, PaymentsTab, VisitsTab, useClientHistory } from "./ClientHistory";
 import ClientIntake from "./ClientIntake";
 import MergeClients from "./MergeClients";
+import { MessagePanel, UsualGap } from "./Retention";
+import PageGuide from "@/components/guide/PageGuide";
 
 // The full card, shown in a panel when a row in the client list is tapped.
 // standing: what the standing appointment part needs (see ClientsPage).
@@ -43,7 +45,7 @@ const TABS = [
   ["payments", "Payments"],
 ];
 
-export default function ClientCard({ client, standing, clients, upcomingCounts, mergeWith }) {
+export default function ClientCard({ client, standing, clients, upcomingCounts, mergeWith, messaging = null }) {
   const [editing, setEditing] = useState(false);
   // Merging lives on Overview, so a "Review" from the duplicates list opens there.
   const [tab, setTab] = useState("overview");
@@ -186,6 +188,11 @@ export default function ClientCard({ client, standing, clients, upcomingCounts, 
         ))}
       </div>
       {statusError && <p className="message error">Couldn't change status: {statusError}</p>}
+
+      {/* When they're next due, and messages (roadmap phase 2). */}
+      {client.retention && <PageGuide guideKey="client_messages" button={false} />}
+      <UsualGap client={client} />
+      <MessagePanel client={client} messaging={messaging} today={standing?.today} />
 
       <HistorySummary history={history} pending={pending} />
       <ClientIntake clientId={client.id} />

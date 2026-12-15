@@ -6,7 +6,7 @@ Owner request (Dec 14, 2026): build everything below in phases, so nothing is le
 
 1. Start every session by reading this file. Work on the **first phase that still has unticked boxes**, one phase at a time.
 2. Before building, check what already exists and build on it rather than making a second version. Regular status, perks (Settings → Regulars → `PerksForm`), client birthdays (`saveBirthday`, client home), the Money page, the Share kit, the deposit policy and the Invite back cards are all live already.
-3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0087_rewards.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
+3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0088_retention.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
 4. Test on the live site with test accounts only, add a row to `docs/BUILD_LOG.md`, then tick the boxes here in the same PR.
 5. **At the end of each phase, stop.** Tell the owner in plain words what shipped and what is next, and wait for a go-ahead before starting the next phase.
 6. The owner approves anything that costs money, touches live Stripe, emails real clients, or posts publicly. Never turn those on without asking.
@@ -33,11 +33,11 @@ When a client becomes a Regular, invite them to join the pro's rewards program. 
 
 ## Phase 2: Retention tools in the app (from the Client Retention Kit)
 
-- [ ] Message templates library for pros (Settings or the client card): thank you, rebook nudge, "you're due", day-before reminder, aftercare, "we miss you", birthday, review request, and cancellation follow-up. Pros can edit the wording and send in one tap by email (by text once Twilio is live). Fill in the client's name, service and dates automatically.
-- [ ] A "usual gap" for each client, worked out from their visit history and editable by the pro. Use it to set the "Due" / "Overdue by X days" shown on the client card and to drive the Invite back cards.
-- [ ] Clients → a "Due for a visit" view sorted by days overdue, with one-tap "Send you're due".
-- [ ] Weekly retention nudge for pros (an optional Monday email): who is due, who has gone quiet, new Regulars to invite to rewards, and this month's birthdays.
-- [ ] A review request after the 2nd or 3rd completed visit (optional, pro switch), linking to the pro's public profile reviews.
+- [x] Message templates library for pros (Settings or the client card): thank you, rebook nudge, "you're due", day-before reminder, aftercare, "we miss you", birthday, review request, and cancellation follow-up. Pros can edit the wording and send in one tap by email (by text once Twilio is live). Fill in the client's name, service and dates automatically.
+- [x] A "usual gap" for each client, worked out from their visit history and editable by the pro. Use it to set the "Due" / "Overdue by X days" shown on the client card and to drive the Invite back cards.
+- [x] Clients → a "Due for a visit" view sorted by days overdue, with one-tap "Send you're due".
+- [x] Weekly retention nudge for pros (an optional Monday email): who is due, who has gone quiet, new Regulars to invite to rewards, and this month's birthdays.
+- [x] A review request after the 2nd or 3rd completed visit (optional, pro switch), linking to the pro's public profile reviews.
 
 ## Phase 3: Money and taxes for pros (from the Stylist Money and Tax Kit)
 

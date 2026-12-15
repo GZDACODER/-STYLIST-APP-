@@ -111,7 +111,7 @@ export function InviteBackList({ x, invitedRecently, emailOf }) {
       <Words>Clients to invite back</Words>
     </h2>
     <p className="muted small-text">
-      <Words>Clients past their usual gap between visits (or 8 weeks, if they&apos;ve been once) with nothing booked.</Words>
+      <Words>Clients a week or more past their usual gap between visits, with nothing booked. The gap comes from their visits (6 weeks to start), or set it on their card.</Words>
       {x.overdueCount > x.overdue.length ? ` Showing ${x.overdue.length} of ${x.overdueCount}.` : ""}
     </p>
     {x.overdue.length === 0 ? (

@@ -138,6 +138,7 @@ export default async function HomePage() {
     balancePayments,
     yearVisits,
     clientEmails,
+    clientGaps,
     late,
     waitlistOffered,
     waitlistFilled,
@@ -207,6 +208,8 @@ export default async function HomePage() {
       .lte("booking_date", plusDays(today, 120))
       .limit(10000),
     supabase.from("clients").select("id, email, invited_back_at"),
+    // Usual gaps set on client cards (0088 SQL; none before it's run).
+    supabase.from("clients").select("id, usual_gap_days").not("usual_gap_days", "is", null),
     // Clients running late (step 46 SQL).
     recentLateNotices(supabase),
     // What the waitlist did this month (read only; counted by the database,
@@ -333,6 +336,8 @@ export default async function HomePage() {
         now: nowLocal,
         today,
         workingCells: new Set(),
+        gapOf: clientGaps.error ? {} : Object.fromEntries((clientGaps.data || []).map((g) => [g.id, g.usual_gap_days])),
+        tradeDays: tplFill?.rebookWeeks ? tplFill.rebookWeeks * 7 : null,
       }).overdue.map((o) => ({
         clientId: o.clientId,
         bookingId: o.bookingId,

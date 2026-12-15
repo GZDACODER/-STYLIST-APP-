@@ -384,6 +384,57 @@ async function renderAll() {
   useDb({ tables: { stylists: [stylistRow], clients: [{ id: "c1", name: "Taura Jones", email: "taura@example.com" }] } });
   add("invite-back", "client", await capture(() => reports.inviteBack(null, form({ id: "c1", note: "We've got new evening hours on Thursdays." }))));
 
+  // Retention (0088 SQL): a message template sent from a client card, and
+  // the automatic review request (the app's wording, then the pro's own).
+  const messageActions = await import("@/app/(studio)/dashboard/clients/messageActions");
+  const mt = await import("@/lib/messageTemplates");
+  const CLIENT_ID = "44444444-4444-4444-8444-444444444444";
+  const cardValues = { first_name: "Taura", business: "Maya Cuts", last_service: "Silk press", last_visit: "Oct 20", due_date: "Tue, Dec 1", booking_link: `${SITE}/book/maya-cuts` };
+  const cardWords = (key) => {
+    const t = mt.templateByKey(key);
+    return { key, subject: mt.fillTemplate(t.subject, cardValues).text, body: mt.fillTemplate(t.body, cardValues, { keep: ["review_link"] }).text };
+  };
+  useDb({
+    tables: {
+      stylists: [stylistRow],
+      clients: [{ id: CLIENT_ID, name: "Taura Jones", email: "taura@example.com" }],
+      bookings: [{ cancel_token: TOKEN, booking_date: "2026-12-01", end_time: "11:30:00", outcome: "completed_paid" }],
+    },
+    rpc: { message_send_start: { ok: true, id: "m1" }, message_send_done: null },
+  });
+  add("client-message-due", "client", await capture(() => messageActions.sendClientMessage({ clientId: CLIENT_ID, ...cardWords("due") })));
+  add("client-message-review", "client", await capture(() => messageActions.sendClientMessage({ clientId: CLIENT_ID, ...cardWords("review") })));
+
+  const { runReviewRequests } = await import("@/lib/messageEmails");
+  const reviewRow = {
+    client_id: "c1",
+    stylist_id: PRO_ID,
+    booking_id: "b1",
+    client_email: "taura@example.com",
+    client_name: "Taura Jones",
+    business_name: "Maya Cuts",
+    slug: "maya-cuts",
+    pro_code: "MAYA42",
+    cancel_token: TOKEN,
+    service_name: "Silk press",
+    booking_date: "2026-12-10",
+    business_type: "stylist",
+    modules: null,
+    subject: "",
+    body: "",
+  };
+  useDb({ tables: { stylists: [stylistRow] }, rpc: { review_requests_claim: [reviewRow], review_request_sent: null, review_request_release: null } });
+  add("review-request", "client", await capture(() => runReviewRequests()));
+  useDb({
+    tables: { stylists: [stylistRow] },
+    rpc: {
+      review_requests_claim: [{ ...reviewRow, subject: "A quick favour, {first_name}?", body: "Hi {first_name},\n\nIf you loved your {last_service}, a short review would mean the world to me.\n\nMaya" }],
+      review_request_sent: null,
+      review_request_release: null,
+    },
+  });
+  add("review-request-own-words", "client", await capture(() => runReviewRequests()));
+
   const parent = await import("@/app/(studio)/dashboard/wrapup/parentNoteActions");
   useDb({
     tables: {
@@ -430,6 +481,43 @@ async function renderAll() {
   );
 
   // ----- To pros -----
+  // The optional Monday client list (0088 SQL): one due, one gone quiet, a
+  // new Regular with their rewards invite, and a member's birthday.
+  const { runRetentionWeekly } = await import("@/lib/retentionWeekly");
+  const cl = (n) => `55555555-0000-4000-8000-00000000000${n}`;
+  const visitAt = (id, client, date, extra = {}) => ({ id, client_id: client, stylist_id: PRO_ID, booking_date: date, start_time: "10:00:00", status: "confirmed", outcome: "completed_paid", service_name: "Silk press", ...extra });
+  useDb({
+    tables: {
+      stylists: [stylistRow],
+      clients: [
+        { id: cl(1), stylist_id: PRO_ID, name: "Ana Ruiz", email: "ana@example.com", status: "regular", birthday: null, usual_gap_days: null },
+        { id: cl(2), stylist_id: PRO_ID, name: "Bo Chen", email: "bo@example.com", status: "new", birthday: null, usual_gap_days: null },
+        { id: cl(3), stylist_id: PRO_ID, name: "Leah Kim", email: "leah@example.com", status: "regular", birthday: null, usual_gap_days: null },
+        { id: cl(4), stylist_id: PRO_ID, name: "Taura Jones", email: "taura@example.com", status: "regular", birthday: "12-22", usual_gap_days: null },
+      ],
+      bookings: [
+        visitAt("v1", cl(1), "2026-08-01"),
+        visitAt("v2", cl(1), "2026-09-12"),
+        visitAt("v3", cl(1), "2026-10-24"),
+        visitAt("v4", cl(2), "2026-05-01", { service_name: "Trim" }),
+        visitAt("v5", cl(2), "2026-06-01", { service_name: "Trim" }),
+        visitAt("v6", cl(3), "2026-12-01"),
+        visitAt("v7", cl(4), "2026-11-20"),
+        visitAt("v8", cl(4), "2026-12-20", { outcome: null }),
+      ],
+      rewards_invites: [{ client_id: cl(3), stylist_id: PRO_ID, queued_at: "2026-12-10T15:00:00Z", sent_at: "2026-12-10T15:01:00Z", dismissed_at: null }],
+      rewards_members: [{ client_id: cl(4), stylist_id: PRO_ID }],
+    },
+    rpc: {
+      retention_weekly_claim: [
+        { stylist_id: PRO_ID, week: "2026-12-14", business_name: "Maya Cuts", first_name: "Maya", timezone: "America/Chicago", slug: "maya-cuts", rewards_on: true, business_type: "stylist", modules: null, now_local: "2026-12-14T08:01" },
+      ],
+      retention_weekly_done: null,
+      retention_weekly_release: null,
+    },
+  });
+  add("pro-monday-client-list", "pro", await capture(() => runRetentionWeekly()));
+
   useDb({ tables: { stylists: [stylistRow] } });
   add("pro-client-cancelled", "pro", await capture(() => emailStylistCancellation(bookingRow())));
 

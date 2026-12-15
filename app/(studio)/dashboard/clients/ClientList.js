@@ -16,6 +16,8 @@ import { ExampleCard, ExampleTag } from "@/components/dash/Example";
 import Words from "@/components/Words";
 import PageGuide from "@/components/guide/PageGuide";
 import { birthdayWords, birthdaysThisMonth, rewardsNumber } from "@/lib/rewards";
+import { gapSourceWords, gapWords, isDue } from "@/lib/retention";
+import { DueList, SentLog } from "./Retention";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -148,6 +150,7 @@ export default function ClientList({
   examples = [],
   openId = null,
   rewardsOn = false,
+  messaging = null,
   initialFilter = "all",
 }) {
   const exampleMode = realClients.length === 0 && examples.length > 0;
@@ -160,14 +163,23 @@ export default function ClientList({
 
   // "Invited" isn't a status: invited clients are New (or Regular later).
   // "Rewards": members of the rewards program (0087 SQL).
+  // "Due for a visit": past their usual gap with nothing booked (0088 SQL
+  // for gaps set by hand; worked out from visits either way).
   const inFilter = (c, value) =>
     value === "all" ||
-    (value === "invited" ? Boolean(c.invited_at) : value === "rewards" ? Boolean(c.rewards) : c.status === value);
+    (value === "invited"
+      ? Boolean(c.invited_at)
+      : value === "rewards"
+        ? Boolean(c.rewards)
+        : value === "due"
+          ? c.status !== "blocked" && isDue(c.retention?.due)
+          : c.status === value);
 
   const filters = [{ value: "all", label: "All" }, ...CLIENT_STATUSES];
   if (clients.some((c) => c.invited_at)) filters.push({ value: "invited", label: "Invited" });
   const showRewards = rewardsOn || clients.some((c) => c.rewards);
   if (showRewards) filters.push({ value: "rewards", label: "Rewards" });
+  filters.push({ value: "due", label: "Due for a visit" });
 
   const counts = {};
   for (const f of filters) counts[f.value] = clients.filter((c) => inFilter(c, f.value)).length;
@@ -176,6 +188,8 @@ export default function ClientList({
   const shown = clients.filter((c) => inFilter(c, filter) && (!query || matches(c, query)));
   // Members in rewards ID order.
   if (filter === "rewards") shown.sort((a, b) => rewardsNumber(a.rewards?.id) - rewardsNumber(b.rewards?.id));
+  // Most overdue first.
+  if (filter === "due") shown.sort((a, b) => b.retention.due.over - a.retention.due.over || String(a.name).localeCompare(String(b.name)));
 
   const duplicateGroups = useMemo(() => findDuplicateGroups(clients), [clients]);
   const duplicateIds = useMemo(
@@ -201,6 +215,8 @@ export default function ClientList({
       />
 
       {showRewards && <PageGuide guideKey="clients_rewards" button={false} />}
+      <PageGuide guideKey="clients_retention" button={false} />
+      {filter === "due" && <PageGuide guideKey="clients_due" button={false} />}
       <div className="filter-chips">
         {filters.map((f) => (
           <button
@@ -280,7 +296,14 @@ export default function ClientList({
           }
         />
       )}
-      {clients.length > 0 && shown.length === 0 && (
+      {clients.length > 0 && shown.length === 0 && filter === "due" && !query && (
+        <EmptyState
+          icon="people"
+          title="Nobody's due right now"
+          text="Clients show here once they're past their usual gap with nothing booked."
+        />
+      )}
+      {clients.length > 0 && shown.length === 0 && (filter !== "due" || query) && (
         <EmptyState
           icon="search"
           title="No clients match"
@@ -300,7 +323,10 @@ export default function ClientList({
         />
       )}
 
-      {shown.length > 0 && (
+      {filter === "due" && shown.length > 0 && (
+        <DueList clients={shown} messaging={messaging} today={standing?.today} onOpen={(id) => setOpen({ id, mergeWith: null })} />
+      )}
+      {filter !== "due" && shown.length > 0 && (
         <div className="client-table-head" aria-hidden="true">
           <span>Name</span>
           <span>Phone</span>
@@ -310,6 +336,7 @@ export default function ClientList({
           <span />
         </div>
       )}
+      {filter !== "due" && (
       <ShowMore className="client-rows client-table" noun="more clients" key={`${filter}|${query}`}>
         {shown.map((client) => (
           <ClientRow
@@ -323,6 +350,7 @@ export default function ClientList({
           />
         ))}
       </ShowMore>
+      )}
 
       {openClient?.example && (
         <Sheet key={openClient.id} label={openClient.name} backLabel="All clients" onClose={() => setOpen(null)}>
@@ -335,12 +363,19 @@ export default function ClientList({
               ["Visits", String(openClient.visits)],
               ...(openClient.rewards ? [["Rewards", `Member, ID ${openClient.rewards.id}`]] : []),
               ...(openClient.birthday ? [["Birthday", birthdayWords(openClient.birthday)]] : []),
+              ...(openClient.retention?.due
+                ? [
+                    ["Due", openClient.retention.due.text],
+                    ["Usual gap", `Every ${gapWords(openClient.retention.gap.days)} (${gapSourceWords(openClient.retention.gap, openClient.retention.visits)})`],
+                  ]
+                : []),
               ["Next visit", nextVisits[openClient.id] ? nextVisitText(nextVisits[openClient.id], standing?.today) : "None booked"],
               ["Notes", openClient.notes],
             ]}
             addHref="/dashboard/clients#add-client"
             addLabel="+ Add your own client"
           >
+            {openClient.messages?.length > 0 && <SentLog log={openClient.messages} today={standing?.today} />}
             {openClient.intake && (
               <div className="example-intake">
                 <h3 className="list-title">Intake form</h3>
@@ -374,6 +409,7 @@ export default function ClientList({
             standing={standing}
             clients={clients}
             upcomingCounts={upcomingCounts}
+            messaging={messaging}
           />
         </Sheet>
       )}

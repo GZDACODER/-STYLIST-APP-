@@ -80,7 +80,7 @@ test("'You're in' shows the rewards ID and the birthday treat, never a year", ()
 test("members get the existing birthday email, with their ID (no second email)", () => {
   assert.match(visible(byName["birthday-rewards-member"].html), /Your rewards ID: R-1004/);
   assert.ok(!/rewards ID/.test(visible(byName.birthday.html)));
-  const birthdayEmails = samples.filter((s) => /birthday/i.test(s.subject));
+  const birthdayEmails = samples.filter((s) => s.who === "client" && /birthday/i.test(s.subject));
   assert.deepEqual(birthdayEmails.map((s) => s.name).sort(), ["birthday", "birthday-rewards-member"]);
 });
 

@@ -12,6 +12,8 @@ import { reportError } from "@/lib/errorAlerts";
 import { runOnboardingEmails } from "@/lib/onboardingEmails";
 import { runClientEmails } from "@/lib/clientEmails";
 import { runRewardsInvites } from "@/lib/rewardsEmails";
+import { runReviewRequests } from "@/lib/messageEmails";
+import { runRetentionWeekly } from "@/lib/retentionWeekly";
 import { runOwnerSummary } from "@/lib/ownerSummary";
 import { runFollowerAlerts } from "@/lib/followers";
 
@@ -56,6 +58,24 @@ export async function POST(request) {
     rewardsInvites = await runRewardsInvites();
   } catch (error) {
     await reportError("Every-minute job", error, { extra: "Rewards invites failed" });
+  }
+
+  // Review requests (0088 SQL): once per client, ever, the day after their
+  // 2nd or 3rd visit, for pros who turned them on.
+  let reviewRequests = { sent: 0 };
+  try {
+    reviewRequests = await runReviewRequests();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Review requests failed" });
+  }
+
+  // The optional Monday client list (0088 SQL), Monday mornings in each
+  // pro's own time zone, for pros who turned it on.
+  let mondayLists = { sent: 0 };
+  try {
+    mondayLists = await runRetentionWeekly();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Monday client lists failed" });
   }
 
   // The owner's Monday summary.
@@ -120,7 +140,7 @@ export async function POST(request) {
   // The same confirmations and reminders as texts, for clients who asked
   // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
   // This runs after every email job above (plan reminders, client emails,
-  // rewards invites, booking emails, wrap-ups, summaries, packages, opening alerts) and is
+  // rewards invites, review requests, Monday lists, booking emails, wrap-ups, summaries, packages, opening alerts) and is
   // capped at 25 texts or 20 seconds, so a slow Twilio can't hold those up.
   // Only the waitlist check below comes after it; it sends its emails first,
   // then its own texts (with the same cap).
@@ -144,6 +164,8 @@ export async function POST(request) {
       afterVisitEmails: clientEmails.afterVisit,
       birthdayEmails: clientEmails.birthdays,
       rewardsInvites: rewardsInvites.sent,
+      reviewRequests: reviewRequests.sent,
+      mondayLists: mondayLists.sent,
       standingHeld: bookingEmails.held,
       bookingEmails: bookingEmails.sent,
       bookingTexts: bookingTexts.sent,
