@@ -171,8 +171,11 @@ export async function saveRegulars(prevState, formData) {
     .eq("id", user.id);
   if (error) return { error: planErrorMessage(error) || error.message };
 
-  // Apply the new number straight away.
-  const { data: promoted } = await supabase.rpc("refresh_my_regulars");
+  // Apply the new number straight away. Quietly: clients made Regulars by a
+  // change of this number get no rewards invite (0087 SQL). Before that SQL
+  // is run there are no invites, so the plain version does the same.
+  let { data: promoted, error: refreshError } = await supabase.rpc("refresh_my_regulars_quietly");
+  if (refreshError) ({ data: promoted } = await supabase.rpc("refresh_my_regulars"));
 
   revalidatePath("/dashboard/settings", "layout");
   revalidatePath("/dashboard/clients");

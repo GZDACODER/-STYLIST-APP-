@@ -6,7 +6,7 @@ Owner request (Dec 14, 2026): build everything below in phases, so nothing is le
 
 1. Start every session by reading this file. Work on the **first phase that still has unticked boxes**, one phase at a time.
 2. Before building, check what already exists and build on it rather than making a second version. Regular status, perks (Settings → Regulars → `PerksForm`), client birthdays (`saveBirthday`, client home), the Money page, the Share kit, the deposit policy and the Invite back cards are all live already.
-3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0085_text_messages.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
+3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0087_rewards.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
 4. Test on the live site with test accounts only, add a row to `docs/BUILD_LOG.md`, then tick the boxes here in the same PR.
 5. **At the end of each phase, stop.** Tell the owner in plain words what shipped and what is next, and wait for a go-ahead before starting the next phase.
 6. The owner approves anything that costs money, touches live Stripe, emails real clients, or posts publicly. Never turn those on without asking.
@@ -19,16 +19,16 @@ Owner request (Dec 14, 2026): build everything below in phases, so nothing is le
 
 When a client becomes a Regular, invite them to join the pro's rewards program. They enter their name and birthday, and get their own rewards ID.
 
-- [ ] Settings → Regulars: a "Rewards program" switch (off by default), plus editable invite wording. Reuse the existing perk and birthday treat fields; don't duplicate them.
-- [ ] Trigger: when a client becomes a Regular (automatically after the pro's set number of visits, or added by hand), send a "You're a Regular! Want to join [Business]'s rewards?" email from hello@clientelesuite.com. Build it so a text can be sent the same way once Twilio is live. Send it once only.
-- [ ] Client home: a "Join rewards" banner until they join or dismiss it.
-- [ ] Join form: full name (pre-filled if known) and birthday, month and day only, never the year. Reuse the existing client birthday field.
-- [ ] Rewards ID: unique for each pro and numbered in order (R-1001, R-1002 …). Show it on the client home, in a "You're in" email, and on the pro's client card.
-- [ ] Pro side: a Rewards member badge on client cards, a Rewards filter in Clients, and a "Birthdays this month" list.
-- [ ] Birthday perk: members get the existing birthday treat email. Don't send a second email.
-- [ ] Clients can leave from their client home, which removes them from the program.
-- [ ] Security (RLS): pros see only their own members, and clients see only their own membership. Never show birthdays on public pages.
-- [ ] Example data: one example member with a rewards ID.
+- [x] Settings → Regulars: a "Rewards program" switch (off by default), plus editable invite wording. Reuse the existing perk and birthday treat fields; don't duplicate them.
+- [x] Trigger: when a client becomes a Regular (automatically after the pro's set number of visits, or added by hand), send a "You're a Regular! Want to join [Business]'s rewards?" email from hello@clientelesuite.com. Build it so a text can be sent the same way once Twilio is live. Send it once only.
+- [x] Client home: a "Join rewards" banner until they join or dismiss it.
+- [x] Join form: full name (pre-filled if known) and birthday, month and day only, never the year. Reuse the existing client birthday field.
+- [x] Rewards ID: unique for each pro and numbered in order (R-1001, R-1002 …). Show it on the client home, in a "You're in" email, and on the pro's client card.
+- [x] Pro side: a Rewards member badge on client cards, a Rewards filter in Clients, and a "Birthdays this month" list.
+- [x] Birthday perk: members get the existing birthday treat email. Don't send a second email.
+- [x] Clients can leave from their client home, which removes them from the program.
+- [x] Security (RLS): pros see only their own members, and clients see only their own membership. Never show birthdays on public pages.
+- [x] Example data: one example member with a rewards ID.
 - [ ] Live test: mark a test client Regular → invite arrives → join → ID shows for both the client and the pro → leave works.
 
 ## Phase 2: Retention tools in the app (from the Client Retention Kit)

@@ -2,6 +2,8 @@
 import { getMyPlan } from "@/lib/plan";
 import RegularsForm from "../RegularsForm";
 import PerksForm from "../PerksForm";
+import RewardsForm from "../RewardsForm";
+import PageGuide from "@/components/guide/PageGuide";
 import PausedNote from "@/components/PausedNote";
 import RegularStar from "@/components/RegularStar";
 import { me, optional } from "./common";
@@ -9,9 +11,12 @@ import { me, optional } from "./common";
 export async function RegularsSection() {
   const { supabase, user, row } = await me("auto_regular_after, regulars_only");
   if (!user) return null;
-  const [plan, perks] = await Promise.all([
+  const [plan, perks, rewards, members] = await Promise.all([
     getMyPlan(supabase, user.id),
     supabase.from("stylists").select("regular_perks, birthday_perk").eq("id", user.id).maybeSingle(),
+    // Rewards program (0087 SQL; hidden until it's run).
+    supabase.from("stylists").select("rewards_on, rewards_invite_text, business_name").eq("id", user.id).maybeSingle(),
+    supabase.from("rewards_members").select("client_id", { count: "exact", head: true }),
   ]);
   return (
     <>
@@ -33,6 +38,18 @@ export async function RegularsSection() {
       <section className="card" id="perks">
         <h2>Perks</h2>
         <PerksForm regularPerks={perks.data?.regular_perks || ""} birthdayPerk={perks.data?.birthday_perk || ""} />
+      </section>
+    )}
+    {!rewards.error && rewards.data && (
+      <section className="card" id="rewards">
+        <PageGuide guideKey="settings_rewards" button={false} />
+        <h2>Rewards program</h2>
+        <RewardsForm
+          on={Boolean(rewards.data.rewards_on)}
+          inviteText={rewards.data.rewards_invite_text || ""}
+          members={members.error ? 0 : members.count || 0}
+          businessName={rewards.data.business_name || ""}
+        />
       </section>
     )}
     </>
