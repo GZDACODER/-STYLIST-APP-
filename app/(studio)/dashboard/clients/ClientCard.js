@@ -33,8 +33,8 @@ function inviteText(i, email) {
   if (i.sent_at) return `invited ${joinedText(i.sent_at)}${i.dismissed_at ? ", said not now" : ", not joined yet"}.`;
   if (i.dismissed_at) return "said not now on their client home.";
   // Invites go within 30 days of becoming a Regular, or not at all.
-  if (Date.now() - new Date(i.queued_at).getTime() > 30 * 86400000) return "no invite went (no email on file in time).";
-  return email ? "invite on its way." : "add their email so the invite can go.";
+  if (Date.now() - new Date(i.queued_at).getTime() > 30 * 86400000) return "no invite was sent.";
+  return email ? "invite waiting to go." : "add their email so the invite can go.";
 }
 
 const TABS = [

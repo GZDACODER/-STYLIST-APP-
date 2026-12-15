@@ -10,8 +10,12 @@
 --    number of visits, or made a Regular by hand), they are put on a list
 --    for one invite. The every-minute job emails it from the app's normal
 --    address. Each client is invited once, ever. Clients who were already
---    Regulars when the switch went on are not invited, and a list of many
---    clients imported at once doesn't set off invites either.
+--    Regulars when the switch went on are not invited. Neither are clients
+--    from an imported list, clients made Regulars because the business
+--    changed its "Regular after" number, or a card that becomes a Regular
+--    by merging two cards.
+--  * merge_clients (step 23) is redefined, unchanged except that it now
+--    keeps the rewards membership and invite on the card it keeps.
 --  * The client's home shows a "Join rewards" banner until they join or
 --    say "Not now". Joining asks for their full name and birthday (month
 --    and day only: the same birthday the client home already keeps), and
@@ -111,6 +115,23 @@ create policy "Pros see their rewards invites" on public.rewards_invites for sel
 -- A client's status changes to Regular (automatically after enough visits,
 -- or by hand on their card): if the business has rewards on, they go on the
 -- invite list. Already invited once: nothing happens.
+--
+-- "Quiet" changes invite nobody. A step that makes many clients Regulars at
+-- once for a reason other than a new visit says so for the rest of its own
+-- step only (set_config('clientele.rewards_quiet', 'on', true)):
+--  * changing "Make a client a Regular after" in Settings
+--    (refresh_my_regulars_quietly below),
+--  * importing a client list (clients_import below),
+--  * merging two cards for the same person (merge_clients below).
+create or replace function public.rewards_quiet()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select coalesce(current_setting('clientele.rewards_quiet', true), '') = 'on'
+$$;
+
 create or replace function public.rewards_queue_invite()
 returns trigger
 language plpgsql
@@ -118,6 +139,9 @@ security definer
 set search_path = ''
 as $$
 begin
+  if public.rewards_quiet() then
+    return null;
+  end if;
   if new.status = 'regular' and old.status is distinct from 'regular' then
     insert into public.rewards_invites (client_id, stylist_id)
     select new.id, new.stylist_id
@@ -135,8 +159,9 @@ create trigger clients_rewards_invite
   for each row execute function public.rewards_queue_invite();
 
 -- A client added as a Regular straight away (Clients -> Add client). Only
--- when one client is added at a time: importing a whole list of Regulars
--- from another app is not a reason to email them all.
+-- when one client is added at a time, and never from an import (quiet):
+-- importing a list of Regulars from another app is not a reason to email
+-- them.
 create or replace function public.rewards_queue_invite_added()
 returns trigger
 language plpgsql
@@ -144,7 +169,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (select count(*) from added_rows) = 1 then
+  if not public.rewards_quiet() and (select count(*) from added_rows) = 1 then
     insert into public.rewards_invites (client_id, stylist_id)
     select a.id, a.stylist_id
     from added_rows a
@@ -165,9 +190,11 @@ create trigger clients_rewards_invite_added
 -- ============ SENDING THE INVITE (every-minute job, server only) ============
 -- Takes up to p_limit invites that are ready to send and marks them as
 -- taken in the same step, so two runs at once can't both send one. Ready:
--- not sent or taken yet, put on the list in the last 30 days, the business
--- still has rewards on, the client is still a Regular, has an email, hasn't
--- joined, hasn't said "Not now", and fewer than 3 tries have failed.
+-- not sent yet, put on the list in the last 30 days, the business still has
+-- rewards on, the client is still a Regular, can sign in to their client
+-- home (an email and a mobile number), hasn't joined, hasn't said "Not now",
+-- and fewer than 3 tries have failed. One taken more than 15 minutes ago and
+-- never marked sent (the job stopped part way) is taken again, as a try.
 create or replace function public.rewards_invites_claim(p_limit integer default 25)
 returns table (client_id uuid, stylist_id uuid, client_email text, client_name text, client_phone text,
   business_name text, slug text, pro_code text, invite_text text, regular_perks text, birthday_perk text)
@@ -185,13 +212,14 @@ begin
     join public.clients c on c.id = i.client_id
     join public.stylists s on s.id = i.stylist_id
     where i.sent_at is null
-      and i.claimed_at is null
+      and (i.claimed_at is null or i.claimed_at < now() - interval '15 minutes')
       and i.dismissed_at is null
       and i.tries < 3
       and i.queued_at > now() - interval '30 days'
       and s.rewards_on
       and c.status = 'regular'
       and coalesce(c.email, '') like '%@%'
+      and public.phone_key(c.phone) is not null
       and not exists (select 1 from public.rewards_members m where m.client_id = i.client_id)
     order by i.queued_at
     limit greatest(least(coalesce(p_limit, 25), 100), 1)
@@ -199,7 +227,8 @@ begin
   ),
   claimed as (
     update public.rewards_invites i
-    set claimed_at = now()
+    set claimed_at = now(),
+        tries = i.tries + case when i.claimed_at is null then 0 else 1 end
     from picked
     where i.client_id = picked.id
     returning i.client_id as cid
@@ -384,9 +413,201 @@ begin
 end;
 $$;
 
+-- ============ QUIET PATHS (no invites) ============
+-- Settings -> Regulars: the business changed "Make a client a Regular after".
+-- Clients who reach Regular because of the new number were already coming
+-- for a while, so they are made Regulars without an invite. (Clients who
+-- become Regulars as their visits are counted, from the Clients page or a
+-- booking, still get one.)
+create or replace function public.refresh_my_regulars_quietly()
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform set_config('clientele.rewards_quiet', 'on', true);
+  return public.apply_auto_regulars(auth.uid());
+end;
+$$;
+
+-- Clients -> Import: adds the business's own clients from a list (rows of
+-- name, phone, email, notes and status 'new' or 'regular'), with no rewards
+-- invites, however many there are. Runs as the business, so the clients
+-- table's own rules apply. Returns how many were added.
+create or replace function public.clients_import(p_rows jsonb)
+returns integer
+language plpgsql
+volatile
+security invoker
+set search_path = ''
+as $$
+declare
+  v_count integer;
+begin
+  if auth.uid() is null then
+    raise exception 'not_logged_in';
+  end if;
+  if jsonb_typeof(coalesce(p_rows, '[]'::jsonb)) <> 'array' or jsonb_array_length(coalesce(p_rows, '[]'::jsonb)) > 3000 then
+    raise exception 'invalid_rows';
+  end if;
+  perform set_config('clientele.rewards_quiet', 'on', true);
+  insert into public.clients (stylist_id, name, phone, email, notes, status)
+  select auth.uid(), r.name, nullif(r.phone, ''), nullif(r.email, ''), nullif(r.notes, ''),
+    case when r.status = 'regular' then 'regular' else 'new' end
+  from jsonb_to_recordset(coalesce(p_rows, '[]'::jsonb)) as r(name text, phone text, email text, notes text, status text);
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+
+-- Merging two cards (step 23, 0028_merge_clients.sql), the same as before
+-- plus rewards: the kept card gets the rewards membership (if both cards
+-- have one, the older one stays and the other's number is retired) and the
+-- rewards invite, and becoming a Regular through a merge invites nobody.
+create or replace function public.merge_clients(
+  p_keep uuid,
+  p_remove uuid,
+  p_name text,
+  p_phone text,
+  p_email text
+)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_keep public.clients;
+  v_remove public.clients;
+  v_name text := btrim(coalesce(p_name, ''));
+  v_phone text := nullif(btrim(coalesce(p_phone, '')), '');
+  v_email text := nullif(lower(btrim(coalesce(p_email, ''))), '');
+  v_keep_notes text;
+  v_remove_notes text;
+  v_notes text;
+  v_status text;
+  v_keep_member public.rewards_members;
+  v_remove_member public.rewards_members;
+begin
+  if v_uid is null then
+    raise exception 'not_logged_in';
+  end if;
+  if p_keep is null or p_remove is null or p_keep = p_remove then
+    raise exception 'same_client';
+  end if;
+
+  -- Lock both cards (always in the same order), so two taps can't race.
+  perform 1 from public.clients
+  where id in (p_keep, p_remove) and stylist_id = v_uid
+  order by id
+  for update;
+
+  select * into v_keep from public.clients where id = p_keep and stylist_id = v_uid;
+  if not found then
+    raise exception 'client_not_found';
+  end if;
+  select * into v_remove from public.clients where id = p_remove and stylist_id = v_uid;
+  if not found then
+    raise exception 'client_not_found';
+  end if;
+
+  if char_length(v_name) not between 1 and 100 then
+    raise exception 'invalid_name';
+  end if;
+  if v_phone is not null and char_length(v_phone) > 30 then
+    raise exception 'invalid_phone';
+  end if;
+  if v_email is not null and (char_length(v_email) > 254 or v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$') then
+    raise exception 'invalid_email';
+  end if;
+
+  -- Two standing appointments on the same day and time can't both live on
+  -- one card. The business ends one first.
+  if exists (
+    select 1
+    from public.standing_series a
+    join public.standing_series b
+      on b.weekday = a.weekday and b.start_time = a.start_time
+    where a.client_id = p_keep and a.status = 'active'
+      and b.client_id = p_remove and b.status = 'active'
+  ) then
+    raise exception 'standing_clash';
+  end if;
+
+  -- Both cards' notes, without repeating them if they're the same.
+  v_keep_notes := nullif(btrim(coalesce(v_keep.notes, '')), '');
+  v_remove_notes := nullif(btrim(coalesce(v_remove.notes, '')), '');
+  if v_remove_notes is not null and v_remove_notes is not distinct from v_keep_notes then
+    v_remove_notes := null;
+  end if;
+  v_notes := nullif(concat_ws(E'\n\n', v_keep_notes, v_remove_notes), '');
+  if char_length(v_notes) > 1000 then
+    raise exception 'notes_too_long';
+  end if;
+
+  v_status := case
+    when 'blocked' in (v_keep.status, v_remove.status) then 'blocked'
+    when 'regular' in (v_keep.status, v_remove.status) then 'regular'
+    else 'new'
+  end;
+
+  -- A merge never sends a rewards invite.
+  perform set_config('clientele.rewards_quiet', 'on', true);
+
+  -- Rewards: the membership (the older one if both cards have one) and the
+  -- invite move to the card being kept, before the other card is deleted.
+  select * into v_keep_member from public.rewards_members where client_id = p_keep;
+  select * into v_remove_member from public.rewards_members where client_id = p_remove;
+  if v_remove_member.client_id is not null then
+    if v_keep_member.client_id is null or v_remove_member.joined_at < v_keep_member.joined_at then
+      delete from public.rewards_members where client_id = p_keep;
+      update public.rewards_members set client_id = p_keep where client_id = p_remove;
+    end if;
+  end if;
+  if not exists (select 1 from public.rewards_invites where client_id = p_keep) then
+    update public.rewards_invites set client_id = p_keep where client_id = p_remove;
+  end if;
+
+  -- Move everything onto the card being kept.
+  update public.bookings set client_id = p_keep
+  where client_id = p_remove and stylist_id = v_uid;
+
+  update public.standing_series set client_id = p_keep
+  where client_id = p_remove and stylist_id = v_uid;
+
+  delete from public.clients where id = p_remove and stylist_id = v_uid;
+
+  update public.clients
+  set name = v_name,
+      phone = v_phone,
+      email = v_email,
+      notes = v_notes,
+      status = v_status,
+      -- Taken off Regular by hand on either card: don't make them a Regular
+      -- again automatically.
+      auto_regular = v_keep.auto_regular and v_remove.auto_regular,
+      invited_at = least(v_keep.invited_at, v_remove.invited_at),
+      invite_id = coalesce(v_keep.invite_id, v_remove.invite_id),
+      created_at = least(v_keep.created_at, v_remove.created_at)
+  where id = p_keep and stylist_id = v_uid;
+end;
+$$;
+
 -- ============ WHO CAN CALL WHAT ============
 revoke execute on function public.rewards_queue_invite() from public, anon, authenticated;
 revoke execute on function public.rewards_queue_invite_added() from public, anon, authenticated;
+revoke execute on function public.rewards_quiet() from public, anon, authenticated;
+
+revoke execute on function public.refresh_my_regulars_quietly() from public, anon;
+revoke execute on function public.clients_import(jsonb) from public, anon;
+revoke execute on function public.merge_clients(uuid, uuid, text, text, text) from public, anon;
+grant execute on function public.refresh_my_regulars_quietly() to authenticated;
+grant execute on function public.clients_import(jsonb) to authenticated;
+grant execute on function public.merge_clients(uuid, uuid, text, text, text) to authenticated;
 
 revoke execute on function public.rewards_invites_claim(integer) from public, anon, authenticated;
 revoke execute on function public.rewards_invite_sent(uuid, text) from public, anon, authenticated;

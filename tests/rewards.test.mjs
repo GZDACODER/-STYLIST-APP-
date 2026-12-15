@@ -186,3 +186,101 @@ test("rewards and birthdays stay off public booking pages", () => {
     assert.ok(!/rewards|\.birthday\b|birthday_perk|"birthday"/.test(text), `${f} reads rewards or birthdays`);
   }
 });
+
+// ---------- Review fixes: no bulk waves of invites ----------
+
+const fnBody = (name) => {
+  const start = sql.indexOf(`function public.${name}(`);
+  assert.ok(start > 0, `${name} is defined`);
+  return sql.slice(start, sql.indexOf("$$;", sql.indexOf("$$", start) + 2));
+};
+
+test("SQL: quiet steps invite nobody; the triggers check the quiet flag", () => {
+  assert.match(fnBody("rewards_quiet"), /current_setting\('clientele\.rewards_quiet', true\)/);
+  assert.match(fnBody("rewards_queue_invite"), /if public\.rewards_quiet\(\) then\s+return null;/);
+  assert.match(fnBody("rewards_queue_invite_added"), /not public\.rewards_quiet\(\) and \(select count\(\*\) from added_rows\) = 1/);
+  // The flag only lasts for the step that sets it (is_local = true).
+  for (const f of ["refresh_my_regulars_quietly", "clients_import", "merge_clients"]) {
+    assert.match(fnBody(f), /set_config\('clientele\.rewards_quiet', 'on', true\)/, f);
+  }
+  assert.doesNotMatch(sql, /set_config\('clientele\.rewards_quiet', 'on', false\)/);
+  // Changing the "Regular after" number recomputes quietly; the ordinary
+  // refresh (visits counted as they happen) is left as it was.
+  assert.match(fnBody("refresh_my_regulars_quietly"), /public\.apply_auto_regulars\(auth\.uid\(\)\)/);
+  assert.doesNotMatch(sql, /function public\.refresh_my_regulars\(\)/);
+});
+
+test("SQL: imports run as the business, any size, quietly", () => {
+  const body = fnBody("clients_import");
+  assert.match(sql, /function public\.clients_import\(p_rows jsonb\)[\s\S]{0,120}security invoker/);
+  assert.match(body, /insert into public\.clients \(stylist_id, name, phone, email, notes, status\)\s+select auth\.uid\(\)/);
+  assert.ok(body.indexOf("set_config") < body.indexOf("insert into public.clients"), "quiet before the insert");
+  assert.match(sql, /grant execute on function public\.clients_import\(jsonb\) to authenticated/);
+});
+
+test("SQL: merging keeps the membership and invite on the kept card, quietly", () => {
+  const body = fnBody("merge_clients");
+  const quiet = body.indexOf("set_config('clientele.rewards_quiet'");
+  assert.ok(quiet > 0 && quiet < body.indexOf("status = v_status"), "quiet before the status changes");
+  assert.match(body, /v_remove_member\.joined_at < v_keep_member\.joined_at/);
+  assert.match(body, /update public\.rewards_members set client_id = p_keep where client_id = p_remove/);
+  assert.match(body, /update public\.rewards_invites set client_id = p_keep where client_id = p_remove/);
+  // Moved before the removed card (and with it, its rows) is deleted.
+  assert.ok(body.indexOf("update public.rewards_members") < body.indexOf("delete from public.clients where id = p_remove"));
+  // Everything the step 23 version did is still there.
+  const old = readFileSync(new URL("../supabase/migrations/0028_merge_clients.sql", import.meta.url), "utf8");
+  for (const line of ["raise exception 'standing_clash'", "update public.bookings set client_id = p_keep", "update public.standing_series set client_id = p_keep", "invite_id = coalesce(v_keep.invite_id, v_remove.invite_id)", "auto_regular = v_keep.auto_regular and v_remove.auto_regular"]) {
+    assert.ok(old.includes(line) && body.includes(line), line);
+  }
+});
+
+test("SQL: the claim retakes stuck invites and skips clients who can't sign in", () => {
+  const body = fnBody("rewards_invites_claim");
+  assert.match(body, /i\.claimed_at is null or i\.claimed_at < now\(\) - interval '15 minutes'/);
+  assert.match(body, /public\.phone_key\(c\.phone\) is not null/);
+});
+
+test("importing clients goes through the quiet import, even one Regular", async () => {
+  const { importClients } = await import("@/app/(studio)/dashboard/clients/importActions");
+  const calls = [];
+  globalThis.__emailDb = {
+    user: { id: "p1", email: "pro@example.com" },
+    tables: { clients: [] },
+    rpc: { clients_import: (a) => (calls.push(a.p_rows), a.p_rows.length) },
+  };
+  const out = await importClients([{ name: "Taura Jones", phone: "(555) 010-0101", email: "taura@example.com" }], "regular");
+  assert.equal(out.added, 1);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0], [{ name: "Taura Jones", phone: "(555) 010-0101", email: "taura@example.com", notes: null, status: "regular" }]);
+});
+
+test("changing 'Regular after' in Settings recomputes quietly", async () => {
+  const { saveRegulars } = await import("@/app/(studio)/dashboard/settings/actions");
+  const called = [];
+  globalThis.__emailDb = {
+    user: { id: "p1", email: "pro@example.com" },
+    tables: { stylists: [{ id: "p1" }] },
+    rpc: {
+      refresh_my_regulars_quietly: () => (called.push("quiet"), 4),
+      refresh_my_regulars: () => (called.push("loud"), 4),
+    },
+  };
+  const f = new FormData();
+  f.set("auto_regular_after", "3");
+  const saved = console.error;
+  console.error = () => {};
+  let out;
+  try {
+    out = await saveRegulars(null, f);
+  } finally {
+    console.error = saved;
+  }
+  assert.deepEqual(called, ["quiet"]);
+  assert.match(out.success, /4 clients are now Regulars/);
+});
+
+test("leaving rewards says plainly it's final here", () => {
+  const home = readFileSync(new URL("../app/client/[code]/ClientHome.js", import.meta.url), "utf8");
+  assert.ok(!/If you join later/.test(home));
+  assert.match(home, /can&apos;t be undone here/);
+});

@@ -39,7 +39,11 @@ export async function saveRewards(prev, formData) {
   const on = formData.get("rewards_on") === "on";
   const text = cleanInviteText(formData.get("rewards_invite_text"));
   const { error } = await supabase.from("stylists").update({ rewards_on: on, rewards_invite_text: text }).eq("id", user.id);
-  if (error) return { error: "Couldn't save. Run supabase/migrations/0087_rewards.sql if you haven't." };
+  if (error) {
+    // A missing column means the 0087 SQL hasn't been run yet.
+    const missing = error.code === "42703" || error.code === "PGRST204" || /rewards_(on|invite_text)/.test(error.message || "");
+    return { error: missing ? "Couldn't save. Run supabase/migrations/0087_rewards.sql if you haven't." : "Couldn't save. Please try again." };
+  }
   revalidatePath("/dashboard/settings/regulars");
   revalidatePath("/dashboard/clients");
   return {
