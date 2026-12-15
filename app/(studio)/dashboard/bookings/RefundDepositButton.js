@@ -50,7 +50,7 @@ export default function RefundDepositButton({ id, clientName, depositCents, stil
       </p>
       <p className="muted small-text">
         The whole {amount} goes back to their card (5 to 10 business days), and comes out of your
-        Stripe balance. Clientele&apos;s {fee} fee isn&apos;t returned.
+        Stripe balance. Stripe&apos;s {fee} card fee isn&apos;t returned.
         {stillBooked ? " The appointment stays booked." : ""} If they gave an email, they&apos;re emailed to let them know.
       </p>
       <div className="confirm-actions">

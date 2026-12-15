@@ -32,8 +32,8 @@ Dashboard, **live mode** (toggle "Test mode" off) → **Connect**.
   Stripe asks you to accept this when Connect goes live.
 - Connect → Settings → **Branding**: name "Clientele", icon, gold `#a8874d`.
   Pros see this on Stripe's setup pages.
-- Clientele's fee on each deposit is 3% + 30¢ (`lib/plans.js`), which covers
-  Stripe's card fee. Nothing to set in Stripe for this; the app adds it.
+- The fee on each deposit is Stripe's own card rate, 2.9% + 30¢ (`lib/plans.js`);
+  Clientele adds nothing. Nothing to set in Stripe for this; the app adds it.
 
 ## 3. Customer portal (pros manage their plan and card)
 Live mode → Settings → Billing → **Customer portal** → turn it on and save.

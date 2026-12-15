@@ -1082,6 +1082,22 @@ button.st-book-btn:focus-visible {
   font: 500 15px/1.35 var(--sans);
   white-space: nowrap;
 }
+.st-fees td small {
+  display: block;
+  margin-top: 2px;
+  font: 400 13px/1.35 var(--sans);
+  color: var(--muted);
+}
+/* Founders price, under the main figure: a brass rule and a short line. */
+.st-founders {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--brass);
+}
+.st-founders strong {
+  font-weight: 600;
+  color: var(--ink);
+}
 
 .st-countup {
   position: relative;

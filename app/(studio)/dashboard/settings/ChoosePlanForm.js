@@ -4,19 +4,21 @@
 // pay on Stripe. Team members can also be added later.
 import { useActionState, useState } from "react";
 import { startCheckout } from "./billingActions";
-import { PLANS } from "@/lib/plans";
+import { FOUNDERS, PLANS } from "@/lib/plans";
 import { formatPrice } from "@/lib/money";
 import SubmitButton from "@/components/SubmitButton";
 import FormMessage from "@/components/FormMessage";
 
-export default function ChoosePlanForm({ inTrial, assistantAvailable = false, extraChairs = 0 }) {
+// founderSpots: founders-price spots left (0 = not offered). Monthly only.
+export default function ChoosePlanForm({ inTrial, assistantAvailable = false, extraChairs = 0, founderSpots = 0 }) {
   const [state, formAction] = useActionState(startCheckout, null);
   const [interval, setInterval] = useState("month");
   const team = 0;
   const [assistant, setAssistant] = useState(false);
 
   const yearly = interval === "year";
-  const plan = yearly ? PLANS.allin.yearlyCents : PLANS.allin.monthlyCents;
+  const founder = founderSpots > 0 && !yearly;
+  const plan = yearly ? PLANS.allin.yearlyCents : founder ? FOUNDERS.monthlyCents : PLANS.allin.monthlyCents;
   const seat = yearly ? PLANS.team.yearlyCents : PLANS.team.monthlyCents;
   const per = yearly ? "/yr" : "/mo";
   const addOn = yearly ? PLANS.assistant.yearlyCents : PLANS.assistant.monthlyCents;
@@ -53,6 +55,14 @@ export default function ChoosePlanForm({ inTrial, assistantAvailable = false, ex
             {per}
           </strong>
           <p className="muted small-text">{PLANS.allin.description}</p>
+          {founderSpots > 0 && (
+            <p className="small-text">
+              <strong>Founders price:</strong>{" "}
+              {founder
+                ? `${formatPrice(FOUNDERS.monthlyCents)}/mo instead of ${formatPrice(PLANS.allin.monthlyCents)}/mo, locked for ${FOUNDERS.months} months. You're one of the first ${FOUNDERS.spots} pros.`
+                : `choose Monthly to get ${formatPrice(FOUNDERS.monthlyCents)}/mo, locked for ${FOUNDERS.months} months.`}
+            </p>
+          )}
         </div>
       </div>
 

@@ -23,7 +23,7 @@ test("pay over time has its own fee: 6% + 30 cents", () => {
   assert.equal(payLaterFeeCents(30000), 1830);
 });
 
-test("every regular Stripe page leaves pay over time out, so 3% + 30 cents always covers it", () => {
+test("every regular Stripe page leaves pay over time out, so 2.9% + 30 cents always matches the card cost", () => {
   assert.equal((read("lib/stripe.js").match(/excluded_payment_method_types: PAY_LATER_TYPES/g) || []).length, 2);
   assert.match(read("lib/giftCards.js"), /excluded_payment_method_types: PAY_LATER_TYPES/);
   assert.match(read("lib/paymentLinksServer.js"), /payLater \? \{ payment_method_types: later \} : \{ excluded_payment_method_types: PAY_LATER_TYPES \}/);

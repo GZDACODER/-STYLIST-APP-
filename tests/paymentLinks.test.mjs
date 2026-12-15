@@ -21,9 +21,9 @@ test("what it's for is one line, at most 120 characters", () => {
   assert.equal(checkLink({ amount: "5", description: "x".repeat(200) }).description.length, 120);
 });
 
-test("the fee is the same as deposits: 3% + 30 cents", () => {
-  assert.equal(linkFeeCents(6000), 210);
-  assert.equal(linkFeeCents(1000), 60);
+test("the fee is the same as deposits: Stripe's card rate, 2.9% + 30 cents", () => {
+  assert.equal(linkFeeCents(6000), 204);
+  assert.equal(linkFeeCents(1000), 59);
 });
 
 test("a link for a visit's balance records as a balance payment; anything else as other income", () => {

@@ -6167,3 +6167,44 @@ body:has(dialog.client-sheet[open]) {
   border-radius: 2px;
   background: var(--surface-2);
 }
+
+/* Settings → Help: the support helper chat (helper/HelpChat.js). */
+.hc-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 12px 0;
+}
+.hc-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hc-msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.3));
+}
+.hc-msg.me {
+  align-self: flex-end;
+  background: var(--surface-2, rgba(128, 128, 128, 0.12));
+}
+.hc-msg.helper {
+  align-self: flex-start;
+}
+.hc-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.hc-form input {
+  flex: 1;
+  min-width: 0;
+}

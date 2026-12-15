@@ -62,6 +62,7 @@ export async function approveRequest(prev, formData) {
     sendClientText({
       phone: rq.client_phone,
       consentAt: rq.text_consent_at,
+      stylistId: user.id,
       kind: "request approved",
       body: requestApprovedText({ business: s.business_name, service: rq.service_name, link }),
     })

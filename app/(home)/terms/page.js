@@ -4,7 +4,7 @@ import Link from "next/link";
 import LegalShell from "../LegalShell";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL, GOVERNING_STATE, LEGAL_ENTITY } from "@/lib/legal";
-import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { DEPOSIT_FEE_LABEL, FOUNDERS, PLANS, TEXTS_INCLUDED, TEXT_PACK_CENTS, TEXT_PACK_SIZE, TRIAL_DAYS } from "@/lib/plans";
 import { formatPrice } from "@/lib/money";
 
 export const metadata = {
@@ -75,6 +75,19 @@ export default function TermsPage() {
           check each change before you confirm it.
         </li>
         <li>
+          <strong>Founders price.</strong> The first {FOUNDERS.spots} businesses to start a
+          monthly {allin.name} plan pay {price(FOUNDERS.monthlyCents)}/month instead of{" "}
+          {price(allin.monthlyCents)}/month for their first {FOUNDERS.months} months. After that,
+          or if the plan is cancelled and started again, the regular price applies. It covers{" "}
+          {allin.name} only, not add-ons, extra chairs or team members.
+        </li>
+        <li>
+          <strong>Text messages to your clients.</strong> {allin.name} includes{" "}
+          {TEXTS_INCLUDED.toLocaleString("en-US")} texts each calendar month. Beyond that, texts
+          cost {price(TEXT_PACK_CENTS)} for each {TEXT_PACK_SIZE} (or part of {TEXT_PACK_SIZE}),
+          billed to your payment method after the month ends. Unused texts don&apos;t carry over.
+        </li>
+        <li>
           Payments are handled by Stripe. Your plan renews automatically at the end of each
           monthly or yearly period until you cancel.
         </li>
@@ -102,9 +115,9 @@ export default function TermsPage() {
           Stripe&apos;s own terms, which you agree to with Stripe.
         </li>
         <li>
-          {BRAND_NAME} keeps a fee of {DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢ of each
-          deposit, which helps cover card processing. It&apos;s taken automatically when the
-          deposit is paid.
+          Card processing on each deposit costs Stripe&apos;s standard rate, {DEPOSIT_FEE_LABEL}.
+          It&apos;s taken automatically when the deposit is paid, and {BRAND_NAME} adds nothing
+          on top. It isn&apos;t returned if you refund a deposit.
         </li>
         <li>
           You set and handle your own deposit, cancellation, no-show and refund policies, and

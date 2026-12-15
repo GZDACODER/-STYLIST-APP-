@@ -112,7 +112,7 @@ and hosted on **Vercel**.
 - **Reports**: revenue, visits, no-show rate and deposits for this month, last
   month, the last 3 months or this year, compared with the period before;
   revenue by week or month split Regulars / New; bookings (cancelled, moved,
-  not marked), deposits after Clientele's fee, and balances owed. In the side
+  not marked), deposits after Stripe's card fee, and balances owed. In the side
   menu, and linked from Today. No SQL needed (see `lib/reports.js`).
 - **Portfolio photos**: up to 12 photos of your work (Settings, Your business),
   with captions and your own order, shown as a strip on the booking page;
@@ -184,7 +184,7 @@ and hosted on **Vercel**.
   confirmed; if they don't pay, the time isn't held. See **[DEPOSITS_SETUP.md](./DEPOSITS_SETUP.md)**.
 - **Refund a deposit** (Calendar): "Refund deposit" on a cancelled booking, or in
   any booking's details while its deposit is paid. The whole deposit goes back
-  to the client's card from the stylist's Stripe balance (Clientele's fee isn't
+  to the client's card from the stylist's Stripe balance (Stripe's card fee isn't
   returned), the booking is marked refunded, and the client is emailed. If
   Stripe refuses (for example, not enough in the stylist's balance), nothing
   changes and the reason is shown. No SQL needed (see `refundDeposit` in

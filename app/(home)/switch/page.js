@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import { CONTACT_EMAIL } from "@/lib/legal";
-import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { DEPOSIT_FEE_LABEL, FOUNDERS, PLANS, SUPPORT, TEXTS_INCLUDED, TEXT_PACK_CENTS, TEXT_PACK_SIZE, TRIAL_DAYS } from "@/lib/plans";
 import { formatPrice } from "@/lib/money";
 import CopyMessage from "./CopyMessage";
 import { createClient } from "@/lib/supabase/server";
@@ -65,7 +65,7 @@ const HELP = [
   },
   {
     title: "Set-up questions",
-    text: "Services, hours, deposits or openings: reply to any Clientele email or write to us, and a real person answers.",
+    text: `Services, hours, deposits or openings: ask the AI helper in your dashboard for an answer straight away, or write to us and ${SUPPORT.human} answers, ${SUPPORT.hours}.`,
   },
 ];
 
@@ -100,7 +100,7 @@ const STEPS = [
   {
     time: "10 min",
     title: "Turn on deposits (optional)",
-    text: `Connect your own Stripe account and set a deposit for each service. It's paid straight to you, less ${DEPOSIT_FEE_PERCENT}% + ${DEPOSIT_FEE_FIXED_CENTS}¢ to cover card processing.`,
+    text: `Connect your own Stripe account and set a deposit for each service. It's paid straight to you, less only Stripe's own card rate (${DEPOSIT_FEE_LABEL}). Clientele adds nothing.`,
   },
   {
     time: "10 min",
@@ -136,7 +136,7 @@ const FAQ = [
   },
   {
     q: "What does it cost?",
-    a: `${price(PLANS.allin.monthlyCents)}/mo, or ${price(PLANS.allin.yearlyCents)}/year (2 months free), with every feature. Team members are ${price(PLANS.team.monthlyCents)}/mo each (${price(PLANS.team.yearlyCents)}/year). The optional Assistant is ${price(PLANS.assistant.monthlyCents)}/mo (${price(PLANS.assistant.yearlyCents)}/year). The first ${TRIAL_DAYS} days are free with everything on, no card needed. Deposits carry ${DEPOSIT_FEE_PERCENT}% + ${DEPOSIT_FEE_FIXED_CENTS}¢ each to cover card processing. Cancel any time.`,
+    a: `${price(PLANS.allin.monthlyCents)}/mo, or ${price(PLANS.allin.yearlyCents)}/year (2 months free), with every feature. Founders price: the first ${FOUNDERS.spots} pros on the monthly plan pay ${price(FOUNDERS.monthlyCents)}/mo, locked for ${FOUNDERS.months} months. Team members are ${price(PLANS.team.monthlyCents)}/mo each (${price(PLANS.team.yearlyCents)}/year). The optional Assistant is ${price(PLANS.assistant.monthlyCents)}/mo (${price(PLANS.assistant.yearlyCents)}/year). The first ${TRIAL_DAYS} days are free with everything on, no card needed. ${TEXTS_INCLUDED.toLocaleString("en-US")} text reminders a month are included, then ${price(TEXT_PACK_CENTS)} per ${TEXT_PACK_SIZE}. On deposits you pay only Stripe's own card rate (${DEPOSIT_FEE_LABEL}); Clientele adds nothing. Cancel any time.`,
   },
   {
     q: "If I leave Clientele, can I take my clients with me?",

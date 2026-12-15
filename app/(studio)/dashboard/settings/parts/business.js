@@ -4,6 +4,9 @@ import SubmitButton from "@/components/SubmitButton";
 import { setShowExamples } from "../actions";
 import { me, optional } from "./common";
 import ShowTipsAgain from "@/components/guide/ShowTipsAgain";
+import HelpChat from "../../helper/HelpChat";
+import { CONTACT_EMAIL } from "@/lib/legal";
+import { SUPPORT } from "@/lib/plans";
 
 export async function BusinessSection() {
   const { supabase, user, row } = await me("business_name, timezone");
@@ -25,6 +28,7 @@ export async function HelpSection() {
   const examplesOn = Boolean(showExamples.data?.show_examples);
   return (
     <>
+      <HelpChat ready={Boolean(process.env.ANTHROPIC_API_KEY)} email={CONTACT_EMAIL} human={SUPPORT.human} hours={SUPPORT.hours} />
       {examplesReady && (
         <section className="card" id="examples">
           <div className="example-toggle-head">

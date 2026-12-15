@@ -21,7 +21,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { BRAND_NAME } from "@/lib/brand";
-import { DEPOSIT_FEE_FIXED_CENTS, DEPOSIT_FEE_PERCENT, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { DEPOSIT_FEE_LABEL, FOUNDERS, PLANS, SUPPORT, TEXTS_INCLUDED, TEXT_PACK_CENTS, TEXT_PACK_SIZE, TRIAL_DAYS } from "@/lib/plans";
+import { founderSpotsLeft } from "@/lib/billing";
 import { formatPrice } from "@/lib/money";
 import { payLaterAvailable } from "@/lib/payLaterServer";
 import { PAY_LATER_FEE_FIXED_CENTS, PAY_LATER_FEE_PERCENT, payLaterNames } from "@/lib/payLater";
@@ -146,7 +147,15 @@ const FAQ = [
   },
   {
     q: "What does taking deposits cost?",
-    a: `${DEPOSIT_FEE_PERCENT}% + ${DEPOSIT_FEE_FIXED_CENTS}¢ per deposit, which covers card processing. It goes straight to your own Stripe account. Your clients never pay booking fees.`,
+    a: `Only Stripe's own card rate, ${DEPOSIT_FEE_LABEL} per deposit. Clientele adds nothing on top. The deposit goes straight to your own Stripe account, and your clients never pay booking fees.`,
+  },
+  {
+    q: "Are text reminders included?",
+    a: `Yes. ${TEXTS_INCLUDED.toLocaleString("en-US")} texts a month are included with your plan. If you ever send more, it's ${price(TEXT_PACK_CENTS)} for each extra ${TEXT_PACK_SIZE}. Emails are always free.`,
+  },
+  {
+    q: "How do I get help?",
+    a: `Ask the AI helper in your dashboard for an answer straight away, any time. Or email us and ${SUPPORT.human} answers, ${SUPPORT.hours}, every day.`,
   },
   {
     q: "I'm on Booksy, GlossGenius or Square. How hard is it to move?",
@@ -189,6 +198,8 @@ export default async function HomePage() {
   const account = user ? { href: "/dashboard", label: "Your dashboard" } : { href: "/login", label: "Log in" };
   const { allin, chair } = PLANS;
   const later = await payLaterAvailable().catch(() => []);
+  // Founders price ($19 for the first 50): shown while spots are left.
+  const founderSpots = await founderSpotsLeft().catch(() => 0);
   const faq = later.length
     ? [
         ...FAQ.slice(0, 2),
@@ -478,6 +489,13 @@ export default async function HomePage() {
                 </p>
                 <h3 className="st-h3">Your chair, the whole menu included</h3>
                 <p className="st-price-note">Every item on the menu. {TRIAL_DAYS} days free, no card.</p>
+                {founderSpots > 0 && (
+                  <p className="st-price-note st-founders">
+                    <strong>Founders price: {price(FOUNDERS.monthlyCents)} a month</strong> for the first {FOUNDERS.spots} pros,
+                    locked for {FOUNDERS.months} months.
+                    {founderSpots < FOUNDERS.spots && ` ${founderSpots} left.`}
+                  </p>
+                )}
                 <Link href="/signup?next=import" className="st-btn">
                   Start {TRIAL_DAYS} days free
                 </Link>
@@ -499,7 +517,17 @@ export default async function HomePage() {
                   <tr>
                     <th scope="row">Deposits and payments online</th>
                     <td>
-                      {DEPOSIT_FEE_PERCENT}% + {DEPOSIT_FEE_FIXED_CENTS}¢
+                      Stripe&apos;s rate, {DEPOSIT_FEE_LABEL}
+                      <small>Clientele adds nothing</small>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Text reminders</th>
+                    <td>
+                      {TEXTS_INCLUDED.toLocaleString("en-US")} a month included
+                      <small>
+                        then {price(TEXT_PACK_CENTS)} per {TEXT_PACK_SIZE}
+                      </small>
                     </td>
                   </tr>
                   <tr>
@@ -509,6 +537,15 @@ export default async function HomePage() {
                   <tr>
                     <th scope="row">Setting up your services</th>
                     <td>Free, we do it</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Support</th>
+                    <td>
+                      Instant AI helper
+                      <small>
+                        and {SUPPORT.human}, {SUPPORT.hours}
+                      </small>
+                    </td>
                   </tr>
                 </tbody>
               </table>
