@@ -1082,6 +1082,18 @@ button.st-book-btn:focus-visible {
   font: 500 15px/1.35 var(--sans);
   white-space: nowrap;
 }
+/* Two-line answers (a figure and a short note): let them wrap, and keep the
+   label column wide enough to read on a phone. */
+.st-fees {
+  table-layout: fixed;
+}
+.st-fees th {
+  width: 46%;
+}
+.st-fees td {
+  white-space: normal;
+  text-wrap: balance;
+}
 .st-fees td small {
   display: block;
   margin-top: 2px;

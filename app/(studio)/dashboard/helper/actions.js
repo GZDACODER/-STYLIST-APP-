@@ -14,7 +14,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 const MODEL = "claude-opus-5-5";
 // Longest question, and longest chat before "start a new one".
 const MAX_QUESTION = 1000;
-const MAX_TURNS = 20;
+const MAX_TURNS = 12;
 // Each pro: this many questions an hour (per server; a brake on cost, not a
 // security boundary).
 const PER_HOUR = 30;
@@ -55,7 +55,7 @@ export async function askHelper(history, question) {
 
   const turns = (Array.isArray(history) ? history : [])
     .filter((m) => m && (m.who === "me" || m.who === "helper") && typeof m.text === "string" && m.text.trim())
-    .map((m) => ({ role: m.who === "me" ? "user" : "assistant", content: m.text.slice(0, 4000) }));
+    .map((m) => ({ role: m.who === "me" ? "user" : "assistant", content: m.text.slice(0, 2000) }));
   if (turns.length >= MAX_TURNS * 2) return { error: "This chat is long. Start a new one to keep going." };
   // The first message has to be the pro's.
   while (turns.length && turns[0].role !== "user") turns.shift();
@@ -65,7 +65,7 @@ export async function askHelper(history, question) {
   try {
     response = await client().beta.messages.create({
       model: MODEL,
-      max_tokens: 16000,
+      max_tokens: 2000,
       // Short how-to answers: quick and inexpensive.
       output_config: { effort: "low" },
       // If the model declines for safety reasons, the API retries on a
