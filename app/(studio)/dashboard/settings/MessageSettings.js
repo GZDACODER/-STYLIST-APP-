@@ -43,7 +43,8 @@ export function ReviewAskForm({ on, after, sent }) {
           <span className="muted small-text">
             One email per client, ever, the day after the visit you pick below. It uses your Review request wording and
             links to the page where they rate their visit. Clients who already wrote you a review, or gave a visit 3 stars or
-            less, aren&apos;t asked. Only visits from when you turn this on count.
+            less, aren&apos;t asked. Only visits from when you turn this on count. Clients who already have this many
+            visits are asked after their next one.
           </span>
         </span>
       </label>

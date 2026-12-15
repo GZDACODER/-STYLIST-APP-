@@ -187,8 +187,12 @@ begin
 end;
 $$;
 
--- After the send: marks it sent, or removes it if it didn't go.
-create or replace function public.message_send_done(p_id uuid, p_ok boolean)
+-- After the send: marks it sent, or removes it if it didn't go. Server
+-- only (the app calls it after the email): if a pro could call it from the
+-- browser, they could take a send off the log to get round the limits.
+-- An earlier draft let pros call a two-argument version; it's removed.
+drop function if exists public.message_send_done(uuid, boolean);
+create or replace function public.message_send_done(p_id uuid, p_stylist_id uuid, p_ok boolean)
 returns void
 language plpgsql
 volatile
@@ -196,12 +200,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.uid() is null then raise exception 'not_logged_in'; end if;
   if coalesce(p_ok, false) then
     update public.message_log set status = 'sent', sent_at = now()
-    where id = p_id and stylist_id = auth.uid() and status = 'sending';
+    where id = p_id and stylist_id = p_stylist_id and status = 'sending';
   else
-    delete from public.message_log where id = p_id and stylist_id = auth.uid() and status = 'sending';
+    delete from public.message_log
+    where id = p_id and stylist_id = p_stylist_id and status = 'sending'
+      and sent_at > now() - interval '10 minutes';
   end if;
 end;
 $$;
@@ -354,6 +359,12 @@ begin
       and (b.booking_date + b.end_time) at time zone s.timezone >= s.review_ask_since
       and public.completed_visits(c) >= s.review_ask_after
       and not exists (select 1 from public.review_requests r where r.client_id = c.id)
+      -- Once per client, ever: not if the pro already sent their review
+      -- request by hand from the client card.
+      and not exists (
+        select 1 from public.message_log m
+        where m.client_id = c.id and m.template_key = 'review' and m.status = 'sent'
+      )
       and not exists (
         select 1 from public.visit_feedback f
         where f.client_id = c.id
@@ -575,9 +586,9 @@ $$;
 revoke execute on function public.review_ask_stamp() from public, anon, authenticated;
 
 revoke execute on function public.message_send_start(uuid, text, boolean, text, text) from public, anon;
-revoke execute on function public.message_send_done(uuid, boolean) from public, anon;
+revoke execute on function public.message_send_done(uuid, uuid, boolean) from public, anon, authenticated;
 grant execute on function public.message_send_start(uuid, text, boolean, text, text) to authenticated;
-grant execute on function public.message_send_done(uuid, boolean) to authenticated;
+grant execute on function public.message_send_done(uuid, uuid, boolean) to service_role;
 
 revoke execute on function public.merge_clients(uuid, uuid, text, text, text) from public, anon;
 grant execute on function public.merge_clients(uuid, uuid, text, text, text) to authenticated;

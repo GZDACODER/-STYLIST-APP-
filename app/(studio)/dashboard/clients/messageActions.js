@@ -6,6 +6,8 @@
 // message_send_start, which also stops accidental double sends.
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { nowLocal } from "@/lib/localTime";
 import { DEMO_LOCKED, isDemo } from "@/lib/demo";
 import { emailConfigured, sendEmails } from "@/lib/notify";
 import {
@@ -16,6 +18,7 @@ import {
   fillTemplate,
   firstNameOf,
   missingWords,
+  reviewableVisit,
   templateByKey,
   unknownPlaceholders,
 } from "@/lib/messageTemplates";
@@ -54,7 +57,7 @@ export async function sendClientMessage({ clientId, key, subject, body, confirme
 
   const [{ data: client }, { data: s }] = await Promise.all([
     supabase.from("clients").select("id, name, email").eq("id", clientId).maybeSingle(),
-    supabase.from("stylists").select("business_name, slug, reply_email").eq("id", user.id).maybeSingle(),
+    supabase.from("stylists").select("business_name, slug, reply_email, timezone").eq("id", user.id).maybeSingle(),
   ]);
   if (!client) return { error: "That client wasn't found." };
   if (!String(client.email || "").includes("@")) return { error: "Add their email to their card first." };
@@ -63,7 +66,9 @@ export async function sendClientMessage({ clientId, key, subject, body, confirme
   if (odd.length) return { error: `{${odd[0]}} isn't something that can be filled in. Fix it or take it out.` };
 
   // Fill what's left. The review link is only ever made here: it opens the
-  // "rate your visit" page for their latest visit.
+  // "rate your visit" page for their latest visit that has already ended
+  // (by the pro's own clock).
+  const localNow = nowLocal(s?.timezone || "America/Chicago");
   const values = { first_name: firstNameOf(client.name), business: s?.business_name, booking_link: bookingLinkFor(s?.slug) };
   if (`${words.subject}${words.body}`.includes("{review_link}")) {
     const { data: last } = await supabase
@@ -72,10 +77,11 @@ export async function sendClientMessage({ clientId, key, subject, body, confirme
       .eq("client_id", client.id)
       .eq("status", "confirmed")
       .not("cancel_token", "is", null)
-      .lte("booking_date", new Date().toISOString().slice(0, 10))
+      .lte("booking_date", localNow.slice(0, 10))
       .order("booking_date", { ascending: false })
-      .limit(5);
-    const visit = (last || []).find((b) => b.outcome !== "no_show" && b.outcome !== "replaced");
+      .order("end_time", { ascending: false })
+      .limit(10);
+    const visit = (last || []).find((b) => reviewableVisit(b, localNow));
     values.review_link = reviewLinkFor(visit?.cancel_token);
   }
   const filledSubject = fillTemplate(words.subject, values);
@@ -110,7 +116,14 @@ export async function sendClientMessage({ clientId, key, subject, body, confirme
       business: s?.business_name || "your pro",
     }),
   ]);
-  await supabase.rpc("message_send_done", { p_id: started.id, p_ok: Boolean(result?.ok) });
+  // Marked as the server (the browser can't call this), so a send can't be
+  // taken off the log to get round the limits.
+  const { error: doneError } = await createAdminClient().rpc("message_send_done", {
+    p_id: started.id,
+    p_stylist_id: user.id,
+    p_ok: Boolean(result?.ok),
+  });
+  if (doneError) console.error("Client message: couldn't mark sent", started.id, doneError.message);
   if (!result?.ok) return { error: "The email didn't go. Please try again." };
   // Texts: once Twilio is live, a client who agreed to texts from this
   // business could get the same words by text here, with

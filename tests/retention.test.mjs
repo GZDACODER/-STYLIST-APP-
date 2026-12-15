@@ -179,3 +179,36 @@ test("SQL: safe functions, row rules, once-only claims, off by default", () => {
   assert.match(sql, /on conflict[\s\S]{0,80}do nothing/);
   assert.match(sql, /for update skip locked|skip locked/);
 });
+
+test("review link: only a visit that has ended on the pro's clock", () => {
+  const b = (date, end, extra = {}) => ({ cancel_token: "t", booking_date: date, end_time: end, outcome: "completed_paid", ...extra });
+  const now = "2026-12-15T11:00";
+  assert.equal(mt.reviewableVisit(b("2026-12-15", "10:30:00"), now), true);
+  assert.equal(mt.reviewableVisit(b("2026-12-15", "11:00:00"), now), false, "ends right now");
+  assert.equal(mt.reviewableVisit(b("2026-12-15", "15:00:00"), now), false, "later today");
+  assert.equal(mt.reviewableVisit(b("2026-12-16", "09:00:00"), now), false, "tomorrow");
+  assert.equal(mt.reviewableVisit(b("2026-12-10", "10:00:00", { outcome: "no_show" }), now), false);
+  assert.equal(mt.reviewableVisit(b("2026-12-10", "10:00:00", { cancel_token: null }), now), false);
+});
+
+test("Monday list reads every row, a page of 1,000 at a time", async () => {
+  const { readAll, PAGE_ROWS } = await import("../lib/retentionWeekly.js");
+  const all = Array.from({ length: 2500 }, (_, i) => ({ id: i }));
+  const asked = [];
+  const make = () => ({ range: async (from, to) => (asked.push([from, to]), { data: all.slice(from, to + 1), error: null }) });
+  const { data, error } = await readAll(make);
+  assert.equal(error, null);
+  assert.equal(data.length, 2500);
+  assert.deepEqual(asked, [[0, PAGE_ROWS - 1], [1000, 1999], [2000, 2999]]);
+  const failing = () => ({ range: async () => ({ data: null, error: { message: "boom" } }) });
+  assert.equal((await readAll(failing)).error.message, "boom");
+});
+
+test("SQL: marking a send done is server only; a hand-sent review request counts", () => {
+  assert.match(sql, /drop function if exists public\.message_send_done\(uuid, boolean\)/);
+  assert.match(sql, /revoke execute on function public\.message_send_done\(uuid, uuid, boolean\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.message_send_done\(uuid, uuid, boolean\) to service_role/);
+  assert.doesNotMatch(sql, /message_send_done\([^)]*\) to authenticated/);
+  const claim = sql.slice(sql.indexOf("function public.review_requests_claim"), sql.indexOf("function public.review_request_sent"));
+  assert.match(claim, /m\.template_key = 'review' and m\.status = 'sent'/);
+});
