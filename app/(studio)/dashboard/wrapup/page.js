@@ -15,6 +15,7 @@ import OutcomePicker from "./OutcomePicker";
 import VisitNoteForm from "../notes/VisitNoteForm";
 import LookEditor from "./LookEditor";
 import ParentNoteForm from "./ParentNoteForm";
+import TipForm from "./TipForm";
 import { getMyTemplate } from "@/lib/templates/server";
 
 export const metadata = { title: `Wrap up visits · ${BRAND_NAME}` };
@@ -131,6 +132,21 @@ export default async function WrapupPage() {
     }
   }
 
+  // Each visit's tip (Money, step 62 SQL): one "Tip" payment linked to it.
+  const tips = {};
+  if (lookIds.length) {
+    const { data: tipRows } = await supabase
+      .from("payments")
+      .select("booking_id, amount_cents, method, created_at")
+      .eq("kind", "tip")
+      .in("booking_id", lookIds)
+      .order("created_at");
+    for (const p of tipRows || []) {
+      const t = tips[p.booking_id];
+      tips[p.booking_id] = t ? { ...t, amount_cents: t.amount_cents + p.amount_cents, method: p.method } : { amount_cents: p.amount_cents, method: p.method };
+    }
+  }
+
   const byDay = (list) => {
     const days = [];
     for (const b of list) {
@@ -162,6 +178,7 @@ export default async function WrapupPage() {
           owed={b.outcome === "completed_owed"}
         />
       )}
+      {b.outcome !== "no_show" && b.outcome !== "replaced" && <TipForm bookingId={b.id} tip={tips[b.id] || null} />}
       {showLook && looks[b.id]?.ready && <LookEditor bookingId={b.id} photoUrl={looks[b.id].photo} note={looks[b.id].note} />}
       {showParent && parents[b.id] && (
         <ParentNoteForm
@@ -249,6 +266,7 @@ export default async function WrapupPage() {
                     </>
                   )}
                 </p>
+                {b.tip_cents ? <p className="small-text">Tip: <strong>{formatPrice(b.tip_cents)}</strong>, Cash.</p> : null}
                 {b.visit_note && <p className="visit-note-text">{b.visit_note}</p>}
                 {showLook && b.shared_note && <LookEditor bookingId={b.id} note={b.shared_note} example />}
               </li>

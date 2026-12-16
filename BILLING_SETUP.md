@@ -64,6 +64,8 @@ Settings opens.
    - `customer.subscription.deleted`
    - `customer.subscription.paused`
    - `customer.subscription.resumed`
+   - `invoice.paid` (added with roadmap phase 3: each paid Clientele invoice
+     shows in that pro's Money → Expenses as "Software and apps")
 4. Save. The signing secret doesn't change, so Vercel needs nothing new.
 
 ## 3. Test it

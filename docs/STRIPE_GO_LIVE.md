@@ -56,6 +56,7 @@ Live mode → Developers → **Webhooks** → Add endpoint.
   - `charge.dispute.created`
   - `charge.dispute.updated`
   - `charge.dispute.closed`
+  - `invoice.paid` (so each pro's Clientele plan shows in their Money, Expenses)
 - After saving, copy its **Signing secret** (`whsec_…`).
 
 ## 5. Swap the keys in Vercel

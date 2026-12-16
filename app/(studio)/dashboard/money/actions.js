@@ -45,19 +45,26 @@ export async function addPayment(prev, formData) {
       clientName = c.name;
     }
   }
-  const { error } = await supabase.from("payments").insert({
+  // A tip that came with a sale is saved as its own Tip (roadmap phase 3),
+  // so tips are never mixed into sales or other income.
+  const tipText = String(formData.get("tip") || "").trim();
+  const tip = tipText ? cents(tipText) : 0;
+  if (!(tip >= 0) || tip > 1000000) return { error: "Enter the tip, like 10 or 5.50, or leave it empty." };
+  const row = {
     stylist_id: user.id,
     client_id,
     client_name: clientName,
-    kind,
     method,
-    amount_cents: amount,
     paid_on: paidOn,
     note: String(formData.get("note") || "").trim().slice(0, 300) || null,
-  });
+  };
+  const rows = [{ ...row, kind, amount_cents: amount }];
+  if (tip > 0 && kind === "tip") rows[0].amount_cents += tip;
+  else if (tip > 0) rows.push({ ...row, kind: "tip", amount_cents: tip });
+  const { error } = await supabase.from("payments").insert(rows);
   if (error) return { error: "Couldn't save. Please try again." };
   revalidatePath("/dashboard/money");
-  return { success: `Saved ${formatPrice(amount)}.`, savedAt: Date.now() };
+  return { success: rows.length > 1 ? `Saved ${formatPrice(amount)} and a ${formatPrice(tip)} tip.` : `Saved ${formatPrice(rows[0].amount_cents)}.`, savedAt: Date.now() };
 }
 
 export async function deletePayment(formData) {

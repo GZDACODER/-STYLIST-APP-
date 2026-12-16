@@ -6,13 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { loadMoney } from "@/lib/moneyData";
 import { KIND_LABEL, METHOD_LABEL } from "@/lib/moneyTab";
 import { formatPrice } from "@/lib/money";
+import { csvText } from "@/lib/csv";
 
-const csvCell = (v) => {
-  const s = String(v ?? "");
-  // Leading = + - @ would run as a formula in a spreadsheet.
-  const safe = /^(=|@|[+-](?![0-9 ().]+$))/.test(s) ? `'${s}` : s;
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-};
 const dollars = (c) => (c / 100).toFixed(2);
 const clean = (s) => String(s ?? "").replace(/·/g, "-").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "");
 
@@ -40,7 +35,7 @@ export async function GET(request) {
   if (url.searchParams.get("format") === "csv") {
     const lines = [["Date", "Type", "Client", "Service or note", "Paid by", "Amount", "Counts toward earnings"]];
     for (const r of list) lines.push([r.date, r.type, r.client, r.detail, r.method, dollars(r.cents), r.type === "Balance paid" ? "No (visit already counted)" : "Yes"]);
-    const body = "﻿" + lines.map((l) => l.map(csvCell).join(",")).join("\r\n") + "\r\n";
+    const body = csvText(lines);
     return new Response(body, {
       headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}.csv"`, "Cache-Control": "no-store" },
     });

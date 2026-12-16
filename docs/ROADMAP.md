@@ -6,7 +6,7 @@ Owner request (Dec 14, 2026): build everything below in phases, so nothing is le
 
 1. Start every session by reading this file. Work on the **first phase that still has unticked boxes**, one phase at a time.
 2. Before building, check what already exists and build on it rather than making a second version. Regular status, perks (Settings → Regulars → `PerksForm`), client birthdays (`saveBirthday`, client home), the Money page, the Share kit, the deposit policy and the Invite back cards are all live already.
-3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0088_retention.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
+3. Each phase gets its own branch and pull request. Use the next numbered SQL migration (the last one was `0089_money_taxes.sql`), and tell the owner exactly when to run it in Supabase, or run it through `scripts/sb-sql.sh` if that is allowed.
 4. Test on the live site with test accounts only, add a row to `docs/BUILD_LOG.md`, then tick the boxes here in the same PR.
 5. **At the end of each phase, stop.** Tell the owner in plain words what shipped and what is next, and wait for a go-ahead before starting the next phase.
 6. The owner approves anything that costs money, touches live Stripe, emails real clients, or posts publicly. Never turn those on without asking.
@@ -43,14 +43,14 @@ When a client becomes a Regular, invite them to join the pro's rewards program. 
 
 The Money page already tracks payments. Add the other half, so everything is ready at tax time.
 
-- [ ] Money → Expenses tab: date, paid to, category (Products and supplies, Booth or suite rent, Tools and equipment, Software and apps, Card processing fees, Licenses and education, Marketing and ads, Phone and internet, Insurance, Other), amount, paid by, a receipt photo upload, and notes.
-- [ ] Clientele's own fees (subscription and deposit fees) are added as expenses automatically.
-- [ ] Money → Mileage tab: date, from, to, reason, miles. The rate is a setting (default $0.70 a mile), with a note to check the current IRS rate each January.
-- [ ] Tips recorded separately from service income (in Wrap up and Record a payment).
-- [ ] Money → Taxes tab: a monthly table of services, tips, expenses, mileage deduction and profit, plus a "set aside for taxes" percentage (default 25%, pro can change it, labelled as not tax advice).
-- [ ] Quarterly estimated taxes: the four due dates (Apr 15, Jun 15, Sep 15, Jan 15 of the next year), how much is set aside for each, and boxes to log the amount paid, the date paid and the confirmation number. Email reminders 7 days before each date.
-- [ ] Year-end export for the tax preparer: one download (PDF summary, plus CSV or Excel) with income, tips, expenses by category, mileage, quarterly payments and receipt links.
-- [ ] Example data and first-visit tips on each new tab.
+- [x] Money → Expenses tab: date, paid to, category (Products and supplies, Booth or suite rent, Tools and equipment, Software and apps, Card processing fees, Licenses and education, Marketing and ads, Phone and internet, Insurance, Other), amount, paid by, a receipt photo upload, and notes.
+- [x] Clientele's own fees (subscription and deposit fees) are added as expenses automatically.
+- [x] Money → Mileage tab: date, from, to, reason, miles. The rate is a setting (default $0.70 a mile), with a note to check the current IRS rate each January.
+- [x] Tips recorded separately from service income (in Wrap up and Record a payment).
+- [x] Money → Taxes tab: a monthly table of services, tips, expenses, mileage deduction and profit, plus a "set aside for taxes" percentage (default 25%, pro can change it, labelled as not tax advice).
+- [x] Quarterly estimated taxes: the four due dates (Apr 15, Jun 15, Sep 15, Jan 15 of the next year), how much is set aside for each, and boxes to log the amount paid, the date paid and the confirmation number. Email reminders 7 days before each date.
+- [x] Year-end export for the tax preparer: one download (PDF summary, plus CSV or Excel) with income, tips, expenses by category, mileage, quarterly payments and receipt links.
+- [x] Example data and first-visit tips on each new tab.
 
 ## Phase 4: Business tools for pros
 

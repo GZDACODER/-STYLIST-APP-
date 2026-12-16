@@ -518,6 +518,33 @@ async function renderAll() {
   });
   add("pro-monday-client-list", "pro", await capture(() => runRetentionWeekly()));
 
+  // The optional quarterly tax reminder (0089 SQL): 7 days before Jan 15,
+  // for the Sep to Dec quarter, with what was set aside.
+  const { runTaxReminders } = await import("@/lib/taxReminders");
+  useDb({
+    tables: {
+      stylists: [stylistRow],
+      bookings: [
+        { id: "t1", stylist_id: PRO_ID, booking_date: "2026-10-03", start_time: "10:00:00", status: "confirmed", outcome: "completed_paid", price_cents: 120000, deposit_cents: 0, deposit_status: "none", deposit_paid_at: null, service_name: "Silk press" },
+      ],
+      payments: [{ id: "p1", stylist_id: PRO_ID, booking_id: "t1", kind: "tip", method: "cash", amount_cents: 20000, paid_on: "2026-10-03", note: null }],
+      expenses: [{ id: "e1", stylist_id: PRO_ID, spent_on: "2026-11-02", paid_to: "Sally Beauty", category: "supplies", amount_cents: 40000, method: "card", note: null, receipt_path: null }],
+      mileage_trips: [],
+      tax_payments: [],
+      payment_links: [],
+      gift_cards: [],
+      clientele_charges: [],
+    },
+    rpc: {
+      tax_reminder_claim: [
+        { stylist_id: PRO_ID, due_date: "2027-01-15", business_name: "Maya Cuts", first_name: "Maya", timezone: "America/Chicago", set_aside_percent: 25, today_local: "2027-01-08" },
+      ],
+      tax_reminder_done: null,
+      tax_reminder_release: null,
+    },
+  });
+  add("pro-tax-reminder", "pro", await capture(() => runTaxReminders()));
+
   useDb({ tables: { stylists: [stylistRow] } });
   add("pro-client-cancelled", "pro", await capture(() => emailStylistCancellation(bookingRow())));
 

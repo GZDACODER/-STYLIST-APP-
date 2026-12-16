@@ -14,6 +14,7 @@ import { runClientEmails } from "@/lib/clientEmails";
 import { runRewardsInvites } from "@/lib/rewardsEmails";
 import { runReviewRequests } from "@/lib/messageEmails";
 import { runRetentionWeekly } from "@/lib/retentionWeekly";
+import { runTaxReminders } from "@/lib/taxReminders";
 import { runOwnerSummary } from "@/lib/ownerSummary";
 import { runFollowerAlerts } from "@/lib/followers";
 
@@ -78,6 +79,15 @@ export async function POST(request) {
     await reportError("Every-minute job", error, { extra: "Monday client lists failed" });
   }
 
+  // Quarterly estimated tax reminders (0089 SQL), 7 days before each due
+  // date in each pro's own time zone, for pros who turned them on.
+  let taxReminders = { sent: 0 };
+  try {
+    taxReminders = await runTaxReminders();
+  } catch (error) {
+    await reportError("Every-minute job", error, { extra: "Tax reminders failed" });
+  }
+
   // The owner's Monday summary.
   try {
     await runOwnerSummary();
@@ -140,7 +150,7 @@ export async function POST(request) {
   // The same confirmations and reminders as texts, for clients who asked
   // for them. Nothing happens until Twilio is set up (TEXTS_SETUP.md).
   // This runs after every email job above (plan reminders, client emails,
-  // rewards invites, review requests, Monday lists, booking emails, wrap-ups, summaries, packages, opening alerts) and is
+  // rewards invites, review requests, Monday lists, tax reminders, booking emails, wrap-ups, summaries, packages, opening alerts) and is
   // capped at 25 texts or 20 seconds, so a slow Twilio can't hold those up.
   // Only the waitlist check below comes after it; it sends its emails first,
   // then its own texts (with the same cap).
@@ -166,6 +176,7 @@ export async function POST(request) {
       rewardsInvites: rewardsInvites.sent,
       reviewRequests: reviewRequests.sent,
       mondayLists: mondayLists.sent,
+      taxReminders: taxReminders.sent,
       standingHeld: bookingEmails.held,
       bookingEmails: bookingEmails.sent,
       bookingTexts: bookingTexts.sent,

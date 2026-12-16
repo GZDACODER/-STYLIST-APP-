@@ -1,13 +1,14 @@
 // Stripe calls this address when a deposit is paid or a payment page times
 // out (see DEPOSITS_SETUP.md), and when a stylist's Clientele subscription
 // starts, changes or ends (see BILLING_SETUP.md), and when a client disputes
-// a deposit (charge.dispute.*: lib/disputes.js).
+// a deposit (charge.dispute.*: lib/disputes.js), and when a pro's Clientele
+// invoice is paid (invoice.paid: saved for their Money → Expenses).
 import { finalizeGiftSession } from "@/lib/giftCards";
 import { finalizePaymentLinkSession, finalizePaymentLinkIntent } from "@/lib/paymentLinksServer";
 import { finalizeCheckoutWallet } from "@/lib/walletCheckout";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { finalizeCheckoutSession, getStripe, releaseCheckoutSession } from "@/lib/stripe";
-import { syncSubscription } from "@/lib/billing";
+import { recordClienteleCharge, syncSubscription } from "@/lib/billing";
 import { handleDispute } from "@/lib/disputes";
 import { reportError } from "@/lib/errorAlerts";
 import { isTestModeNotice } from "@/lib/stripeNotice";
@@ -58,6 +59,9 @@ export async function POST(request) {
       await handleDispute(object, event.type);
     } else if (SUBSCRIPTION_EVENTS.includes(event.type)) {
       await syncSubscription(object);
+    } else if (event.type === "invoice.paid" && !event.account) {
+      // A pro paid Clientele: shown as an expense in their Money (0089 SQL).
+      await recordClienteleCharge(object);
     } else if (event.type.startsWith("checkout.session.") && object.mode === "subscription") {
       // A stylist finished Clientele's payment page: switch their plan on now,
       // without waiting for the subscription message.

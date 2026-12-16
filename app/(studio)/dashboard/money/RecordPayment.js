@@ -45,6 +45,11 @@ export default function RecordPayment({ clients, today, notePlaceholder }) {
         </label>
       </div>
       <label>
+        Plus a tip (optional)
+        <input name="tip" inputMode="decimal" placeholder="$0.00" />
+        <span className="muted small-text">For a product sale or other payment that came with a tip. Saved as its own Tip, so tips stay separate.</span>
+      </label>
+      <label>
         Client (optional)
         <select name="client_id" defaultValue="">
           <option value="">No one in particular</option>

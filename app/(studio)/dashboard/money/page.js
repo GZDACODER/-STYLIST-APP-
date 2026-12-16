@@ -4,6 +4,9 @@
 // payment opens in the slide-over; exports are in the Export menu (step 62 SQL).
 // Payment links (0080 SQL): their own tab, and "Send payment link" on a balance.
 // Refunds (?tab=refunds): paid deposits to refund and ones already refunded.
+// Expenses, Mileage and Taxes (0089 SQL, roadmap phase 3): what the pro
+// spends, drives for work, the year month by month with a tax set-aside,
+// quarterly estimated taxes and the year-end download.
 import { getUser } from "@/lib/supabase/user";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -27,11 +30,17 @@ import SplitMenu from "../shell/SplitMenu";
 import GiftCardsBody from "./GiftCardsBody";
 import PaymentLinksBody from "./PaymentLinksBody";
 import RefundsBody from "./RefundsBody";
+import ExpensesBody from "./ExpensesBody";
+import MileageBody from "./MileageBody";
+import TaxesBody from "./TaxesBody";
 import { isDemo } from "@/lib/demo";
 import { exampleServices } from "@/lib/examples";
 
 const TABS = [
   ["payments", "Payments"],
+  ["expenses", "Expenses"],
+  ["mileage", "Mileage"],
+  ["taxes", "Taxes"],
   ["owed", "Balances owed"],
   ["links", "Payment links"],
   ["payouts", "Stripe payouts"],
@@ -105,6 +114,7 @@ export default async function MoneyPage({ searchParams }) {
             <SplitMenu label="Export" className="button ghost small">
               <a href={`${exportBase}&format=csv`}>Spreadsheet (CSV) for {m.period.label}</a>
               <a href={`${exportBase}&format=pdf`}>Summary (PDF) for {m.period.label}</a>
+              <a href={`/dashboard/money/year-end?year=${m.period.from.slice(0, 4)}`}>Year-end for your tax preparer ({m.period.from.slice(0, 4)})</a>
             </SplitMenu>
             <AddPanel id="record" label="Record a payment" title="Record a payment">
               <p className="muted small-text">
@@ -319,6 +329,11 @@ export default async function MoneyPage({ searchParams }) {
       </section>
       )}
 
+      {tab === "expenses" && (
+        <ExpensesBody userId={user.id} period={m.period} today={m.today} tz={m.tz} notePlaceholder={sample(await getMyTemplate()).expenseNote} />
+      )}
+      {tab === "mileage" && <MileageBody userId={user.id} period={m.period} today={m.today} />}
+      {tab === "taxes" && <TaxesBody userId={user.id} year={Number(m.period.from.slice(0, 4))} />}
       {tab === "gifts" && <GiftCardsBody />}
       {tab === "refunds" && <RefundsBody userId={user.id} today={m.today} tz={m.tz} demo={isDemo(user)} />}
       {tab === "links" && (
