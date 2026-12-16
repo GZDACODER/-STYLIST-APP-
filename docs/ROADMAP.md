@@ -29,7 +29,7 @@ When a client becomes a Regular, invite them to join the pro's rewards program. 
 - [x] Clients can leave from their client home, which removes them from the program.
 - [x] Security (RLS): pros see only their own members, and clients see only their own membership. Never show birthdays on public pages.
 - [x] Example data: one example member with a rewards ID.
-- [ ] Live test: mark a test client Regular → invite arrives → join → ID shows for both the client and the pro → leave works.
+- [x] Live test: mark a test client Regular → invite arrives → join → ID shows for both the client and the pro → leave works. (Dec 16, Maison Demo test account.)
 
 ## Phase 2: Retention tools in the app (from the Client Retention Kit)
 
