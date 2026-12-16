@@ -136,7 +136,7 @@ export default async function TaxesBody({ userId, year }) {
         )}
         <p className="muted small-text">
           Services are visits that went ahead, at their price (deposits are part of them). Tips and other income are what you recorded,
-          in Wrap up or Record a payment. Balances paid later aren&apos;t counted again. Expenses include Clientele&apos;s fees.
+          in Wrap up or Record a payment. Deposits you kept on no-shows and late cancels are in other income. Balances paid later aren&apos;t counted again. Expenses include Clientele&apos;s fees.
         </p>
       </section>
 

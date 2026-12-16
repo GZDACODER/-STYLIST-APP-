@@ -19,6 +19,10 @@
 --    invoice was paid (the Stripe webhook, server only), so they can show
 --    as an expense automatically. Deposit and payment link fees aren't
 --    stored: the app works them out from the payments already recorded.
+--  * set_visit_tip(): a visit's tip from Wrap up, saved in one step (the
+--    old tip out, the new one in), so a visit never ends up with two.
+--  * Help mode's support log names the new tables (log_help_change() from
+--    0078, redefined unchanged apart from those names).
 --  * The reminder email: 7 days before each due date (Apr 15, Jun 15,
 --    Sep 15, Jan 15), 9 AM or later in the pro's own time zone. Each one is
 --    claimed and marked in one step, so it can only go once per business
@@ -29,6 +33,7 @@
 --    payments and receipts, and sees (never changes) its own Clientele
 --    charges. Nothing here is on a public page. Signed-out visitors get
 --    nothing.
+--  * The shared demo accounts can't upload receipts.
 
 -- ============ SETTINGS ON THE BUSINESS ============
 alter table public.stylists add column if not exists mileage_rate numeric(5, 3) not null default 0.700;
@@ -55,10 +60,18 @@ create policy "receipts: own folder read" on storage.objects
   for select to authenticated
   using (bucket_id = 'receipts' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
+-- The shared demo accounts (lib/demo.js) can't upload: anyone can open the
+-- demo, and nothing would ever clean their files up.
 drop policy if exists "receipts: own folder upload" on storage.objects;
 create policy "receipts: own folder upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'receipts' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (
+    bucket_id = 'receipts'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and lower(coalesce((select auth.jwt()) ->> 'email', '')) not in (
+      'demo@clientelesuite.com', 'demo-barber@clientelesuite.com', 'demo-tattoo@clientelesuite.com', 'demo-tutor@clientelesuite.com'
+    )
+  );
 
 drop policy if exists "receipts: own folder delete" on storage.objects;
 create policy "receipts: own folder delete" on storage.objects
@@ -174,7 +187,7 @@ create policy "clientele charges: own read" on public.clientele_charges for sele
 
 -- ============ THE QUARTERLY REMINDER EMAIL (server only) ============
 -- One row per business per due date: taken, tried, sent (or skipped
--- because that quarter is already logged as paid).
+-- because that quarter already has an IRS payment logged).
 create table if not exists public.tax_reminder_runs (
   stylist_id uuid not null references public.stylists (id) on delete cascade,
   due_date date not null,
@@ -251,7 +264,7 @@ end;
 $$;
 
 -- It went (p_sent true), or it wasn't needed (false: that quarter is
--- already logged as paid, or there's no email address).
+-- already has an IRS payment logged, or there's no email address).
 create or replace function public.tax_reminder_done(p_stylist_id uuid, p_due_date date, p_sent boolean)
 returns void
 language sql
@@ -281,20 +294,120 @@ grant execute on function public.tax_reminder_claim(integer) to service_role;
 grant execute on function public.tax_reminder_done(uuid, date, boolean) to service_role;
 grant execute on function public.tax_reminder_release(uuid, date) to service_role;
 
--- ============ HELP MODE LOG (step 73) ============
+-- ============ A VISIT'S TIP (Wrap up) ============
+-- Saves the one tip on a visit as a "Tip" payment linked to it, in one
+-- step: the visit is locked, its old tip removed and the new one added, so
+-- two saves at once can't leave two tips. 0 or null removes the tip.
+-- Only the business that owns the visit can do it. Returns the tip saved.
+create or replace function public.set_visit_tip(p_booking_id uuid, p_amount_cents integer, p_method text)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_amount integer := coalesce(p_amount_cents, 0);
+  b record;
+begin
+  if v_uid is null then
+    raise exception 'not_signed_in';
+  end if;
+  if v_amount < 0 or v_amount > 1000000 then
+    raise exception 'bad_amount';
+  end if;
+  if v_amount > 0 and coalesce(p_method, '') not in ('cash', 'zelle', 'cashapp', 'venmo', 'card', 'check', 'other') then
+    raise exception 'bad_method';
+  end if;
+  select bk.id, bk.booking_date, bk.client_id, bk.client_name, bk.status into b
+  from public.bookings bk
+  where bk.id = p_booking_id and bk.stylist_id = v_uid
+  for update;
+  if not found or b.status <> 'confirmed' then
+    raise exception 'visit_not_found';
+  end if;
+  delete from public.payments where booking_id = b.id and kind = 'tip' and stylist_id = v_uid;
+  if v_amount > 0 then
+    insert into public.payments (stylist_id, booking_id, client_id, client_name, kind, method, amount_cents, paid_on, note)
+    values (v_uid, b.id, b.client_id, left(b.client_name, 100), 'tip', p_method, v_amount, b.booking_date, 'Added in Wrap up');
+  end if;
+  return v_amount;
+end;
+$$;
+revoke execute on function public.set_visit_tip(uuid, integer, text) from public, anon;
+grant execute on function public.set_visit_tip(uuid, integer, text) to authenticated;
+
+-- ============ HELP MODE LOG (step 73, 0078 SQL) ============
 -- Changes Clientele support makes in help mode are written to the pro's
--- support log, as for payments.
+-- support log, as for payments. log_help_change() is the same as in
+-- 0078_help_mode.sql, with names for the three new tables added (expense,
+-- mileage trip, tax payment).
+create or replace function public.log_help_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_header text;
+  v_session uuid;
+  v_row jsonb;
+  v_stylist uuid;
+  v_label text;
+  v_what text;
+begin
+  begin
+    v_header := nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-clientele-help';
+  exception when others then
+    v_header := null;
+  end;
+  if v_header is null or v_header !~ '^[0-9a-fA-F-]{36}$' then
+    return null;
+  end if;
+  v_session := v_header::uuid;
+  v_row := to_jsonb(coalesce(new, old));
+  v_stylist := case when tg_table_name = 'stylists' then (v_row ->> 'id')::uuid else (v_row ->> 'stylist_id')::uuid end;
+  if v_stylist is null or not exists (
+    select 1 from public.help_sessions h
+    where h.id = v_session and h.stylist_id = v_stylist and h.ended_at is null and h.expires_at > now()
+  ) then
+    return null;
+  end if;
+
+  v_label := case tg_table_name
+    when 'services' then 'service' when 'openings' then 'opening' when 'working_hours' then 'working hours'
+    when 'blocked_dates' then 'day off' when 'calendar_events' then 'calendar event' when 'bookings' then 'booking'
+    when 'clients' then 'client' when 'stylists' then 'business settings' when 'intake_forms' then 'intake form'
+    when 'gift_cards' then 'gift card' when 'client_packages' then 'package' when 'projects' then 'project'
+    when 'payments' then 'payment' when 'standing_series' then 'standing appointment'
+    when 'stylist_holiday_settings' then 'holiday settings' when 'portfolio_photos' then 'portfolio photo'
+    when 'expenses' then 'expense' when 'mileage_trips' then 'mileage trip' when 'tax_payments' then 'tax payment'
+    else tg_table_name end;
+  v_what := coalesce(v_row ->> 'name', v_row ->> 'client_name', v_row ->> 'title', v_row ->> 'opening_date', v_row ->> 'booking_date', '');
+
+  insert into public.support_log (stylist_id, actor, action, detail)
+  values (
+    v_stylist,
+    'Clientele support (help mode)',
+    left(initcap(case tg_op when 'INSERT' then 'added' when 'UPDATE' then 'changed' else 'removed' end) || ' ' || v_label
+      || case when v_what <> '' then ': ' || v_what else '' end, 300),
+    null
+  );
+  return null;
+exception when others then
+  return null; -- logging never blocks the change itself
+end;
+$$;
+
 do $$
 declare
   t text;
 begin
-  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-             where n.nspname = 'public' and p.proname = 'log_help_change') then
-    foreach t in array array['expenses', 'mileage_trips', 'tax_payments']
-    loop
-      execute format('drop trigger if exists help_log on public.%I', t);
-      execute format('create trigger help_log after insert or update or delete on public.%I for each row execute function public.log_help_change()', t);
-    end loop;
-  end if;
+  foreach t in array array['expenses', 'mileage_trips', 'tax_payments']
+  loop
+    execute format('drop trigger if exists help_log on public.%I', t);
+    execute format('create trigger help_log after insert or update or delete on public.%I for each row execute function public.log_help_change()', t);
+  end loop;
 end;
 $$;

@@ -40,7 +40,20 @@ const receiptPathFor = (userId, v) => {
   const p = String(v || "");
   return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(jpg|png|webp|pdf)$`).test(p) ? p : null;
 };
-const tableMissing = (error) => /expenses|mileage_trips|tax_payments|mileage_rate|tax_set_aside|tax_reminders|does not exist|schema cache/.test(String(error?.message || ""));
+// Only "that table or column isn't there" means the 0089 SQL hasn't been
+// run. Anything else is a real problem: logged, and the pro is told it
+// didn't save.
+function notSetUp(error) {
+  if (!error) return false;
+  if (["42P01", "42703", "PGRST204", "PGRST205", "PGRST202"].includes(error.code)) return true;
+  return /does not exist|schema cache/i.test(String(error.message || ""));
+}
+function saveError(error, what) {
+  if (notSetUp(error)) return { error: NOT_READY };
+  console.error(`Money: couldn't save ${what}`, error?.code, error?.message);
+  if (error?.code === "23514") return { error: "Something in the form isn't allowed. Please check the date, amount and lengths." };
+  return { error: "Couldn't save. Please try again." };
+}
 
 function done() {
   revalidatePath("/dashboard/money");
@@ -77,7 +90,7 @@ export async function saveExpense(prev, formData) {
       .update({ ...row, receipt_path, updated_at: new Date().toISOString() })
       .eq("id", id)
       .eq("stylist_id", user.id);
-    if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+    if (error) return saveError(error, "an expense");
     if (old.receipt_path && old.receipt_path !== receipt_path) await supabase.storage.from(BUCKET).remove([old.receipt_path]);
     done();
     return { success: "Saved.", savedAt: Date.now() };
@@ -86,7 +99,7 @@ export async function saveExpense(prev, formData) {
   const { error } = await supabase.from("expenses").insert({ ...row, receipt_path: newReceipt });
   if (error) {
     if (newReceipt) await supabase.storage.from(BUCKET).remove([newReceipt]);
-    return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+    return saveError(error, "an expense");
   }
   done();
   return { success: `Saved ${formatPrice(amount)}.`, savedAt: Date.now() };
@@ -133,15 +146,15 @@ export async function saveTrip(prev, formData) {
 
   if (UUID.test(id)) {
     const { error } = await supabase.from("mileage_trips").update(row).eq("id", id).eq("stylist_id", user.id);
-    if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+    if (error) return saveError(error, "a trip");
     done();
     return { success: "Saved.", savedAt: Date.now() };
   }
   // A new trip uses the rate set now; changing the rate later leaves it be.
   const { data: s, error: rateError } = await supabase.from("stylists").select("mileage_rate").eq("id", user.id).maybeSingle();
-  if (rateError) return { error: NOT_READY };
+  if (rateError) return saveError(rateError, "a trip");
   const { error } = await supabase.from("mileage_trips").insert({ ...row, rate_per_mile: Number(s?.mileage_rate ?? 0.7) });
-  if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+  if (error) return saveError(error, "a trip");
   done();
   return { success: `Saved ${miles} miles.`, savedAt: Date.now() };
 }
@@ -162,7 +175,7 @@ export async function saveMileageRate(prev, formData) {
   const rate = parseRate(formData.get("mileage_rate"));
   if (rate == null) return { error: "Enter the rate in dollars a mile, like 0.70." };
   const { error } = await supabase.from("stylists").update({ mileage_rate: rate }).eq("id", user.id);
-  if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+  if (error) return saveError(error, "the mileage rate");
   done();
   return { success: `New trips use ${formatRate(rate)} a mile.` };
 }
@@ -178,7 +191,7 @@ export async function saveTaxSettings(prev, formData) {
     .from("stylists")
     .update({ tax_set_aside_percent: percent, tax_reminders_on: formData.get("tax_reminders_on") === "on" })
     .eq("id", user.id);
-  if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+  if (error) return saveError(error, "tax settings");
   done();
   return { success: "Saved." };
 }
@@ -198,7 +211,7 @@ export async function addTaxPayment(prev, formData) {
   if (!(amount > 0) || amount > 100000000) return { error: "Enter the amount you paid, like 900." };
   if (!paid_on) return { error: "Choose the date you paid." };
   const { error } = await supabase.from("tax_payments").insert({ stylist_id: user.id, tax_year, quarter, paid_to, amount_cents: amount, paid_on, confirmation });
-  if (error) return { error: tableMissing(error) ? NOT_READY : "Couldn't save. Please try again." };
+  if (error) return saveError(error, "a tax payment");
   done();
   return { success: `Logged ${formatPrice(amount)}.`, savedAt: Date.now() };
 }

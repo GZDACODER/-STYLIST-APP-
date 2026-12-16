@@ -14,7 +14,7 @@ import AddPanel from "../shell/AddPanel";
 import { ExpenseForm } from "./TaxForms";
 import { deleteExpense } from "./taxActions";
 
-export default async function ExpensesBody({ userId, period, today, tz, notePlaceholder }) {
+export default async function ExpensesBody({ userId, period, today, tz, notePlaceholder, demo = false }) {
   const supabase = await createClient();
   const [{ data, error }, feeRows, { count }] = await Promise.all([
     supabase
@@ -49,7 +49,7 @@ export default async function ExpensesBody({ userId, period, today, tz, notePlac
         <h2>Expenses</h2>
         <AddPanel id="add-expense" label="Add an expense" title="Add an expense" className="button small">
           <p className="muted small-text">Anything you spent on your business: products, rent, tools, classes, ads. Add a photo of the receipt if you have one.</p>
-          <ExpenseForm userId={userId} today={today} notePlaceholder={notePlaceholder} />
+          <ExpenseForm userId={userId} today={today} notePlaceholder={notePlaceholder} demo={demo} />
         </AddPanel>
       </div>
       {error && <p className="message error">Expenses aren&apos;t set up yet (0089 SQL).</p>}
@@ -99,7 +99,7 @@ export default async function ExpensesBody({ userId, period, today, tz, notePlac
                 <div className="tx-row-actions">
                   <details className="tx-edit">
                     <summary className="link-button small-text">Edit</summary>
-                    <ExpenseForm userId={userId} today={today} expense={x} receiptUrl={urlOf[x.receipt_path] || null} />
+                    <ExpenseForm userId={userId} today={today} expense={x} receiptUrl={urlOf[x.receipt_path] || null} demo={demo} />
                   </details>
                   <form action={deleteExpense}>
                     <input type="hidden" name="id" value={x.id} />
@@ -116,6 +116,10 @@ export default async function ExpensesBody({ userId, period, today, tz, notePlac
       <p className="muted small-text tx-foot">
         Clientele fees are added on their own: your plan (Software and apps) and the 3% + 30 cent fee on deposits, payment links and
         gift cards paid online (Card processing fees).
+      </p>
+      <p className="muted small-text">
+        Clientele plan charges show here from December 2026. Add earlier months yourself under Software and apps; they&apos;re on your
+        Stripe receipt emails.
       </p>
     </section>
   );

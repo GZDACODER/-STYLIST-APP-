@@ -330,7 +330,7 @@ export default async function MoneyPage({ searchParams }) {
       )}
 
       {tab === "expenses" && (
-        <ExpensesBody userId={user.id} period={m.period} today={m.today} tz={m.tz} notePlaceholder={sample(await getMyTemplate()).expenseNote} />
+        <ExpensesBody userId={user.id} period={m.period} today={m.today} tz={m.tz} notePlaceholder={sample(await getMyTemplate()).expenseNote} demo={isDemo(user)} />
       )}
       {tab === "mileage" && <MileageBody userId={user.id} period={m.period} today={m.today} />}
       {tab === "taxes" && <TaxesBody userId={user.id} year={Number(m.period.from.slice(0, 4))} />}

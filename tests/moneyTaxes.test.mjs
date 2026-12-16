@@ -14,6 +14,7 @@ const { makeZip, crc32 } = await import("../lib/zip.js");
 const { csvCell, csvText, parseCsv } = await import("../lib/csv.js");
 const { GUIDES } = await import("../lib/guides.js");
 const { exampleMoney } = await import("../lib/examples.js");
+const { DEMO_ACCOUNTS } = await import("../lib/demo.js");
 const { renderEmailSamples } = await import("./support/emailSamples.mjs");
 const samples = await renderEmailSamples();
 const sql = readFileSync(new URL("../supabase/migrations/0089_money_taxes.sql", import.meta.url), "utf8");
@@ -72,6 +73,12 @@ test("set-aside and mileage sums", () => {
   assert.equal(tx.mileageCents(12.4, 0.7), 868);
   assert.equal(tx.mileageCents(10, 0.655), 655);
   assert.equal(tx.mileageCents(0, 0.7), 0);
+  // Whole-number math: 0.2 x 0.725 = 14.5 cents, rounds up to 15 (floating
+  // point would give 14.499... and 14).
+  assert.equal(0.2 * 0.725 * 100 < 14.5, true, "the floating-point trap is real");
+  assert.equal(tx.mileageCents(0.2, 0.725), 15);
+  assert.equal(tx.mileageCents(1.5, 0.655), 98);
+  assert.equal(tx.mileageCents(100, 0.725), 7250);
   assert.equal(tx.parseMiles("12.45"), 12.5);
   assert.equal(tx.parseMiles("1,200"), 1200);
   assert.equal(tx.parseMiles("8 miles"), 8);
@@ -178,6 +185,43 @@ test("the year: services, tips and other income are each counted once", () => {
   assert.equal(q4.profitCents, 1000);
   assert.equal(t.paidCents, 700, "last year's January payment counts for last year");
   assert.equal(s.quarters.reduce((a, q) => a + q.profitCents, 0), t.profitCents, "quarters cover the whole year");
+});
+
+test("deposits kept on no-shows and late cancels are other income, once", () => {
+  const s = tx.taxYearSummary({
+    year: 2026,
+    now: "2026-12-16T12:00",
+    bookings: [
+      visit("went", "2026-03-01", 10000, { deposit_cents: 2000, deposit_status: "paid" }),
+      visit("noshow", "2026-03-02", 9000, { outcome: "no_show", deposit_cents: 2500, deposit_status: "paid" }),
+      visit("replaced", "2026-03-03", 9000, { outcome: "replaced", deposit_cents: 1000, deposit_status: "paid" }),
+      visit("latecancel", "2026-04-04", 9000, { status: "cancelled", outcome: null, deposit_cents: 3000, deposit_status: "paid" }),
+      visit("refunded", "2026-04-05", 9000, { status: "cancelled", outcome: null, deposit_cents: 3000, deposit_status: "refunded" }),
+      visit("noshow-nodeposit", "2026-04-06", 9000, { outcome: "no_show" }),
+      visit("future-cancel", "2026-12-20", 9000, { status: "cancelled", outcome: null, deposit_cents: 4000, deposit_status: "paid" }),
+    ],
+  });
+  const t = s.totals;
+  assert.equal(t.servicesCents, 10000, "only the visit that went ahead; its deposit is part of the price");
+  assert.equal(t.keptDepositsCents, 2500 + 1000 + 3000);
+  assert.equal(t.otherIncomeCents, 6500);
+  assert.equal(t.incomeCents, 16500);
+  assert.equal(s.months[2].otherIncomeCents, 3500);
+  assert.equal(s.months[3].otherIncomeCents, 3000);
+  assert.deepEqual(s.keptDeposits.map((k) => [k.booking_date, k.why]), [["2026-03-02", "no-show"], ["2026-03-03", "no-show"], ["2026-04-04", "late cancel"]]);
+  const rows = parseCsv(tx.yearEndCsv({ s }));
+  assert.equal(rows.find((r) => r[1] === "Kept deposits")[5], "65.00");
+  assert.equal(rows.find((r) => r[2] === "Kept deposit" && r[0] === "2026-04-04")[5], "30.00");
+  // The Money page's own earnings() is unchanged: kept deposits aren't in it.
+  assert.equal(s.months[2].servicesCents + s.months[2].tipsCents, 10000);
+});
+
+test("the reminder is skipped only when an IRS payment is logged", () => {
+  assert.equal(tx.federalPaid({ payments: [] }), false);
+  assert.equal(tx.federalPaid({ payments: [{ paid_to: "state", amount_cents: 100 }] }), false, "a state payment alone");
+  assert.equal(tx.federalPaid({ payments: [{ paid_to: "state" }, { paid_to: "federal" }] }), true);
+  assert.equal(tx.federalPaid(null), false);
+  assert.match(read("lib/taxReminders.js"), /if \(federalPaid\(found\)\)/);
 });
 
 test("Clientele's fees become read-only expenses, one per kind per month", () => {
@@ -328,7 +372,7 @@ test("SQL: private by default, reminders off, one send per due date", () => {
   assert.match(sql, /revoke all on public\.tax_reminder_runs from anon, authenticated/);
   // Receipts: a private bucket, each pro's own folder.
   assert.match(sql, /\('receipts', 'receipts', false, 10485760, array\['image\/jpeg', 'image\/png', 'image\/webp', 'application\/pdf'\]\)/);
-  assert.equal((sql.match(/bucket_id = 'receipts' and \(storage\.foldername\(name\)\)\[1\] = \(select auth\.uid\(\)\)::text/g) || []).length, 3);
+  assert.equal((sql.match(/bucket_id = 'receipts'\s+and \(storage\.foldername\(name\)\)\[1\] = \(select auth\.uid\(\)\)::text/g) || []).length, 3);
   assert.match(sql, /receipt_path ~ \('\^' \|\| stylist_id::text/);
   // Settings: reminders OFF, 25%, $0.70, limits.
   assert.match(sql, /tax_reminders_on boolean not null default false/);
@@ -337,8 +381,9 @@ test("SQL: private by default, reminders off, one send per due date", () => {
   assert.match(sql, /check \(tax_set_aside_percent between 0 and 60\)/);
   // Every security-definer function is locked down.
   const fns = [...sql.matchAll(/create or replace function public\.(\w+)\(([^)]*)\)[\s\S]*?\$\$;/g)];
-  assert.equal(fns.length, 3);
-  for (const [body, name] of fns) {
+  assert.deepEqual(fns.map((f) => f[1]).sort(), ["log_help_change", "set_visit_tip", "tax_reminder_claim", "tax_reminder_done", "tax_reminder_release"]);
+  for (const [body, name] of fns) assert.match(body, /security definer\s+set search_path = ''/, name);
+  for (const [body, name] of fns.filter((f) => f[1].startsWith("tax_reminder"))) {
     assert.match(body, /security definer\s+set search_path = ''/, name);
     assert.match(sql, new RegExp(`revoke execute on function public\\.${name}\\([^)]*\\) from public, anon, authenticated;`), name);
     assert.match(sql, new RegExp(`grant execute on function public\\.${name}\\([^)]*\\) to service_role;`), name);
@@ -347,6 +392,22 @@ test("SQL: private by default, reminders off, one send per due date", () => {
   assert.match(sql, /on conflict \(stylist_id, due_date\) do update/);
   assert.match(sql, /where r\.sent_at is null and r\.tries < 3/);
   assert.match(sql, /where s\.tax_reminders_on/);
+  // A visit's tip: the owner only, the visit locked, old tip out, new one in.
+  const tip = fns.find((f) => f[1] === "set_visit_tip")[0];
+  assert.match(tip, /where bk\.id = p_booking_id and bk\.stylist_id = v_uid\s+for update/);
+  assert.match(tip, /delete from public\.payments where booking_id = b\.id and kind = 'tip' and stylist_id = v_uid/);
+  assert.match(tip, /if v_amount > 0 then\s+insert into public\.payments/);
+  assert.match(sql, /revoke execute on function public\.set_visit_tip\(uuid, integer, text\) from public, anon;\ngrant execute on function public\.set_visit_tip\(uuid, integer, text\) to authenticated;/);
+  // The demo accounts can't upload receipts (every one in lib/demo.js).
+  const upload = sql.slice(sql.indexOf('create policy "receipts: own folder upload"'));
+  for (const a of Object.values(DEMO_ACCOUNTS)) assert.ok(upload.slice(0, 600).includes(`'${a.email}'`), a.email);
+  assert.match(upload, /auth\.jwt\(\)\) ->> 'email'/);
+  // Help mode: 0078's log_help_change, the same apart from the new names.
+  const help78 = read("supabase/migrations/0078_help_mode.sql").match(/create or replace function public\.log_help_change\(\)[\s\S]*?\$\$;/)[0];
+  const help89 = fns.find((f) => f[1] === "log_help_change")[0];
+  const added = "    when 'expenses' then 'expense' when 'mileage_trips' then 'mileage trip' when 'tax_payments' then 'tax payment'\n";
+  assert.ok(help89.includes(added));
+  assert.equal(help89.replace(added, ""), help78, "nothing else changed");
   // Safe to run twice.
   assert.ok(!/create table public\./.test(sql) && !/create index (?!if not exists)/.test(sql));
   for (const m of sql.matchAll(/create policy "([^"]+)"/g)) assert.ok(sql.includes(`drop policy if exists "${m[1]}"`), m[1]);
@@ -408,9 +469,8 @@ test("no middle dots or arrows in what pros read on the new screens", () => {
 
 test("tips stay separate: Wrap up saves a Tip payment linked to the visit; Record a payment splits a tip off", () => {
   const wrap = read("app/(studio)/dashboard/wrapup/actions.js");
-  assert.match(wrap, /kind: "tip"/);
-  assert.match(wrap, /booking_id: b\.id/);
-  assert.match(wrap, /\.eq\("kind", "tip"\)/, "only the visit's tip is replaced");
+  assert.match(wrap, /supabase\.rpc\("set_visit_tip"/, "one step in the database");
+  assert.match(sql, /'tip', p_method, v_amount, b\.booking_date/);
   const rec = read("app/(studio)/dashboard/money/actions.js");
   assert.match(rec, /rows\.push\(\{ \.\.\.row, kind: "tip", amount_cents: tip \}\)/);
 });

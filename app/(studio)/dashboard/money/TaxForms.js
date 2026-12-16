@@ -8,6 +8,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import SubmitButton from "@/components/SubmitButton";
 import FormMessage from "@/components/FormMessage";
 import { createClient } from "@/lib/supabase/client";
+import { DEMO_LOCKED } from "@/lib/demo";
 import { shrinkPhoto } from "@/lib/shrinkPhoto";
 import { EXPENSE_CATEGORIES, EXPENSE_METHODS, RECEIPT_MAX_BYTES, RECEIPT_TYPES, TAX_PAID_TO, formatRate } from "@/lib/taxes";
 import { addTaxPayment, discardReceipt, saveExpense, saveMileageRate, saveTaxSettings, saveTrip } from "./taxActions";
@@ -36,7 +37,7 @@ async function uploadReceipt(userId, file) {
 }
 
 // Add (no expense) or change (expense) one expense.
-export function ExpenseForm({ userId, today, expense = null, receiptUrl = null, notePlaceholder = "" }) {
+export function ExpenseForm({ userId, today, expense = null, receiptUrl = null, notePlaceholder = "", demo = false }) {
   const [state, setState] = useState(null);
   const [pending, startTransition] = useTransition();
   const [fileName, setFileName] = useState("");
@@ -46,6 +47,11 @@ export function ExpenseForm({ userId, today, expense = null, receiptUrl = null, 
 
   function submit(e) {
     e.preventDefault();
+    // The shared demo never uploads (nothing would ever clean it up).
+    if (demo) {
+      setState({ error: DEMO_LOCKED });
+      return;
+    }
     const fd = new FormData(e.currentTarget);
     const file = fd.get("receipt");
     fd.delete("receipt");
@@ -228,7 +234,7 @@ export function TaxSettingsForm({ percent, remindersOn }) {
           <br />
           <span className="muted small-text">
             One email 7 days before Apr 15, Jun 15, Sep 15 and Jan 15, with what you&apos;ve set aside for that quarter. Off unless you
-            turn it on. Skipped when you&apos;ve already logged a payment for that quarter.
+            turn it on. Skipped when you&apos;ve already logged a payment to the IRS for that quarter.
           </span>
         </span>
       </label>

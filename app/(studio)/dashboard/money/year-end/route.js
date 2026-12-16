@@ -32,7 +32,7 @@ export async function GET(request) {
     const { data } = await supabase.storage.from("receipts").createSignedUrls(paths, RECEIPT_LINK_DAYS * 86400);
     urlOf = Object.fromEntries((data || []).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl]));
   }
-  const until = new Date(Date.now() + RECEIPT_LINK_DAYS * 86400000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  const until = new Date(Date.now() + RECEIPT_LINK_DAYS * 86400000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: settings.timezone });
   const name = `clientele-${t.year}-taxes`;
 
   const csv = () =>
